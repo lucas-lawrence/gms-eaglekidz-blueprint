@@ -53,7 +53,7 @@ const IMPORT_BLANKS_ = ['', '-', '#N/A', 'N/A', '#REF!', '#VALUE!'];
 
 /**
  * Reads the pasted rows. Returns { people, unused }: each person has their
- * { line, name, attributes, ministries, problems, isExisting }, and `unused` are the
+ * { line, name, attributes, ministries, problems, isExisting, lookalike }, and `unused` are the
  * headings the app doesn't know.
  */
 function importPlan_(text) {
@@ -71,7 +71,9 @@ function importPlan_(text) {
   const everyone = Person.all();
   const people = lines.map((cells, index) => {
     const person = readImportRow_(used, cells, ministries);
-    return { line: index + 2, ...person, isExisting: everyone.some((other) => isSamePerson_(other, person.attributes)) };
+    const isKnown = everyone.some((other) => isSamePerson_(other, person.attributes));
+    const lookalike = isKnown ? '' : findLookalike_(person.attributes, everyone);
+    return { line: index + 2, ...person, isExisting: isKnown || Boolean(lookalike), lookalike };
   });
   people.forEach((person, index) => {
     if (person.isExisting) {
@@ -190,6 +192,35 @@ function isSamePerson_(a, b) {
   return !a.born_on || !b.born_on || a.born_on === b.born_on;
 }
 
+/**
+ * Someone in the app who may be the same person under another name, as text to show,
+ * or ''. They are skipped, because adding a missing person later is easier than
+ * finding and merging two records of one person.
+ */
+function findLookalike_(person, everyone) {
+  const same = (column, other) => Boolean(person[column]) && nameKey_(String(person[column])) === nameKey_(String(other[column] || ''));
+  const hasOtherBirthday = (other) => Boolean(person.born_on && other.born_on && person.born_on !== other.born_on);
+  const reasons = [
+    ['imports.sameNij', (other) => same('nij', other)],
+    ['imports.sameName', (other) => same('name', other)],
+    // A kid is often saved with a parent's number or email.
+    ['imports.sameEmail', (other) => other.type !== 'kid' && same('email', other)],
+    ['imports.samePhone', (other) => other.type !== 'kid' && same('whatsapp', other)],
+    ['imports.similarName', (other) => !hasOtherBirthday(other) && isPartOfName_(person.name, other.name)],
+  ];
+  for (const [text, matches] of reasons) {
+    const other = everyone.find(matches);
+    if (other) return t_(text, { name: other.name });
+  }
+  return '';
+}
+
+/** Whether every word of the shorter name is in the longer one, in any order: 'Kim Lee' and 'Lee Kim Ann'. */
+function isPartOfName_(a, b) {
+  const [shorter, longer] = [a, b].map((name) => String(name || '').split(/\s+/).map(nameKey_).filter(Boolean)).sort((x, y) => x.length - y.length);
+  return shorter.length > 0 && shorter.every((word) => longer.includes(word));
+}
+
 /** Splits text copied from a spreadsheet into rows of cells. A cell with a line break or a tab in it comes in quotes. */
 function splitCells_(text) {
   const rows = [[]];
@@ -208,22 +239,25 @@ function splitCells_(text) {
 function importPreview_({ people, unused }) {
   const adding = people.filter(({ isExisting, problems }) => !isExisting && !problems.length);
   const wrong = people.filter(({ problems }) => problems.length);
-  const existing = people.filter(({ isExisting }) => isExisting);
+  const existing = people.filter(({ isExisting, lookalike }) => isExisting && !lookalike);
+  const maybe = people.filter(({ lookalike }) => lookalike);
   return {
     message: [
       t_('imports.willAdd', { count: adding.length }),
       existing.length ? t_('imports.willSkip', { count: existing.length }) : '',
+      maybe.length ? t_('imports.maybeSkip', { count: maybe.length }) : '',
       wrong.length ? t_('imports.wrong', { count: wrong.length }) : '',
     ].filter(Boolean).join(' '),
     unused: unused.length ? t_('imports.unused', { headings: unused.join(', ') }) : '',
     canSave: adding.length > 0 && !wrong.length,
     button: t_('imports.confirm', { count: adding.length }),
     // Problems first, so nobody has to look for them.
-    people: [...wrong, ...existing, ...adding].map(({ line, name, attributes, ministries, problems, isExisting }) => ({
+    people: [...wrong, ...maybe, ...existing, ...adding].map(({ line, name, attributes, ministries, problems, isExisting, lookalike }) => ({
       line,
       name,
       problems,
       isExisting,
+      lookalike,
       details: [
         ...['class', 'position'].map((column) => choiceLabel_(column, attributes[column])),
         attributes.born_on && !problems.length ? display_('date', attributes.born_on) : '',

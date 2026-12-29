@@ -52,10 +52,11 @@
       startAgain();
       preview.querySelector('[data-summary]').textContent = message;
       preview.querySelector('[data-unused]').textContent = unused;
-      preview.querySelector('tbody').replaceChildren(...people.map(({ line, name, problems, isExisting, details }) => {
+      preview.querySelector('tbody').replaceChildren(...people.map(({ line, name, problems, isExisting, lookalike, details }) => {
         const row = document.createElement('tr');
         const result = document.createElement('td');
         if (problems.length) result.append(...problems.map((problem) => make('div', problem, 'import-problem')));
+        else if (lookalike) result.append(make('span', TEXT.maybe, 'badge'), make('div', lookalike, 'muted'));
         else result.append(make('span', isExisting ? TEXT.existing : TEXT.ready, `badge ${isExisting ? '' : 'success'}`));
         row.append(make('td', line), make('td', name), result, make('td', details));
         return row;

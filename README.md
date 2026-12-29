@@ -69,7 +69,7 @@ Your two files stay as they are. If the update changed a model, also run `setupD
 
 ## Bring in your ministers
 
-If your ministers are already in a spreadsheet, an admin can add them all at once: open **People → Import ministers**, then copy the rows with their headings and paste them. The app shows what it will add and what to correct first, and nothing is saved until you confirm. Anyone who is already in the app is skipped.
+If your ministers are already in a spreadsheet, an admin can add them all at once: open **People → Import ministers**, then copy the rows with their headings and paste them. The app shows what it will add and what to correct first, and nothing is saved until you confirm. Anyone who is already in the app is skipped, and so is anyone who looks like someone in it, such as the same phone number under another name.
 
 ## Built with
 
