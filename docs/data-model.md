@@ -162,7 +162,7 @@ For a shared account, the app can't tell who made a change. Each one should have
 5. Limits on who sees what (built)
 6. The LDP section, with the MSJ and CGT courses and `Ministry` (built)
 7. Later, if needed: the position rules. `Meeting` and `Attendance` are not needed for now, so the rule of 8 CG meetings waits for them.
-8. A dashboard that shows how each CG is doing, with a filter by Coach ("Coach Kim") or Team Leader ("TL Kim"). A Team Leader's filter shows the CGs of every Coach they follow up. These titles are only used here, not on the People pages. What counts as a healthy CG is still to be decided.
+8. A dashboard on the home page (first version built), with totals, what to follow up, birthdays and each CG's numbers. It can show one Coach ("Coach Kim") or Team Leader ("TL Kim"), and a Team Leader's view has the CGs of every Coach under them. These titles are only used here, not on the People pages. What counts as a healthy CG is still to be decided.
 9. Later: moving every kid's grade up each school year, and position history
 
 `Attendance` will grow fastest. 500 kids at 50 meetings a year is up to 25,000 rows a year, and the app reads a whole tab at a time, so its speed has to be tested with a few years of made-up data.
