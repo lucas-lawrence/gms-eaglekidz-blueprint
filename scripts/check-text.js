@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { loadApp } = require('./lib/load-app');
 
 const SRC = path.join(__dirname, '..', 'src');
 const listFiles = (folder) => fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
@@ -54,6 +55,12 @@ Object.entries(text).forEach(([code, groups]) => {
   });
   Object.keys(own).filter((key) => !(key in english)).forEach((key) => problems.push(`${code}: ${key} is not in English`));
 });
+
+// Every fixed choice in a model needs a name.
+loadApp().models.forEach((model) => Object.entries(model.columns).forEach(([column, { choices = [] }]) => {
+  choices.map((value) => `choices.${column}.${value}`).filter((key) => !(key in english))
+    .forEach((key) => problems.push(`${model.name} uses ${key}, which has no text`));
+}));
 
 listFiles(SRC).filter((file) => /\.(js|html)$/.test(file) && !file.includes(`${path.sep}locales${path.sep}`)).forEach((file) => {
   // Example code in comments may use text that does not exist.

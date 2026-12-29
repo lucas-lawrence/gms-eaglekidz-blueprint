@@ -123,6 +123,7 @@ const TEXT_ID = {
     created_at: 'Dibuat pada',
     updated_at: 'Diubah pada',
   },
+  choices: {},
   problems: {
     required: 'wajib diisi',
     invalid: 'tidak valid',

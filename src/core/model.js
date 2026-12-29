@@ -13,7 +13,12 @@ const AUTOMATIC_COLUMNS_ = ['id', 'created_at', 'updated_at'];
  *   });
  *
  * Column options: type (string, number, boolean, date, datetime), required, unique,
- * default, and pattern (a regular expression that text must match).
+ * default, pattern (a regular expression that text must match), and
+ * - choices: the only values allowed, such as ['small', 'large']. Their names come
+ *   from `choices.<column>` in src/config/locales.
+ * - references: a model this column points to, for a link that is optional or has
+ *   its own name: manager_id: { type: 'string', references: 'Person' }. End the
+ *   column's name with _id.
  * A date is text such as '2026-12-29', so time zones can't shift it by a day.
  *
  * For any other rule, add validate(record, previous). It returns problems by
@@ -170,6 +175,10 @@ function validate_(model, current, attributes, rows, previous) {
     }
     if (options.pattern && !options.pattern.test(String(value).trim())) {
       errors[column] = t_('problems.invalid');
+      return;
+    }
+    if (options.choices && !options.choices.includes(value)) {
+      errors[column] = t_('problems.notAllowed');
       return;
     }
     if (options.unique) {

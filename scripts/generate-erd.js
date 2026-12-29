@@ -24,7 +24,10 @@ function drawDiagram({ models, snakeCase }) {
         if (!names.includes(options.references)) {
           throw new Error(`${model.name} belongs to ${options.references}, which is not defined.`);
         }
-        relationships.push(`    ${entityName(options.references)} ||--o{ ${entityName(model.name)} : has`);
+        // A link with its own name, such as manager_id, shows that name.
+        const isDefault = column === `${snakeCase(options.references)}_id`;
+        const label = isDefault ? 'has' : `"${column.replace(/_id$/, '').replace(/_/g, ' ')}"`;
+        relationships.push(`    ${entityName(options.references)} ${options.required ? '||' : '|o'}--o{ ${entityName(model.name)} : ${label}`);
       }
       const key = column === 'id' ? ' PK' : options.references ? ' FK' : options.unique ? ' UK' : '';
       const note = options.required ? ' "required"' : '';

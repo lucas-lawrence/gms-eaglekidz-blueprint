@@ -128,6 +128,7 @@ const TEXT_EN = {
     created_at: 'Created at',
     updated_at: 'Updated at',
   },
+  choices: {},
   problems: {
     required: 'is required',
     invalid: 'is not valid',

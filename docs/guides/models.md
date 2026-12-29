@@ -57,9 +57,31 @@ const Member = defineModel_('Member', {
 
 ## Column types and rules
 
-Column types are `string`, `number`, `boolean`, `date` and `datetime`. A `date` is text such as `2026-12-29`, so time zones can't shift it by a day. Column options are `required`, `unique`, `default` and `pattern`, a regular expression that text must match. For any other rule, add a `validate` function, as in `src/models/user.js`.
+Column types are `string`, `number`, `boolean`, `date` and `datetime`. A `date` is text such as `2026-12-29`, so time zones can't shift it by a day. Column options are `required`, `unique`, `default` and `pattern`, a regular expression that text must match. `choices` and `references` are explained below. For any other rule, add a `validate` function, as in `src/models/user.js`.
 
 After you add or change a model, push the code and run `setupDatabase`.
+
+### A fixed list of choices
+
+```js
+size: { type: 'string', required: true, choices: ['small', 'large'] },
+```
+
+The Sheet stores the code, and the model refuses anything else. Add each name to `src/config/locales/`, under `choices`, then `size`. In a form, use `options: choicesFor_(Product, 'size')`. In a list, print `choiceLabel_('size', product.size)`.
+
+### Links to other models
+
+`belongsTo: ['Role']` adds a required `role_id` column. For a link that is optional, has its own name, or points to the same model twice, write the column yourself and end its name with `_id`:
+
+```js
+const Task = defineModel_('Task', {
+  columns: {
+    title: { type: 'string', required: true },
+    owner_id: { type: 'string', required: true, references: 'Person' },
+    helper_id: { type: 'string', references: 'Person' },
+  },
+});
+```
 
 ## Read and save records
 

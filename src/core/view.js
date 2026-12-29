@@ -91,6 +91,7 @@ function tableTools_({ search = t_('tables.search'), views = [], columns = false
  * Shows labels and values as HTML. Print it with <?!= ?>.
  *
  *   details_(recordRows_(User, user))                   every column of a record
+ *   details_(recordRows_(User, user, ['email']))        only these columns
  *   details_([{ label: 'Total', value: '12', url }])    your own rows; url is optional
  */
 function details_(rows) {
@@ -100,10 +101,14 @@ function details_(rows) {
 /**
  * Turns any record into rows for details_. A column that points to another
  * model shows that record's name, linked if it has a page such as 'roles/show'.
+ * List the columns to show only some of them, in that order.
  */
-function recordRows_(model, record) {
+function recordRows_(model, record, columns = null) {
   const { id, ...others } = model.columns;
-  return Object.entries({ ...others, id }).map(([column, { type, references }]) => {
+  const shown = columns || [...Object.keys(others), 'id'];
+  return shown.map((column) => {
+    const { type, references, choices } = model.columns[column];
+    if (choices) return { label: columnLabel_(column), value: choiceLabel_(column, record[column]) };
     if (!references) return { label: columnLabel_(column), value: display_(type, record[column]) };
 
     const label = columnLabel_(column.replace(/_id$/, ''));
@@ -136,6 +141,17 @@ function namesById_(model) {
 /** Every record as choices for a select field. */
 function optionsFor_(model) {
   return Object.entries(namesById_(model)).map(([value, label]) => ({ value, label }));
+}
+
+/** The name of a value from a column's `choices`, in the visitor's language. */
+function choiceLabel_(column, value) {
+  if (value === null || value === undefined) return '';
+  return hasText_(`choices.${column}.${value}`) ? t_(`choices.${column}.${value}`) : String(value);
+}
+
+/** A column's `choices` for a select field. */
+function choicesFor_(model, column) {
+  return model.columns[column].choices.map((value) => ({ value, label: choiceLabel_(column, value) }));
 }
 
 /** Converts a column's value to text for people: '29 Dec 2026', 'Yes'. */
