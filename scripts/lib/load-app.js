@@ -1,5 +1,5 @@
 /**
- * Runs the app's own core and model files in Node.js, so scripts can read the
+ * Runs the app's own settings, core and model files in Node.js, so scripts can read the
  * models without copying any rules. It never opens the Sheet.
  */
 const fs = require('fs');
@@ -21,7 +21,8 @@ function listScripts(folder) {
 /** Returns { models, tableName, snakeCase }. */
 function loadApp() {
   const context = vm.createContext({ console });
-  ['core', 'models'].flatMap((folder) => listScripts(path.join(ROOT, 'src', folder))).forEach((file) => {
+  // The order Apps Script loads them in.
+  ['config', 'core', 'models'].flatMap((folder) => listScripts(path.join(ROOT, 'src', folder))).forEach((file) => {
     vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
   });
   return vm.runInContext('({ models: Object.values(MODELS_), tableName: tableName_, snakeCase: snakeCase_ })', context);

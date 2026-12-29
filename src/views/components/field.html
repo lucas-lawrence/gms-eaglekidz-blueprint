@@ -40,7 +40,7 @@
   </div>
   <? } else if (type !== 'toggle') { ?>
   <input class="control" type="<?= type ?>" <? if (type === 'number') { ?>step="any"<? } ?> <? if (autocomplete) { ?>autocomplete="<?= autocomplete ?>"<? } ?> <? if (inputmode) { ?>inputmode="<?= inputmode ?>"<? } ?> <? if (suggestions.length) { ?>list="<?= id ?>-list"<? } ?> id="<?= id ?>" name="<?= name ?>" value="<?= value ?>" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>>
-  <? if (suggestions.length) { ?><datalist id="<?= id ?>-list"><? suggestions.forEach((text) => { ?><option value="<?= text ?>"></option><? }); ?></datalist><? } ?>
+  <? if (suggestions.length) { ?><datalist id="<?= id ?>-list" data-suggestions="<?= suggestions.join('\n') ?>"></datalist><? } ?>
   <? } ?>
 
   <? if (hint) { ?><span class="hint" id="<?= id ?>-hint"><?= hint ?></span><? } ?>

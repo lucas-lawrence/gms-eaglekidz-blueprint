@@ -13,6 +13,11 @@
     const SAVING = <?!= JSON.stringify(t_('common.saving')) ?>;
     const make = (tag, properties) => Object.assign(document.createElement(tag), properties);
 
+    /* Suggestions come as one text, because a list can have more than a thousand. */
+    document.querySelectorAll('[data-suggestions]').forEach((list) => {
+      list.append(...list.dataset.suggestions.split('\n').map((value) => make('option', { value })));
+    });
+
     function setUp(form) {
       const button = form.querySelector('[type="submit"]');
       const buttonContent = Array.from(button.childNodes);
