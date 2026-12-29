@@ -25,6 +25,25 @@ function readPhone_(value) {
   throw new Error(t_('problems.phoneNumber', { code: `+${code}` }));
 }
 
+/** The one format for saving a number: '+6281234567890'. */
+function savedPhone_(value) {
+  const { code, national } = readPhone_(value);
+  return `+${code}${national}`;
+}
+
+/**
+ * Gives a number typed straight into the Sheet the same format. Sheets drops the
+ * + unless the cell is text. A number that isn't valid stays as it is.
+ */
+function phoneFromCell_(cell) {
+  const text = String(cell).trim();
+  try {
+    return savedPhone_(/^[1-9]/.test(text) ? `+${text}` : text);
+  } catch (error) {
+    return text;
+  }
+}
+
 /** '+6281234567890' -> '+62 812 3456 7890'. Anything that isn't a valid number stays as it is. */
 function phoneText_(value) {
   try {

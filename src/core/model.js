@@ -218,10 +218,7 @@ function castValue_(type, value) {
     if (typeof value === 'object') throw new Error(t_('problems.notText'));
     return String(value);
   }
-  if (type === 'phone') {
-    const { code, national } = readPhone_(value);
-    return `+${code}${national}`;
-  }
+  if (type === 'phone') return savedPhone_(value);
   if (type === 'number') {
     const number = typeof value === 'string' && !value.trim() ? NaN : Number(value);
     if (!Number.isFinite(number)) throw new Error(t_('problems.notNumber'));

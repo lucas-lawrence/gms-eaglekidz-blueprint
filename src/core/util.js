@@ -8,3 +8,8 @@ function namedError_(name, message) {
   error.name = name;
   return error;
 }
+
+/** Today in the app's time zone, as '2026-12-29'. */
+function today_() {
+  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}

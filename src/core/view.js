@@ -55,12 +55,13 @@ function initial_(user) {
  *
  * type: text (default), email, phone, number, textarea, select, toggle, date, datetime
  * Also: value, hint, error, wide (full width), options ([{ value, label }] for select),
- * and autocomplete and inputmode for text fields, as in HTML.
+ * suggestions (a list of text to pick from or ignore), and autocomplete and
+ * inputmode for text fields, as in HTML.
  * Values from `date` and `datetime` columns can be passed as they are.
  */
 function field_(options) {
   const settings = {
-    type: 'text', label: options.name, value: '', hint: '', error: '', required: false, wide: false, options: [],
+    type: 'text', label: options.name, value: '', hint: '', error: '', required: false, wide: false, options: [], suggestions: [],
     autocomplete: '', inputmode: '', ...options,
   };
   if (settings.value === null || settings.value === undefined) settings.value = '';

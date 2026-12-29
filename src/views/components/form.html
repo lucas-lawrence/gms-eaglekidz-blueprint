@@ -81,7 +81,10 @@
       function readValues() {
         const values = {};
         Array.from(form.elements).forEach((element) => {
-          if (element.name) values[element.name] = element.type === 'checkbox' ? element.checked : element.value;
+          if (!element.name) return;
+          /* A prefix is shown in front of the box, such as the + of a phone number. */
+          const prefix = element.value.trim() ? element.dataset.prefix || '' : '';
+          values[element.name] = element.type === 'checkbox' ? element.checked : prefix + element.value;
         });
         return values;
       }

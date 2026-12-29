@@ -34,12 +34,13 @@
   </div>
   <? } else if (type === 'phone') { ?>
   <div class="phone" data-phone>
-    <span class="phone-flag" data-phone-flag aria-hidden="true"><?!= icon_('globe') ?></span>
-    <input class="control" type="tel" inputmode="tel" autocomplete="<?= autocomplete || 'off' ?>" id="<?= id ?>" name="<?= name ?>" value="<?= value ?>" placeholder="+62 812 3456 7890" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>>
+    <span class="phone-start" aria-hidden="true"><span class="phone-flag" data-phone-flag><?!= icon_('globe') ?></span>+</span>
+    <input class="control" type="tel" inputmode="tel" autocomplete="<?= autocomplete || 'off' ?>" id="<?= id ?>" name="<?= name ?>" value="<?= String(value).replace(/^\+/, '') ?>" data-prefix="+" placeholder="62 812 3456 7890" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>>
     <span class="visually-hidden" role="status" data-phone-country></span>
   </div>
   <? } else if (type !== 'toggle') { ?>
-  <input class="control" type="<?= type ?>" <? if (type === 'number') { ?>step="any"<? } ?> <? if (autocomplete) { ?>autocomplete="<?= autocomplete ?>"<? } ?> <? if (inputmode) { ?>inputmode="<?= inputmode ?>"<? } ?> id="<?= id ?>" name="<?= name ?>" value="<?= value ?>" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>>
+  <input class="control" type="<?= type ?>" <? if (type === 'number') { ?>step="any"<? } ?> <? if (autocomplete) { ?>autocomplete="<?= autocomplete ?>"<? } ?> <? if (inputmode) { ?>inputmode="<?= inputmode ?>"<? } ?> <? if (suggestions.length) { ?>list="<?= id ?>-list"<? } ?> id="<?= id ?>" name="<?= name ?>" value="<?= value ?>" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>>
+  <? if (suggestions.length) { ?><datalist id="<?= id ?>-list"><? suggestions.forEach((text) => { ?><option value="<?= text ?>"></option><? }); ?></datalist><? } ?>
   <? } ?>
 
   <? if (hint) { ?><span class="hint" id="<?= id ?>-hint"><?= hint ?></span><? } ?>

@@ -79,6 +79,7 @@ function fromCell_(type, cell) {
     // Sheets stores a day as midnight in the Sheet's own time zone.
     return Utilities.formatDate(cell, SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), 'yyyy-MM-dd');
   }
+  if (type === 'phone') return phoneFromCell_(cell);
   if (type === 'datetime') {
     const date = new Date(cell);
     return Number.isNaN(date.getTime()) ? null : date;
