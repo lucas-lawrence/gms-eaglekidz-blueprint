@@ -26,7 +26,8 @@ Step-by-step instructions for bigger tasks are in `.claude/skills/`: [add a feat
 | What a page looks like | `src/views/<names>/` |
 | Pages, forms and who can use them | `src/config/routes.js` |
 | Menu links and icons | `src/config/navigation.js`, `src/config/icons.js` |
-| The church's country, and lists for one country | `src/config/app.js`, `src/config/countries.js`, `src/config/countries/` |
+| One church's settings: country, time zone, name, CG codes | `src/config/church.js`, which Git ignores. New settings also go in `src/config/app.js` and `church.example.js`. |
+| Lists for one country | `src/config/countries.js`, `src/config/countries/` |
 | Colours, fonts and shapes | `src/views/themes/<theme>.html` |
 | Shared styles | `src/views/layouts/components.html` |
 | Shared parts, such as fields and tables | `src/views/components/` |
@@ -54,6 +55,7 @@ Do only the steps the task needs:
 Local churches in any country copy this app, so don't build in one country's rules or examples.
 
 - **Setting up a copy for a church?** Ask for its country and time zone first, then follow [Settings for your church](README.md#settings-for-your-church).
+- **All churches use the same code.** What differs belongs in `src/config/church.js`, never in a branch or a commit. A new setting needs a default in `src/config/app.js` and a line in `church.example.js`, because older `church.js` files don't have it.
 - **Read the country from `APP.country`.** Never write `'singapore'` in a controller or view.
 - **Put a country's lists in `src/config/countries/`**, and point to them from `src/config/countries.js`. Everything must still work without one.
 - **Test a change to addresses or schools** with `country` set to `'singapore'` and to `'other'`.
@@ -104,4 +106,4 @@ These checks don't run the app. It only runs fully on Google, so say what you te
 - **Commits and pushes** need the user's request. When you commit, keep work that other apps could reuse, such as a new field type or a fix in `src/core/`, in its own commit. It is then easy to bring back to the template.
 - **Data in the Sheet** is real. Don't delete or rename tabs, columns or rows to make code work.
 
-Never commit `.clasp.json`, login files, or real names, emails or company data. The template is public, so use made-up examples such as `kim@example.com`.
+Never commit `.clasp.json`, `src/config/church.js`, login files, or real names, emails or company data. The template is public, so use made-up examples such as `kim@example.com`.

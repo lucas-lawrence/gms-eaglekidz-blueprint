@@ -4,8 +4,10 @@ The app is for churches in any country. Each copy sets its own, and lists for on
 
 ## Set your church's country
 
-1. Set `country` in `src/config/app.js` to `'singapore'`, `'indonesia'` or `'other'`.
-2. Set `timeZone` in `src/appsscript.json`, such as `Asia/Jakarta`. The app uses it to know what day it is.
+Both are in `src/config/church.js`, which each church makes from `church.example.js`:
+
+1. Set `country` to `'singapore'`, `'indonesia'` or `'other'`.
+2. Set `timeZone`, such as `'Asia/Jakarta'`. The app uses it to know what day it is.
 
 | | `'singapore'` | `'indonesia'` | `'other'` |
 |---|---|---|---|

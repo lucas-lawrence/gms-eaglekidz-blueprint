@@ -10,6 +10,8 @@ function handleRequest_(event) {
   currentRequest_ = { page, params, user: null, language: newLanguage, newLanguage, startedAt: Date.now() };
 
   try {
+    if (churchProblem_()) throw namedError_('SetupError', churchProblem_());
+
     // Anything except an explicit false keeps the check on.
     if (APP.requireUser !== false) {
       currentRequest_.user = currentUser_();
@@ -54,7 +56,7 @@ function handleForm_(name, values) {
   currentRequest_ = { page: name, params, user: null, language: isLanguage_(lang) ? lang : '' };
 
   try {
-    if (!hasOwn_(FORMS, name)) return refuse(t_('forms.noAccess'));
+    if (churchProblem_() || !hasOwn_(FORMS, name)) return refuse(t_('forms.noAccess'));
     const form = FORMS[name];
     if (APP.requireUser !== false && form.signedOut !== true) {
       currentRequest_.user = currentUser_();

@@ -1,6 +1,9 @@
 # clasp: which script this copy pushes to (copy from .clasp.json.example)
 .clasp.json
 
+# This church's own settings (copy from church.example.js)
+src/config/church.js
+
 # Credentials
 .clasprc.json
 client_secret*.json

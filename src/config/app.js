@@ -1,19 +1,36 @@
-/** App-wide settings. Controllers and views can read these. */
+/**
+ * App-wide settings. Controllers and views can read these.
+ *
+ * Setting up a church? Don't change this file. Each church has its own values in
+ * src/config/church.js, which Git ignores. Copy church.example.js to make it.
+ */
 const APP = {
+  // --- Each church's own values, replaced by src/config/church.js ---
+
   name: 'GMS Eaglekidz Blueprint',
 
-  /**
-   * The country your church is in: 'singapore', 'indonesia' or 'other'. New
-   * addresses start with it, and it decides which areas and schools are suggested.
-   * See docs/guides/countries.md. Set the time zone in src/appsscript.json too.
-   */
-  country: 'singapore',
+  // Every church has to choose these two, so the app doesn't start without them.
+  country: null,
+  timeZone: null,
 
-  /**
-   * Languages people can choose under their avatar, from src/config/languages.js.
-   * The first is used until someone chooses. List only one to hide the choice.
-   */
+  // For what these mean, see church.example.js.
   languages: ['en', 'id'],
+  firstGroupCodes: { allstars: 'KA01', super_trooper: 'KS01', voltage: 'KV01' },
+  multiplyWithinMonths: 24,
+  multiplyAtPeople: 10,
+  firstMinistries: [
+    { name: 'Singer' },
+    { name: 'Host' },
+    { name: 'Multi Media' },
+    { name: 'Service Production' },
+    { name: 'Dance' },
+    { name: 'Usher' },
+    { name: 'Musician' },
+    { name: 'Preacher', ministers_only: true },
+    { name: 'SIC (Service in Charge)', ministers_only: true },
+  ],
+
+  // --- The same for every church ---
 
   /** A file name in src/views/themes, without .html. */
   theme: 'floating-pill',

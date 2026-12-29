@@ -15,16 +15,17 @@ function setupDatabase() {
     throw new Error('Run setupDatabase from the script editor.');
   }
 
-  if (!hasOwn_(COUNTRIES, APP.country)) {
-    throw new Error(`Set country in src/config/app.js to one of these: ${Object.keys(COUNTRIES).join(', ')}.`);
-  }
+  const problem = churchProblem_();
+  if (problem) throw new Error(problem);
+  // Google silently uses UTC for a name it doesn't know, so the days would change at the wrong hour.
+  if (!isTimeZone_(APP.timeZone)) throw new Error(`"${APP.timeZone}" in src/config/church.js is not a time zone. Use a name such as 'Asia/Jakarta'.`);
 
   withLock_(() => {
     const models = Object.values(MODELS_)
       .filter((model) => APP.requireUser !== false || !ACCESS_MODELS_.includes(model.name));
     models.forEach(ensureTab_);
     if (APP.requireUser !== false) setupAccess_(email);
-    if (!Ministry.all().length) Ministry.createAll(FIRST_MINISTRIES);
+    if (!Ministry.all().length) Ministry.createAll(APP.firstMinistries);
     models.forEach((model) => trimTab_(model.table));
     models.forEach((model) => forgetTables_(model.table)); // Rows typed by hand may have changed.
   });

@@ -89,14 +89,14 @@ function numberedCode_({ start, number }, next) {
 
 /**
  * Tidies a typed code. If it has the same letters as a code that is already used
- * or in FIRST_GROUP_CODES, it is written the same way: 'cg kv1' -> 'KV01'.
+ * or in APP.firstGroupCodes, it is written the same way: 'cg kv1' -> 'KV01'.
  */
 function groupCode_(text, id) {
   const code = String(text || '').trim().toUpperCase().replace(/\s+/g, ' ').replace(/^CG[\s-]*(?=\p{L}.*\d)/u, '');
   const typed = splitGroupCode_(code);
   if (!typed) return code;
   const others = ConnectGroup.all().filter((group) => group.id !== id).map((group) => group.code);
-  const same = [...others, ...Object.values(FIRST_GROUP_CODES)].map(splitGroupCode_)
+  const same = [...others, ...Object.values(APP.firstGroupCodes)].map(splitGroupCode_)
     .find((known) => known && groupCodeKey_(known.start) === groupCodeKey_(typed.start));
   return same ? numberedCode_(same, Number(typed.number)) : code;
 }
@@ -105,7 +105,7 @@ function groupCode_(text, id) {
 function nextGroupCode_(groupClass) {
   const all = ConnectGroup.all();
   const newest = all.filter((group) => group.class === groupClass).map(({ code }) => splitGroupCode_(code)).filter(Boolean).pop();
-  const first = hasOwn_(FIRST_GROUP_CODES, groupClass) ? splitGroupCode_(FIRST_GROUP_CODES[groupClass]) : null;
+  const first = hasOwn_(APP.firstGroupCodes, groupClass) ? splitGroupCode_(APP.firstGroupCodes[groupClass]) : null;
   if (!newest && !first) return null;
 
   // Another class may use the same letters, so look at every CG.

@@ -16,9 +16,15 @@ const listFiles = (folder) => fs.readdirSync(folder, { withFileTypes: true }).fl
   return entry.isDirectory() ? listFiles(file) : [file];
 });
 
+/** This church's own settings. Only its copy of the app has them, so GitHub checks without. */
+function churchSettings() {
+  const file = path.join(SRC, 'config', 'church.js');
+  return fs.existsSync(file) ? [file] : [];
+}
+
 function loadLanguages() {
   const context = vm.createContext({});
-  const files = [path.join(SRC, 'config', 'languages.js'), path.join(SRC, 'config', 'app.js'), ...listFiles(path.join(SRC, 'config', 'locales'))];
+  const files = [path.join(SRC, 'config', 'languages.js'), path.join(SRC, 'config', 'app.js'), ...churchSettings(), ...listFiles(path.join(SRC, 'config', 'locales'))];
   files.forEach((file) => vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file }));
   return vm.runInContext(`({
     chosen: APP.languages,
@@ -40,7 +46,7 @@ const problems = [];
 const { chosen, text } = loadLanguages();
 const english = flatten(text.en);
 
-if (!chosen.length) problems.push('APP.languages in src/config/app.js needs at least one language');
+if (!chosen.length) problems.push('languages in src/config/church.js needs at least one language');
 chosen.filter((code) => !text[code]).forEach((code) => problems.push(`APP.languages has "${code}", which is not in src/config/languages.js`));
 
 Object.entries(text).forEach(([code, groups]) => {

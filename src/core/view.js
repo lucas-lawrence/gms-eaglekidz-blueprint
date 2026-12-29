@@ -79,7 +79,7 @@ function field_(options) {
     settings.hint = settings.hint || t_('forms.phoneHint');
   }
   if (typeof settings.value.getTime === 'function') {
-    settings.value = Utilities.formatDate(settings.value, Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm");
+    settings.value = Utilities.formatDate(settings.value, APP.timeZone, "yyyy-MM-dd'T'HH:mm");
   }
   const field = { ...settings, id: options.id || `field-${settings.name}` };
   const fields = currentRequest_ && currentRequest_.fields;
@@ -209,7 +209,7 @@ function display_(type, value) {
   if (type === 'boolean') return t_(value ? 'common.yes' : 'common.no');
   if (type === 'phone') return phoneWithFlag_(value);
   if (type === 'date') return dateText_(value);
-  if (type === 'datetime') return dateText_(Utilities.formatDate(value, Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm"));
+  if (type === 'datetime') return dateText_(Utilities.formatDate(value, APP.timeZone, "yyyy-MM-dd'T'HH:mm"));
   return String(value);
 }
 

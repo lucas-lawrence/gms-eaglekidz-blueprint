@@ -279,7 +279,9 @@ function castValue_(type, value) {
     if (text !== 'true' && text !== 'false') throw new Error(t_('problems.notBoolean'));
     return text === 'true';
   }
-  const date = new Date(value);
+  // A time typed in a form has no time zone of its own, so it is the church's.
+  const isLocal = type === 'datetime' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value);
+  const date = isLocal ? Utilities.parseDate(value, APP.timeZone, "yyyy-MM-dd'T'HH:mm") : new Date(value);
   if (Number.isNaN(date.getTime())) throw new Error(t_('problems.notDate'));
   if (type === 'date') {
     // Rejects days that don't exist, such as 2026-02-30.

@@ -27,9 +27,17 @@ function askAgain_(name = null) {
   else currentRequest_.answers = {};
 }
 
-/** Today in the app's time zone, as '2026-12-29'. */
+/** Today in the church's time zone, as '2026-12-29'. */
 function today_() {
-  return once_('today', () => Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'));
+  return once_('today', () => Utilities.formatDate(new Date(), APP.timeZone, 'yyyy-MM-dd'));
+}
+
+function isTimeZone_(name) {
+  try {
+    return Boolean(new Intl.DateTimeFormat('en', { timeZone: name }));
+  } catch (error) {
+    return error.name !== 'RangeError'; // That is the error for a name that doesn't exist.
+  }
 }
 
 /** What makes two names the same: "St. Hilda's" and "st hildas" are one. */

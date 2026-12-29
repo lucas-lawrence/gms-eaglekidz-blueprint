@@ -33,7 +33,7 @@ jobs:
       - name: No private files
         if: ${{ !cancelled() }}
         run: |
-          found=$(git ls-files | grep -E '(^|/)(\.clasp\.json|\.clasprc\.json|client_secret[^/]*|\.env(\.[^/]*)?)$' | grep -v '\.env\.example$' || true)
+          found=$(git ls-files | grep -E '(^|/)(\.clasp\.json|src/config/church\.js|\.clasprc\.json|client_secret[^/]*|\.env(\.[^/]*)?)$' | grep -v '\.env\.example$' || true)
           if [ -n "$found" ]; then
             echo "::error::Remove these private files from the repository:" $found
             exit 1

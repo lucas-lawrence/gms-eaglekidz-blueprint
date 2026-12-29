@@ -53,7 +53,7 @@ function groupHealth_({ id, started_on }, multiplications) {
   const multipliedOn = multiplications.filter(({ group_id }) => group_id === id).map(({ multiplied_on }) => multiplied_on).sort().pop() || null;
   const since = multipliedOn || started_on;
   if (!since) return { status: 'unknown', multipliedOn, months: null, multiplyBy: null };
-  const multiplyBy = addMonths_(since, MULTIPLY_WITHIN_MONTHS);
+  const multiplyBy = addMonths_(since, APP.multiplyWithinMonths);
   return { status: multiplyBy <= today ? 'due' : 'healthy', multipliedOn, months: monthsBetween_(since, today), multiplyBy };
 }
 
@@ -64,7 +64,7 @@ function groupHealth_({ id, started_on }, multiplications) {
  */
 function readyToMultiply_(places) {
   const people = places.filter(({ role }) => role !== 'tandem');
-  if (people.length < MULTIPLY_AT_PEOPLE) return null;
+  if (people.length < APP.multiplyAtPeople) return null;
   const nextLeaders = people.filter(({ person, role }) => role === 'member' && hasPosition_(person, 'sponsor')).map(({ person }) => person);
   return { count: people.length, nextLeaders: nextLeaders.sort(byName_) };
 }

@@ -39,7 +39,7 @@
     <div class="card"><dt><?= choiceLabel_('position', position) ?></dt><dd><?= count[position] ?></dd></div>
     <? }); ?>
   </dl>
-  <p class="muted"><?= t_('home.ratioHelp') ?> <?= t_('home.healthHelp', { months: MULTIPLY_WITHIN_MONTHS, count: MULTIPLY_AT_PEOPLE }) ?></p>
+  <p class="muted"><?= t_('home.ratioHelp') ?> <?= t_('home.healthHelp', { months: APP.multiplyWithinMonths, count: APP.multiplyAtPeople }) ?></p>
 </section>
 
 <? if (nextSteps) { ?>

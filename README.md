@@ -20,19 +20,41 @@ Read [How Eaglekidz is organised](docs/ministry.md) for the full rules, and the 
 
 This project is the blueprint for other local GMS churches. Each one gets its own Google Sheet and its own Apps Script project, so their records stay separate. If one Sheet ever holds too much data, a church can be split further, by Team Leader or Coach.
 
+**All churches use the same code, from `main`.** A church doesn't need its own branch, and has nothing to commit. Only two files are different, and Git ignores both:
+
+| File | What it has | Copy it from |
+|---|---|---|
+| `.clasp.json` | Which Sheet and script this church uses | `.clasp.json.example` |
+| `src/config/church.js` | [Settings for your church](#settings-for-your-church) | `church.example.js` |
+
+If you look after more than one church, clone the repository once for each, into its own folder. Don't switch one folder between churches, because `clasp push` would then send one church's settings to another.
+
 ### Settings for your church
 
-Change these in your copy before the first `clasp push`. The blueprint is set up for Singapore.
+They are all in `src/config/church.js`. The app doesn't start until the country and time zone are set.
 
-| Setting | Where |
+| Setting | Value |
 |---|---|
-| **Country** | `country` in `src/config/app.js`: `'singapore'`, `'indonesia'` or `'other'`. Outside Singapore, its schools, areas and regions are not suggested. See [Countries](docs/guides/countries.md). |
-| **Time zone** | `timeZone` in `src/appsscript.json`, such as `Asia/Jakarta` |
-| App name | `name` in `src/config/app.js` |
-| Languages | `languages` in `src/config/app.js`. The first is used until someone chooses. |
-| First CG codes | `src/config/groups.js` |
-| When a CG should multiply | `MULTIPLY_WITHIN_MONTHS` and `MULTIPLY_AT_PEOPLE` in `src/config/groups.js` |
-| Ministries | `src/config/ministries.js` before the first setup, or in the app at any time |
+| **`country`** | `'singapore'`, `'indonesia'` or `'other'`. Outside Singapore, its schools, areas and regions are not suggested. See [Countries](docs/guides/countries.md). |
+| **`timeZone`** | A name such as `'Asia/Jakarta'` |
+| `name` | The app's name, at the top of every page |
+| `languages` | The first is used until someone chooses. |
+| `firstGroupCodes` | The first CG code of each class |
+| `multiplyWithinMonths`, `multiplyAtPeople` | When a CG should multiply |
+| `firstMinistries` | The ministries that the first setup adds. Change them in the app after that. |
+
+Run `clasp push` after a change.
+
+### Get updates
+
+In each church's folder:
+
+```bash
+git pull
+clasp push
+```
+
+Your two files stay as they are. If the update changed a model, also run `setupDatabase` in the script editor. Then [release it](docs/guides/releasing.md), so that everyone gets it.
 
 ## Built with
 
@@ -122,17 +144,17 @@ clasp push --user work
 
 ## Set up your own copy
 
-Do this once on each computer. To work on the existing Sheet and script, ask for its two IDs and skip step 2.
+Do this once on each computer. To work on the existing Sheet and script, ask for its two IDs and its `church.js`, and skip step 2.
 
-1. Clone the repository:
+1. Clone the repository into a folder named after your church:
 
    ```bash
-   gh repo clone lucas-lawrence/gms-eaglekidz-blueprint
-   cd gms-eaglekidz-blueprint
+   gh repo clone lucas-lawrence/gms-eaglekidz-blueprint eaglekidz-my-church
+   cd eaglekidz-my-church
    ```
-2. Create a Google Sheet at <https://sheets.new>, then open **Extensions → Apps Script** in it. The **Script ID** is under **Project Settings**. The **Sheet ID** is in the Sheet's URL, between `/d/` and `/edit`.
+2. Use the Google account that will own the app, which should belong to the ministry and not to one person. It [sends the sign-in codes](docs/guides/users-and-access.md#how-people-sign-in). Create an empty Google Sheet at <https://sheets.new>, then open **Extensions → Apps Script** in it. The **Script ID** is under **Project Settings**. The **Sheet ID** is in the Sheet's URL, between `/d/` and `/edit`.
 3. Run `cp .clasp.json.example .clasp.json` and put both IDs in the new file. Git ignores it.
-4. Fill in the [settings for your church](#settings-for-your-church).
+4. Run `cp church.example.js src/config/church.js` and fill in the [settings for your church](#settings-for-your-church). Git ignores this file too.
 5. Run `clasp push`. The first push asks whether to overwrite the manifest (`appsscript.json`). Answer yes.
 6. Reload the script editor, open `setup.gs`, select `setupDatabase` and click **Run**. Approve the permissions Google asks for. It creates the tabs and makes you the first admin.
 7. Choose **Deploy → Test deployments** and open the web app URL. Only people who can edit the script can open this one. Everyone else needs a [release](docs/guides/releasing.md).
@@ -196,10 +218,10 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 ```text
 .
 ├── src/                     # The only folder uploaded to Apps Script
-│   ├── appsscript.json      # Time zone and who can open the app
+│   ├── appsscript.json      # Who can open the app
 │   ├── main.js              # Entry points for pages and forms
 │   ├── setup.js             # setupDatabase: creates tabs, roles and the first admin
-│   ├── config/              # App name, country, routes, menu, icons and text in each language
+│   ├── config/              # Settings, routes, menu, icons and text in each language
 │   ├── core/                # Shared framework code; apps rarely change this
 │   ├── models/              # One file per model, one Sheet tab per model
 │   ├── controllers/         # What each page and form does
@@ -215,6 +237,7 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 ├── .claude/skills/          # Guided tasks for Claude Code
 ├── .github/                 # Automatic checks
 ├── .clasp.json.example      # Copy to .clasp.json and add your IDs
+├── church.example.js        # Copy to src/config/church.js and add your church's settings
 ├── AGENTS.md                # Rules for AI coding agents
 └── CONTRIBUTING.md          # How to add a theme or share a change
 ```
@@ -241,7 +264,7 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 | The sign-in code doesn't arrive | Check spam, and that the address in the `users` tab is right and active. The app shows the same message for unknown addresses. See **Executions** in the script editor for errors. |
 | "This app isn't allowed to send emails yet" | The owner has not approved every permission. Run `setupDatabase` in the script editor again and tick **all** the boxes Google shows. |
 | "Your Google account can't change this data" | The app isn't running as the Sheet's owner. Check `executeAs` in [Settings](docs/guides/users-and-access.md#settings), then release the app again from the owner's account. |
-| "Setup needed" | Run `setupDatabase` in the script editor. |
+| "Setup needed" | Run `setupDatabase` in the script editor. If the church's settings are missing, it says which. |
 | A change typed into the Sheet doesn't show | Wait 5 minutes, or run `setupDatabase`. The app keeps a [copy of each tab](docs/guides/models.md#copies-of-the-tabs) to be faster. |
 | `defineModel_ is not defined` | Files loaded in the wrong order. Run `clasp push` again; it uploads `core/` before `models/`. |
 | `clasp push` uploads nothing | Check that `rootDir` in `.clasp.json` is `src`, then run `clasp show-file-status`. |

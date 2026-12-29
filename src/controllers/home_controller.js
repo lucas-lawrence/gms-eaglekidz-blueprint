@@ -152,7 +152,7 @@ function followUps_({ rows, kids, waiting }) {
     { label: t_('home.noLeader'), items: groups(rows.filter(({ leader }) => !leader)) },
     { label: t_('home.noCoach'), items: groups(rows.filter(({ coach }) => !coach)) },
     { label: t_('home.toMultiply'), items: groups(rows.filter(({ health }) => health.status === 'due')) },
-    { label: t_('home.readyToMultiply', { count: MULTIPLY_AT_PEOPLE }), items: groups(rows.filter(({ ready }) => ready)) },
+    { label: t_('home.readyToMultiply', { count: APP.multiplyAtPeople }), items: groups(rows.filter(({ ready }) => ready)) },
     { label: t_('home.noStart'), items: groups(rows.filter(({ health }) => health.status === 'unknown')) },
     { label: t_('home.noGuardian'), items: people(all.filter(({ id }) => canSeeDetails_(id) && !hasGuardian.has(id))) },
     { label: t_('home.mayGraduate'), items: people(all.filter((kid) => isReadyToGraduate_(kid) && canEditPerson_(kid.id))), url: urlFor_('graduations') },

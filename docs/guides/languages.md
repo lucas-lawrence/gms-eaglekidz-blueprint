@@ -4,7 +4,7 @@ People choose a language under their avatar, or on the sign-in page. The app rem
 
 ## Choose which languages to offer
 
-Set `languages` in `src/config/app.js`:
+Set `languages` in `src/config/church.js`:
 
 ```js
 languages: ['en', 'id'],   // the first is used until someone chooses
@@ -36,7 +36,7 @@ For example, Chinese:
 
 1. Copy `src/config/locales/en.js` to `src/config/locales/zh.js`, rename `TEXT_EN` to `TEXT_ZH` and translate the text. Keep the keys and the `{words}`.
 2. Add it to `src/config/languages.js`: `zh: { name: '中文', text: () => TEXT_ZH },`
-3. Add `'zh'` to `languages` in `src/config/app.js`.
+3. Add `'zh'` to `languages` in `src/config/app.js` and `church.example.js`. Each church chooses in its own `src/config/church.js`.
 4. Run `node scripts/check-text.js`, which lists anything missing.
 5. Ask someone who speaks the language to read every page.
 
