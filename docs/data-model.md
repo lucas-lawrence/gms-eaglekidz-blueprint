@@ -50,7 +50,7 @@ erDiagram
 | Date of birth | Required for kids, because several rules depend on it |
 | Gender | |
 | WhatsApp number | Optional, because young kids may not have one. Required for a main guardian. |
-| Email | Only for ministers, and optional. It isn't used to sign in. |
+| Email | For kids and ministers, and optional. It fills in the form when an admin gives them access. Signing in uses the email on their `User`, so changing this one never changes who can get in. |
 | In Eaglekidz since | Only for ministers, and optional |
 | Address | Points to `Address` |
 | School, grade | Optional. The school points to `School`, so kids from the same one can be found. |

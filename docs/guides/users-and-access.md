@@ -35,7 +35,7 @@ If you change to `'google'`, also delete `src/core/mail.js`. Otherwise Google as
 
 ## Add a user
 
-1. Open **Users** in the app and choose **Add user**. Only admins see this page.
+1. Open the person's page and choose **Give access to the app**, which fills in their details. For someone who isn't in People, open **Users** and choose **Add user**. Only admins see these.
 2. Send them the link to the released app, which ends in `/exec`. Adding someone doesn't email them. They get a code when they enter their address on the sign-in page. Don't share the Sheet with them.
 
 To stop someone using the app, edit them and turn **Active** off. This keeps their row, so other records can still point to it. It takes effect at once, even if they are signed in. The app always keeps at least one active admin.

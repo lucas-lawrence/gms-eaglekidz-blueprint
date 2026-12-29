@@ -2,6 +2,7 @@
   <h1><?= t_(record.id ? 'users.edit' : 'users.add') ?></h1>
   <p class="muted"><?= t_(usesEmailCode_() ? 'users.codeIntro' : 'users.googleIntro') ?></p>
 </div>
+<? if (note) { ?><p class="message"><?= note ?></p><? } ?>
 <form class="card form" data-form="users/save">
   <input type="hidden" name="id" value="<?= record.id || '' ?>">
   <div class="form-grid">

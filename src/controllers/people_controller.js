@@ -3,7 +3,7 @@ const LDP_COLUMNS_ = ['msj_1', 'msj_2', 'msj_3', 'msj_4', 'cgt_1', 'cgt_2', 'cgt
 
 /** The columns that apply to each type of person, in the order they are shown. */
 const PERSON_COLUMNS_ = {
-  kid: ['name', 'born_on', 'gender', 'whatsapp', 'address_id', 'school_id', 'grade', 'class', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', ...LDP_COLUMNS_, 'status', 'notes'],
+  kid: ['name', 'born_on', 'gender', 'whatsapp', 'email', 'address_id', 'school_id', 'grade', 'class', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', ...LDP_COLUMNS_, 'status', 'notes'],
   minister: ['name', 'born_on', 'gender', 'whatsapp', 'email', 'address_id', 'class', 'serving_since', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', ...LDP_COLUMNS_, 'status', 'notes'],
   adult: ['name', 'gender', 'whatsapp', 'address_id', 'notes'],
 };
@@ -89,6 +89,9 @@ const PeopleController = {
       isFull,
       ministries: (isFull && ministryNames_()[person.id]) || [],
       canEdit: canEditPerson_(person.id),
+      // Only for those who manage users, so nobody else learns who has an account.
+      canGiveAccess: person.type !== 'adult' && canOpenPage_('users/new'),
+      accounts: canOpenPage_('users/new') ? User.where({ person_id: person.id }).map((user) => ({ ...user, role: recordName_(Role, Role.find(user.role_id) || {}) })) : [],
       groups: memberships.filter(isCurrent_),
       pastGroups: memberships.filter((membership) => !isCurrent_(membership)),
       labels: groupLabels_()[person.id] || [],

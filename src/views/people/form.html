@@ -27,7 +27,7 @@ const chosenPosition = positions.some(({ value }) => value === position) ? posit
       <? } ?>
       <?!= field_({ name: 'gender', label: t_('columns.gender'), type: 'select', value: record.gender, options: choicesFor_(Person, 'gender') }) ?>
       <?!= field_({ name: 'whatsapp', label: t_('columns.whatsapp'), type: 'phone', value: record.whatsapp }) ?>
-      <? if (type === 'minister') { ?>
+      <? if (type !== 'adult') { ?>
       <?!= field_({ name: 'email', label: t_('columns.email'), type: 'email', value: record.email }) ?>
       <? } ?>
     </div>
