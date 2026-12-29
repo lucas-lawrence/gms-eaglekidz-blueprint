@@ -64,6 +64,7 @@ Local churches in any country copy this app, so don't build in one country's rul
 - **All `.js` files share one global scope.** There is no `import`, `export` or `require`. Two files can't declare the same top-level name.
 - **A `date` is text**, such as `2026-12-29`. A `datetime` is a JavaScript `Date`. Use `display_()` to show either one.
 - **Find records by `id`, never by row number.** Ids are random UUIDs.
+- **Calls to Google's services are slow**, even small ones. Wrap an answer that stays the same during a request in `once_()`, and don't render a template for every row.
 - **Reading a model reads its whole tab**, once per request. Don't call `find` or `where` inside a loop. Read once with `all()` and look records up in an object, as `UsersController.index` does with `namesById_()`.
 - **Use `withLock_()`** when a change reads something first and then writes based on it. Single `create`, `update` and `delete` calls already lock.
 - **Validation messages follow the field's label**, so write "is required", not "Email is required".
