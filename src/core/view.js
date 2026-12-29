@@ -124,7 +124,7 @@ function recordRows_(model, record, columns = null) {
     if (!parent) return { label, value: t_('common.notFound') };
 
     const page = `${MODELS_[references].table}/show`;
-    const canOpen = hasOwn_(ROUTES, page) && canOpen_(ROUTES[page], currentRequest_.user);
+    const canOpen = canOpenPage_(page);
     return {
       label,
       value: recordName_(MODELS_[references], parent),

@@ -31,10 +31,20 @@ function cleanEmail_(email) {
   return String(email || '').trim().toLowerCase();
 }
 
-/** Checks the `roles` of a page or form, if it has any. */
+/**
+ * Checks who may open a page or form. `roles` lists the roles that always may.
+ * `allow` is a function that decides for everyone else who is signed in.
+ */
 function canOpen_(route, user) {
-  const { roles } = route;
-  return !roles || Boolean(user && roles.includes(user.role));
+  const { roles, allow } = route;
+  if (!roles && !allow) return true;
+  if (!user) return false;
+  return Boolean((roles && roles.includes(user.role)) || (allow && allow(user)));
+}
+
+/** Whether the signed-in user may open a page. Use it to hide links that would not work. */
+function canOpenPage_(page) {
+  return hasOwn_(ROUTES, page) && canOpen_(ROUTES[page], currentRequest_.user);
 }
 
 function renderNoAccess_() {

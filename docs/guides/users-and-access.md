@@ -50,4 +50,12 @@ Add `roles` to its line in `src/config/routes.js`:
 'users': { roles: ['admin'], action: (request) => UsersController.index(request) },
 ```
 
+To let other people in by a rule, add `allow`. It gets the signed-in user and returns true or false:
+
+```js
+'tasks': { roles: ['admin'], allow: (user) => ownsTasks_(user), action: (request) => TasksController.index(request) },
+```
+
+This only decides who can open the page. If people may see some records and not others, the controller also has to check each record. This app does that with the functions in `src/config/access.js`.
+
 Controllers receive the signed-in person as `request.user`, including `request.user.role`.
