@@ -16,7 +16,7 @@
   <body>
     <header class="topbar">
       <? if (mainMenu.length) { ?>
-      <!-- Phones only. Three lines that turn into a cross while the menu is open. -->
+      <!-- Phones and tablets. Three lines that turn into a cross while the menu is open. -->
       <button class="menu-button" type="button" aria-expanded="false" aria-controls="main-menu" aria-label="<?= t_('menu.open') ?>" data-open-label="<?= t_('menu.open') ?>" data-close-label="<?= t_('menu.close') ?>"><span></span><span></span><span></span></button>
       <? } ?>
       <a class="brand" href="<?= urlFor_(DEFAULT_PAGE) ?>"><?!= renderTemplate_('components/logo') ?><span><?= APP.name ?></span></a>

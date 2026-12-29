@@ -360,7 +360,8 @@
 
   @keyframes menu-open { from { opacity: 0; transform: translateY(-0.5rem); } }
 
-  @media (max-width: 45rem) {
+  /* Phones and tablets, where the menu bar may not fit. */
+  @media (max-width: 60rem) {
     .topbar { gap: 0.75rem; }
     .topbar:has(.menu-button) { grid-template-columns: auto minmax(0, 1fr) auto; }
     .topbar:not(:has(.menu-button)) { grid-template-columns: minmax(0, 1fr) auto; }
@@ -399,6 +400,8 @@
     /* One button that changes to the other mode. */
     .mode-switch button { color: var(--text); }
     .mode-switch button[aria-pressed="true"] { display: none; }
+  }
+  @media (max-width: 45rem) {
     .details > div { grid-template-columns: minmax(0, 1fr); }
     .form { padding: 1.25rem; }
     .form-grid { grid-template-columns: minmax(0, 1fr); }
