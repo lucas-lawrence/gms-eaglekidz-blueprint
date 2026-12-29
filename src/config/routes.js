@@ -12,12 +12,14 @@ const LEADERS_ = { roles: ['admin'], allow: () => access_().isLeader };
  * To limit a page to certain roles, use { roles: [...], action: ... }. To also
  * let others in by a rule, add { allow: (user) => true or false }.
  *
+ * `demo: false` leaves a page out of the public demo, because it is about accounts.
+ *
  * Keep the `(request) =>` wrapper. Apps Script loads files one after another,
  * so a controller may not exist yet when this file is read.
  */
 const ROUTES = {
   'home': (request) => HomeController.index(request),
-  'sign-in': (request) => SignInController.index(request),
+  'sign-in': { demo: false, action: (request) => SignInController.index(request) },
   'people': { ...LEADERS_, action: (request) => PeopleController.index(request) },
   'people/show': { ...LEADERS_, action: (request) => PeopleController.show(request) },
   'people/new': { ...COACHES_, action: (request) => PeopleController.add(request) },
@@ -47,11 +49,11 @@ const ROUTES = {
   'addresses': { ...ADMINS_, action: (request) => AddressesController.index(request) },
   'addresses/new': { ...COACHES_, action: (request) => AddressesController.add(request) },
   'addresses/edit': { ...COACHES_, action: (request) => AddressesController.edit(request) },
-  'users': { ...ADMINS_, action: (request) => UsersController.index(request) },
-  'users/show': { ...ADMINS_, action: (request) => UsersController.show(request) },
-  'users/new': { ...ADMINS_, action: (request) => UsersController.add(request) },
-  'users/edit': { ...ADMINS_, action: (request) => UsersController.edit(request) },
-  'example-data': { ...ADMINS_, action: (request) => ExampleDataController.index(request) },
+  'users': { ...ADMINS_, demo: false, action: (request) => UsersController.index(request) },
+  'users/show': { ...ADMINS_, demo: false, action: (request) => UsersController.show(request) },
+  'users/new': { ...ADMINS_, demo: false, action: (request) => UsersController.add(request) },
+  'users/edit': { ...ADMINS_, demo: false, action: (request) => UsersController.edit(request) },
+  'example-data': { ...ADMINS_, demo: false, action: (request) => ExampleDataController.index(request) },
   'styleguide': (request) => StyleguideController.index(request),
 };
 

@@ -1,5 +1,7 @@
 # Release a new version
 
+This is for a church's own app. The blueprint's link is a [public demo](demo.md), with its own script.
+
 Users open a URL ending in `/exec`, which stays on a fixed version until you release again.
 
 **First release:** check [who can sign in](users-and-access.md#settings). Change those settings in `src/appsscript.json`, not in the online editor, because `clasp push` replaces the online settings. Then push and create the deployment:

@@ -2,6 +2,8 @@
 
 The database app for Eaglekidz, the children's ministry of GMS Church. It keeps the records of the ministry's people, both kids and ministers: who they are, which Connect Group they belong to and who leads them.
 
+**[Open the demo](https://script.google.com/macros/s/AKfycbybQlwwUuAElgY4UjdRLsI75FrbNk3zcMd8OWnZqNLu2GzGOSeqdpJtRGPcKnUVC1vi/exec)**. Anyone can look around without signing in. Everyone in it is made up, and nothing is saved. [How the demo works](docs/guides/demo.md).
+
 > **Status:** people, Connect Groups, schools, graduation, ministries and the limits on who sees what are built, and are being tested. Use made-up people until that is done: an admin can add and remove them under **Users → Example data**.
 
 ## How the ministry is organised
@@ -198,6 +200,7 @@ If several people are developing at once, give each person their own Sheet and s
 | Choose who can sign in, and add users | [Users and access](docs/guides/users-and-access.md) |
 | Change text, or add a language | [Languages](docs/guides/languages.md) |
 | Set your country, or add one | [Countries](docs/guides/countries.md) |
+| Update the public demo | [Demo](docs/guides/demo.md) |
 | Publish the app or an update | [Release a new version](docs/guides/releasing.md) |
 | Add a theme | [Add a theme](CONTRIBUTING.md#add-a-theme) |
 | Share an improvement from your app | [Bring a change back](CONTRIBUTING.md#bring-a-change-back-from-your-app) |

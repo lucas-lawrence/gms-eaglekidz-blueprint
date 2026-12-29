@@ -44,6 +44,11 @@ const TEXT_EN = {
     account: 'Your account',
     language: 'Language',
   },
+  demo: {
+    title: 'This is a demo.',
+    intro: 'Everyone in it is made up. You can open every form, but nothing is saved.',
+    notSaved: 'This is a demo, so nothing was saved.',
+  },
   home: {
     noAccess: 'Your account doesn\'t have any CGs yet. Ask an admin to link it to you, and to set you as the leader or coach of your CG.',
     welcome: 'Welcome',

@@ -39,6 +39,11 @@ const TEXT_ID = {
     account: 'Akun Anda',
     language: 'Bahasa',
   },
+  demo: {
+    title: 'Ini demo.',
+    intro: 'Semua orang di dalamnya fiktif. Anda bisa membuka semua formulir, tetapi tidak ada yang disimpan.',
+    notSaved: 'Ini demo, jadi tidak ada yang disimpan.',
+  },
   home: {
     noAccess: 'Akun Anda belum punya CG. Minta admin untuk menghubungkannya dengan Anda, dan memilih Anda sebagai pemimpin atau coach CG Anda.',
     welcome: 'Selamat datang',

@@ -13,14 +13,16 @@ function handleRequest_(event) {
     if (churchProblem_()) throw namedError_('SetupError', churchProblem_());
 
     // Anything except an explicit false keeps the check on.
-    if (APP.requireUser !== false) {
+    if (APP.demo) {
+      currentRequest_.user = demoVisitor_();
+    } else if (APP.requireUser !== false) {
       currentRequest_.user = currentUser_();
       currentRequest_.language = newLanguage; // Their own choice may differ from the visitor's.
       if (!currentRequest_.user) return usesEmailCode_() ? SignInController.index() : renderNoAccess_();
     }
 
     // Own keys only, so ?page=constructor is a 404 and not a built-in property.
-    if (!hasOwn_(ROUTES, page)) {
+    if (!hasOwn_(ROUTES, page) || isClosedInDemo_(ROUTES[page])) {
       return render_('errors/not_found', { title: t_('errors.notFound') });
     }
 
@@ -56,6 +58,8 @@ function handleForm_(name, values) {
   currentRequest_ = { page: name, params, user: null, language: isLanguage_(lang) ? lang : '' };
 
   try {
+    // Before anything else, so that no form can save or send something in the demo.
+    if (APP.demo) return refuse(t_('demo.notSaved'));
     if (churchProblem_() || !hasOwn_(FORMS, name)) return refuse(t_('forms.noAccess'));
     const form = FORMS[name];
     if (APP.requireUser !== false && form.signedOut !== true) {

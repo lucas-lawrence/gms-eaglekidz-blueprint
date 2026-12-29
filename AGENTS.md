@@ -60,6 +60,14 @@ Local churches in any country copy this app, so don't build in one country's rul
 - **Put a country's lists in `src/config/countries/`**, and point to them from `src/config/countries.js`. Everything must still work without one.
 - **Test a change to addresses or schools** with `country` set to `'singapore'` and to `'other'`.
 
+## The public demo
+
+The blueprint's `/exec` link is a [public demo](docs/guides/demo.md) that anyone can open.
+
+- **Keep `demo: false`** in `src/config/app.js`. Only `scripts/release-demo.js` switches it on, in a temporary copy. Never use `clasp update-deployment` on the demo's link.
+- **A new page that shows accounts, emails or settings** needs `demo: false` in `ROUTES`.
+- **Read tabs only through the models**, because that is where the demo leaves out real records.
+
 ## Things that are easy to get wrong
 
 - **Files load one after another.** `src/core/` loads before `src/models/`. Code that runs while a file loads must not use anything from a later file. Keep the `(request) =>` wrapper in `routes.js` for this reason.

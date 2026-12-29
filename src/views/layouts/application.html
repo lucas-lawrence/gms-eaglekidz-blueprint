@@ -32,7 +32,14 @@
           <button type="button" data-set-mode="light" aria-label="<?= t_('header.light') ?>" title="<?= t_('header.light') ?>"><?!= icon_('sun') ?></button>
           <button type="button" data-set-mode="dark" aria-label="<?= t_('header.dark') ?>" title="<?= t_('header.dark') ?>"><?!= icon_('moon') ?></button>
         </div>
-        <? if (user) { ?>
+        <? if (APP.demo) { ?>
+        <? if (APP.languages.length > 1) { ?>
+        <details class="account" data-popup>
+          <summary class="avatar" aria-label="<?= t_('header.language') ?>"><?!= icon_('globe') ?></summary>
+          <div class="account-details"><?!= renderTemplate_('components/languages') ?></div>
+        </details>
+        <? } ?>
+        <? } else if (user) { ?>
         <details class="account" data-popup>
           <summary class="avatar" aria-label="<?= t_('header.account') ?>"><?= initial_(user) ?></summary>
           <div class="account-details">
@@ -56,7 +63,10 @@
         <? } ?>
       </div>
     </header>
-    <main><?!= content ?></main>
+    <main>
+      <? if (APP.demo) { ?><p class="message"><strong><?= t_('demo.title') ?></strong> <?= t_('demo.intro') ?></p><? } ?>
+      <?!= content ?>
+    </main>
     <footer>
       <span><?= APP.name ?><? if (loadTime) { ?> · <?= loadTime ?><? } ?></span>
       <? if (footerMenu.length) { ?>
@@ -80,7 +90,7 @@
     <?!= renderTemplate_('components/form') ?>
     <?!= content.includes('<table') ? renderTemplate_('components/table_filters') + renderTemplate_('components/table') : '' ?>
     <script>
-      <? if (newLanguage) { ?>
+      <? if (newLanguage && !APP.demo) { ?>
       /* Remember the language this page was opened in. Links then no longer need to carry it. */
       google.script.run.withSuccessHandler((result) => {
         if (!result.saved) return;

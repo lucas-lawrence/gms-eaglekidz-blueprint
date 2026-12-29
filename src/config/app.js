@@ -32,6 +32,13 @@ const APP = {
 
   // --- The same for every church ---
 
+  /**
+   * true: anyone can look around without signing in, nothing can be saved, and
+   * only the example records are shown. Keep this false. scripts/release-demo.js
+   * switches it on, only for the public demo. See docs/guides/demo.md.
+   */
+  demo: false,
+
   /** A file name in src/views/themes, without .html. */
   theme: 'floating-pill',
 

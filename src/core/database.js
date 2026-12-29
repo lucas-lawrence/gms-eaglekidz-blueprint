@@ -43,8 +43,14 @@ function findTab_(table) {
  */
 function readTable_(model) {
   const remembered = currentRequest_ && (currentRequest_.tables = currentRequest_.tables || {});
-  if (!remembered) return readTableNow_(model);
-  if (!hasOwn_(remembered, model.table)) remembered[model.table] = readTableOrCopy_(model);
+  if (!remembered) {
+    if (APP.demo) throw new Error('The demo only reads the Sheet for a page.');
+    return readTableNow_(model);
+  }
+  if (!hasOwn_(remembered, model.table)) {
+    const table = readTableOrCopy_(model);
+    remembered[model.table] = APP.demo ? { ...table, rows: demoRows_(model, table.rows) } : table;
+  }
   const { sheet, headers, rows } = remembered[model.table];
   // Copies, so that changing a record in the code can't change what is remembered.
   return { sheet, headers, rows: rows.map(({ rowNumber, record }) => ({ rowNumber, record: { ...record } })) };

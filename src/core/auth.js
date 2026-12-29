@@ -36,6 +36,7 @@ function cleanEmail_(email) {
  * `allow` is a function that decides for everyone else who is signed in.
  */
 function canOpen_(route, user) {
+  if (isClosedInDemo_(route)) return false;
   const { roles, allow } = route;
   if (!roles && !allow) return true;
   if (!user) return false;

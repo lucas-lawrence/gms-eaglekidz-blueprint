@@ -58,7 +58,7 @@ function languageLinks_() {
 
 /** The person's own choice, or else the last one made by this visitor. */
 function savedLanguage_(user) {
-  if (APP.languages.length < 2) return null;
+  if (APP.languages.length < 2 || APP.demo) return null; // In the demo, only links carry it.
   try {
     const store = PropertiesService.getScriptProperties();
     const saved = user ? store.getProperty(`language:user:${user.id}`) : null;
