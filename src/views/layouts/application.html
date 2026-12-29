@@ -15,9 +15,13 @@
   </head>
   <body>
     <header class="topbar">
+      <? if (mainMenu.length) { ?>
+      <!-- Phones only. Three lines that turn into a cross while the menu is open. -->
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="main-menu" aria-label="<?= t_('menu.open') ?>" data-open-label="<?= t_('menu.open') ?>" data-close-label="<?= t_('menu.close') ?>"><span></span><span></span><span></span></button>
+      <? } ?>
       <a class="brand" href="<?= urlFor_(DEFAULT_PAGE) ?>"><?!= renderTemplate_('components/logo') ?><span><?= APP.name ?></span></a>
       <? if (mainMenu.length) { ?>
-      <nav class="menu" aria-label="<?= t_('menu.main') ?>">
+      <nav class="menu" id="main-menu" aria-label="<?= t_('menu.main') ?>">
         <? mainMenu.forEach((item) => { ?>
         <a href="<?= urlFor_(item.page) ?>" <? if (item.page === page || page.startsWith(item.page + '/')) { ?>aria-current="page"<? } ?>><?!= icon_(item.icon) ?><?= t_(item.label) ?></a>
         <? }); ?>
@@ -100,9 +104,35 @@
             localStorage.setItem('mode', root.dataset.mode);
           } catch (error) { /* Not saved, but still applies to this page. */ }
           showCurrent();
+          /* Phones show only the other mode's button, so the one just used is gone. */
+          if (!button.offsetWidth) Array.from(buttons).find((other) => other.offsetWidth)?.focus();
         }));
         device.addEventListener('change', showCurrent);
         showCurrent();
+      })();
+
+      /* Menu button on phones. */
+      (function () {
+        const button = document.querySelector('.menu-button');
+        if (!button) return;
+        const menu = document.getElementById('main-menu');
+        const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+        const setOpen = (open) => {
+          button.setAttribute('aria-expanded', open);
+          button.setAttribute('aria-label', open ? button.dataset.closeLabel : button.dataset.openLabel);
+          menu.classList.toggle('open', open);
+        };
+        const isInside = (element) => button.contains(element) || menu.contains(element);
+        button.addEventListener('click', () => setOpen(!isOpen()));
+        document.addEventListener('click', (event) => { if (isOpen() && !isInside(event.target)) setOpen(false); });
+        document.addEventListener('focusin', (event) => { if (isOpen() && !isInside(event.target)) setOpen(false); });
+        document.addEventListener('keydown', (event) => {
+          if (event.key !== 'Escape' || !isOpen()) return;
+          setOpen(false);
+          button.focus();
+        });
+        /* Going back can show the page as it was left, with the menu open. */
+        window.addEventListener('pageshow', () => setOpen(false));
       })();
 
       /* Close open popups, such as the account menu, on an outside click or Escape. */

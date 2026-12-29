@@ -5,6 +5,8 @@ const TEXT_ID = {
     users: 'Pengguna',
     styleguide: 'Panduan gaya',
     main: 'Utama',
+    open: 'Buka menu',
+    close: 'Tutup menu',
     footer: 'Bagian bawah',
   },
   common: {

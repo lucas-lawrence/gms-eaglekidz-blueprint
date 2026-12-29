@@ -10,6 +10,8 @@ const TEXT_EN = {
     users: 'Users',
     styleguide: 'Style guide',
     main: 'Main',
+    open: 'Open menu',
+    close: 'Close menu',
     footer: 'Footer',
   },
   common: {
