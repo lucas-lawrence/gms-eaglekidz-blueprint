@@ -6,7 +6,8 @@
 erDiagram
     ADDRESS |o--o{ PERSON : "home of"
     ADDRESS |o--o{ CONNECT_GROUP : "usual meeting place of"
-    GUARDIAN |o--o{ PERSON : "looks after"
+    PERSON ||--o{ GUARDIANSHIP : "is looked after through"
+    PERSON ||--o{ GUARDIANSHIP : "is the guardian in"
     PERSON |o--o{ PERSON : "follows up"
     PERSON |o--o{ CONNECT_GROUP : coaches
     PERSON ||--o{ GROUP_MEMBERSHIP : has
@@ -25,8 +26,8 @@ erDiagram
 
 | Model | One row is | Columns |
 |---|---|---|
-| `Person` | A kid or a minister | See the next table |
-| `Guardian` | A parent or guardian. Siblings share them. | full name, WhatsApp number, relationship |
+| `Person` | A kid, a minister or another adult, such as a parent | See the next table |
+| `Guardianship` | One guardian of one kid | kid, guardian, relationship, main guardian (yes or no) |
 | `Address` | A place | label, street, unit, area, postal code, map link, notes |
 | `ConnectGroup` | A CG | name, class, coach, usual meeting place, meeting day and time, active |
 | `GroupMembership` | One person's time in one CG | person, CG, role (member, leader or tandem), start date, end date |
@@ -43,12 +44,11 @@ erDiagram
 | Column | Notes |
 |---|---|
 | Full name | Required |
-| Type | Kid or minister |
+| Type | Kid, minister or other adult. Being a guardian is not a type, because a minister can be one too. |
 | Date of birth | Required for kids, because several rules depend on it |
 | Gender | |
-| WhatsApp number | Optional, because young kids may not have one |
+| WhatsApp number | Optional, because young kids may not have one. Required for a main guardian. |
 | Address | Points to `Address` |
-| Main and second guardian | Point to `Guardian`. A kid needs at least the main one. |
 | School, grade | Optional |
 | Class | Little Eagle to Voltage. Suggested from the grade for a new kid, then only changed by a leader. |
 | Position | From Simpatisan to Pastor |
@@ -63,9 +63,11 @@ erDiagram
 
 ## Why it works this way
 
-- **One model for kids and ministers.** A kid can lead a CG or coach, and may become a minister later. Their record stays the same.
+- **One model for everyone.** A kid can lead a CG or coach, and may become a minister later. A minister can also be a parent. Each person has one record, so a phone number is corrected in one place.
+- **A guardian is a person linked to a kid.** The relationship is on the link, because someone can be one kid's mother and another kid's aunt. A parent who isn't a minister only needs a name and a WhatsApp number.
+- **Lists show kids and ministers first.** Other adults appear on their kid's page and behind a filter, and never count as members.
 - **Memberships have dates.** When a kid moves or a leader changes, the app ends the old row and starts a new one. Nothing is overwritten, so past groups and leaders stay visible.
-- **Guardians and addresses are shared.** Siblings point to the same ones. A CG that meets at a kid's home points to the same address, so it is corrected in one place.
+- **Guardians and addresses are shared.** Siblings link to the same ones. A CG that meets at a kid's home points to the same address, so it is corrected in one place.
 - **The coach is set on the CG.** The CG stays with its Coach when its leader changes. In a small church, this can be a Team Leader or the Pastor.
 - **Above that, following up is the chain of leaders.** A Coach can be followed up by a Team Leader or straight by the Pastor, so no layer is required.
 - **Following up can differ from leading.** A Member can be followed up by a Sponsor instead of their CG leader.
@@ -73,6 +75,8 @@ erDiagram
 - **The app suggests, a leader decides.** When someone meets every requirement, the app shows that they are ready for the next position. It never changes the position by itself.
 
 ## Rules the app must check
+
+For guardians: a kid has exactly one main guardian, can't be their own guardian, and can't have the same guardian twice. Other adults have no class, position, CG or courses.
 
 1. A kid below Coach has only one current CG. A kid without one is allowed for a short time, but shown in a list to follow up.
 2. A CG has one current leader and at most one current tandem. The tandem is a minister.
@@ -130,7 +134,7 @@ For a shared account, the app can't tell who made a change. Each one should have
 
 1. Sign-in with an emailed code (done in v0.1.0)
 2. Switching between English and Bahasa Indonesia (built)
-3. `Address`, `Guardian` and `Person`
+3. `Address`, `Person` and `Guardianship`
 4. `ConnectGroup` and `GroupMembership`, with moving a kid, changing a leader and the Graduate button
 5. Limits on who sees what, tested before any real records are added
 6. `CourseRecord`, `Meeting` and `Attendance`, then the position rules that depend on them
