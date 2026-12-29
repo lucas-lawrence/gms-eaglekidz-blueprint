@@ -77,6 +77,7 @@ erDiagram
 - **Memberships have dates.** When a kid moves or a leader changes, the app ends the old row and starts a new one. Nothing is overwritten, so past groups and leaders stay visible.
 - **Guardians and addresses are shared.** Siblings link to the same ones. A CG that meets at a kid's home points to the same address, so it is corrected in one place.
 - **The coach is set on the CG.** The CG stays with its Coach when its leader changes. In a small church, this can be a Team Leader or the Pastor.
+- **A position is saved, not worked out from the CGs.** A Coach without a CG is still a Coach. The CGs only show whose groups they are.
 - **Above that, following up is the chain of leaders.** A Coach can be followed up by a Team Leader or straight by the Pastor, so no layer is required.
 - **Following up can differ from leading.** A Member can be followed up by a Sponsor instead of their CG leader.
 - **Courses have their own rows.** There is no need for a column per course, and each one keeps its date.
@@ -147,6 +148,7 @@ For a shared account, the app can't tell who made a change. Each one should have
 5. Limits on who sees what, tested before any real records are added
 6. `CourseRecord`, `Meeting` and `Attendance`, then the position rules that depend on them
 7. `Ministry` and `MinistryMembership`
-8. Later: graduating several kids at once from the list, moving every kid's grade up each school year, and position history
+8. A dashboard that shows how each CG is doing, with a filter by Coach ("Coach Kim") or Team Leader ("TL Kim"). A Team Leader's filter shows the CGs of every Coach they follow up. These titles are only used here, not on the People pages. What counts as a healthy CG is still to be decided.
+9. Later: graduating several kids at once from the list, moving every kid's grade up each school year, and position history
 
 `Attendance` will grow fastest. 500 kids at 50 meetings a year is up to 25,000 rows a year, and the app reads a whole tab at a time, so its speed has to be tested with a few years of made-up data.
