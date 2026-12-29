@@ -97,7 +97,7 @@ const PeopleController = {
     if (!previous && !attributes.class && type === 'kid' && attributes.grade) attributes.class = usualClass_(attributes.grade);
     if (attributes.status !== (previous ? previous.status : 'active')) attributes.status_on = today_();
 
-    const person = previous ? Person.update(id, attributes) : Person.create(attributes);
+    const person = savePerson_(previous, attributes, newAddress_(request.params, previous));
     const view = { label: t_('people.view'), url: urlFor_('people/show', { id: person.id }) };
     const back = { label: t_('people.back'), url: urlFor_(person.type === 'adult' ? 'people/adults' : 'people') };
     if (previous) return { message: t_('common.changesSaved'), links: [view, back] };
@@ -108,6 +108,41 @@ const PeopleController = {
     };
   },
 };
+
+/** The address typed on a person's form, or null if they left it empty. */
+function newAddress_(params, previous) {
+  const isFilled = ['area', 'region', 'street', 'postal_code', 'floor', 'unit', 'building'].some((column) => params[column]);
+  if (!isFilled || (previous && previous.address_id)) return null;
+  const { country, area, region, street, postal_code, floor, unit, building } = params;
+  const name = t_('addresses.home', { name: params.name });
+  return addressAttributes_({ name, place_type: 'home', country, area, region, street, postal_code, floor, unit, building });
+}
+
+/** Saves a person, with their new address if there is one. Both are checked first, so neither is saved alone. */
+function savePerson_(previous, attributes, address) {
+  const save = (values) => (previous ? Person.update(previous.id, values) : Person.create(values));
+  if (!address) return save(attributes);
+  if (attributes.address_id) throw validationError_('Person', { address_id: t_('problems.oneAddress') });
+
+  return withLock_(() => {
+    const errors = {};
+    const collect = (check) => {
+      try {
+        check();
+      } catch (error) {
+        if (error.name !== 'ValidationError') throw error;
+        Object.assign(errors, error.errors);
+      }
+    };
+    collect(() => Address.check(address));
+    // An existing person is checked when saved, before their address is added.
+    if (!previous) collect(() => Person.check(attributes));
+    if (Object.keys(errors).length) throw validationError_('Person', errors);
+
+    const person = save(attributes);
+    return Person.update(person.id, { address_id: Address.create(address).id });
+  });
+}
 
 function byName_(a, b) {
   return String(a.name).localeCompare(String(b.name));

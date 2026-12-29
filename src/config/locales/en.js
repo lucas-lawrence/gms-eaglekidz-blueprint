@@ -139,7 +139,9 @@ const TEXT_EN = {
     typeChange: 'If you save, this person becomes: {type}. Details that don\'t apply to that type, such as a kid\'s grade and class, are removed.',
     chooseType: 'Not saved. Choose the type of person again.',
     stillFollowsUp: 'Not saved. This person still follows up other people. Choose someone else for them first.',
-    addressHint: 'Choose one that is already in the app, such as a sibling\'s. You can add a new one after saving.',
+    existingAddress: 'Address already in the app',
+    addressEditHint: 'To correct this address, use "Edit address" on their page.',
+    addressHint: 'For example, a sibling\'s. Leave empty to fill in a new one below.',
     classHint: 'Leave empty to use the usual class for the grade.',
     followUpHint: 'A Sponsor or above, in a higher position. Leave empty for a CG Leader.',
     nijHint: 'Leave empty until they receive it.',
@@ -306,6 +308,7 @@ const TEXT_EN = {
     },
   },
   problems: {
+    oneAddress: 'must be empty if you fill in a new address',
     point: 'must be two numbers with a comma, such as 1.3521, 103.8198',
     areaNeeded: 'is required, unless you fill in the region, street or postal code',
     singaporeOnly: 'is only for Singapore',

@@ -91,6 +91,7 @@ const Task = defineModel_('Task', {
 | `User.find(id)` | One record, or `null` |
 | `User.where({ active: true })` | Records that match every value |
 | `User.create({ email, role_id })` | Checks and saves a new record |
+| `User.check({ email, role_id })` | Checks a new record without saving it |
 | `User.update(id, { name })` | Checks and changes only those columns |
 | `User.delete(id)` | Removes the row, unless another record still points to it |
 

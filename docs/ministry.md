@@ -82,6 +82,8 @@ The app will be in both languages. These names are agreed so far:
 |---|---|
 | Simpatisan (not translated for now) | Simpatisan |
 | Sponsor-to-be | Calon Sponsor (also called Caspon) |
+| People (kids and ministers) | Jemaat |
+| Minister | Kakak |
 | Church membership ID | NIJ (Nomor Induk Jemaat) |
 
 ## Who can use the app

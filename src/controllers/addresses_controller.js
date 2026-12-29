@@ -16,27 +16,32 @@ const AddressesController = {
   },
 
   save(request) {
-    const { id, person_id, name, place_type, country, street, building, floor, unit, area, region, postal_code, point, notes } = request.params;
+    const { id, person_id } = request.params;
     return withLock_(() => {
       const person = Person.find(person_id);
       if (!person) throw namedError_('RecordNotFound', 'Person not found.');
-      const inSingapore = country === 'singapore';
-      const known = inSingapore ? knownArea_(area) : null;
-      const exact = point ? readPoint_(point) : null;
-      if (point && !exact) throw validationError_('Address', { point: t_('problems.point') });
-      const [latitude, longitude] = exact || (known ? known.middle : [null, null]);
-      const attributes = {
-        name, place_type, country, street, building, notes, latitude, longitude,
-        location_is_exact: Boolean(exact),
-        area: known ? known.area : area,
-        region: known ? known.region : (inSingapore ? region : ''),
-        floor: floorOrUnit_(floor, true),
-        unit: floorOrUnit_(unit, false),
-        postal_code: String(postal_code || '').replace(/\s/g, ''),
-      };
+      const attributes = addressAttributes_(request.params);
       if (id) Address.update(id, attributes);
       else Person.update(person.id, { address_id: Address.create(attributes).id });
       return { message: t_(id ? 'common.changesSaved' : 'addresses.added'), links: [backToPerson_(person)] };
     });
   },
 };
+
+/** Tidies the parts of an address from a form, and finds its region and point on the map. */
+function addressAttributes_({ name, place_type, country, street, building, floor, unit, area, region, postal_code, point, notes }) {
+  const inSingapore = country === 'singapore';
+  const known = inSingapore ? knownArea_(area) : null;
+  const exact = point ? readPoint_(point) : null;
+  if (point && !exact) throw validationError_('Address', { point: t_('problems.point') });
+  const [latitude, longitude] = exact || (known ? known.middle : [null, null]);
+  return {
+    name, place_type, country, street, building, notes, latitude, longitude,
+    location_is_exact: Boolean(exact),
+    area: known ? known.area : area,
+    region: known ? known.region : (inSingapore ? region : ''),
+    floor: floorOrUnit_(floor, true),
+    unit: floorOrUnit_(unit, false),
+    postal_code: String(postal_code || '').replace(/\s/g, ''),
+  };
+}

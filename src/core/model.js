@@ -78,14 +78,15 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
       return Boolean(sheet) && canWrite_(sheet);
     },
 
+    /** Checks a new record without saving it. Use it before saving several records that belong together. */
+    check(attributes) {
+      validate_(model, defaults_(model), attributes, readTable_(model).rows, null);
+    },
+
     create(attributes) {
       return withLock_(() => {
         const { sheet, headers, rows } = readTableToWrite_(model);
-        const defaults = {};
-        Object.entries(model.columns).forEach(([column, options]) => {
-          defaults[column] = options.default === undefined ? null : options.default;
-        });
-        const record = validate_(model, defaults, attributes, rows, null);
+        const record = validate_(model, defaults_(model), attributes, rows, null);
         const now = new Date();
         Object.assign(record, { id: Utilities.getUuid(), created_at: now, updated_at: now });
 
@@ -140,6 +141,11 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
 
   MODELS_[name] = model;
   return model;
+}
+
+function defaults_(model) {
+  return Object.fromEntries(Object.entries(model.columns)
+    .map(([column, options]) => [column, options.default === undefined ? null : options.default]));
 }
 
 function findRow_(model, rows, id) {

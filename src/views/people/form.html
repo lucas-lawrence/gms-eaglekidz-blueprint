@@ -20,7 +20,6 @@
     <? } ?>
     <?!= field_({ name: 'gender', label: t_('columns.gender'), type: 'select', value: record.gender, options: choicesFor_(Person, 'gender') }) ?>
     <?!= field_({ name: 'whatsapp', label: t_('columns.whatsapp'), type: 'phone', value: record.whatsapp }) ?>
-    <?!= field_({ name: 'address_id', label: t_('columns.address'), type: 'select', value: record.address_id, options: addresses, hint: t_('people.addressHint') }) ?>
     <? if (type === 'kid') { ?>
     <?!= field_({ name: 'school', label: t_('columns.school'), value: record.school }) ?>
     <?!= field_({ name: 'grade', label: t_('columns.grade'), type: 'select', value: record.grade, options: choicesFor_(Person, 'grade') }) ?>
@@ -36,6 +35,16 @@
     <?!= field_({ name: 'status', label: t_('columns.status'), type: 'select', value: record.status, required: true, options: choicesFor_(Person, 'status') }) ?>
     <? } ?>
     <?!= field_({ name: 'notes', label: t_('columns.notes'), type: 'textarea', value: record.notes, wide: true }) ?>
+  </div>
+  <h2 class="section-label"><?= t_('columns.address') ?></h2>
+  <? if (!record.address_id) { ?><p class="muted"><?= t_('addresses.areaIsEnough') ?></p><? } ?>
+  <div class="form-grid">
+    <? if (addresses.length) { ?>
+    <?!= field_({ name: 'address_id', label: t_('people.existingAddress'), type: 'select', value: record.address_id, options: addresses, hint: t_(record.address_id ? 'people.addressEditHint' : 'people.addressHint'), wide: true }) ?>
+    <? } ?>
+    <? if (!record.address_id) { ?>
+    <?!= renderTemplate_('addresses/fields', { record: { country: 'singapore' } }) ?>
+    <? } ?>
   </div>
   <div class="row">
     <button class="button primary" type="submit"><?= t_('common.save') ?></button>
