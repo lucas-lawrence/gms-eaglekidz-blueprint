@@ -27,27 +27,34 @@ function isReadyToGraduate_(person) {
   return (usual ? choices.indexOf(usual) : choices.length) > choices.indexOf(person.class);
 }
 
-/**
- * The current CGs a kid leaves when graduating. A member leaves, because each CG
- * is for one class. A CG Leader can lead another class, so they only stop for AOG.
- */
+/** The current CGs a kid leaves when graduating: those they are a member of, because each CG is for one class. */
 function groupsToLeave_(person, memberships) {
-  return memberships.filter((membership) => isCurrent_(membership) && membership.person_id === person.id
-    && (membership.role === 'member' || nextClass_(person.class) === 'aog'));
+  return memberships.filter((membership) => isCurrent_(membership) && membership.person_id === person.id && membership.role === 'member');
 }
 
-/** Why a kid can't graduate yet, whatever the date is, or null. */
-function graduationBlock_(person, groups, memberships) {
+/**
+ * The CGs where someone has to decide who leads or coaches next. A kid who goes
+ * to AOG can only keep a CG as a minister. In the next class they can keep it as
+ * they are, and a kid who coaches just continues.
+ */
+function placesToDecide_(person, groups, memberships) {
+  const led = memberships
+    .filter((membership) => isCurrent_(membership) && membership.person_id === person.id && membership.role === 'leader')
+    .map((membership) => {
+      const group = groups.find(({ id }) => id === membership.group_id);
+      const others = leadersOf_(group.id, memberships).filter(({ person_id }) => person_id !== person.id);
+      return { field: `leader:${group.id}`, role: 'leader', group, membership, others: others.map(({ person_id }) => person_id) };
+    });
+  if (nextClass_(person.class) !== 'aog') return led;
+  const coached = groups.filter(({ active, coach_id }) => active && coach_id === person.id);
+  return [...led, ...coached.map((group) => ({ field: `coach:${group.id}`, role: 'coach', group, others: [] }))];
+}
+
+/** Why a kid can't graduate, or null. */
+function graduationBlock_(person) {
   if (person.type !== 'kid') return t_('problems.kidsOnly');
   if (person.status !== 'active') return t_('problems.personNotActive');
-  if (!person.class) return t_('problems.noClass');
-  if (nextClass_(person.class) !== 'aog') return null;
-
-  const coached = groups.find(({ active, coach_id }) => active && coach_id === person.id);
-  if (coached) return t_('problems.coachNeeded', { group: groupName_(coached) });
-  const led = groupsToLeave_(person, memberships)
-    .find(({ role, group_id }) => role === 'leader' && leadersOf_(group_id, memberships).length === 1);
-  return led ? t_('problems.leaderNeeded', { group: groupName_(groups.find(({ id }) => id === led.group_id)) }) : null;
+  return person.class ? null : t_('problems.noClass');
 }
 
 /** What is wrong with the date for this kid, or null. */
@@ -59,8 +66,12 @@ function graduationDateProblem_(person, date, leaving, graduations) {
   return null;
 }
 
-/** What changes on the person. A kid who goes to AOG keeps their last class. */
-function graduatedAttributes_(person, date) {
+/**
+ * What changes on the person. A kid who goes to AOG keeps their last class. If
+ * they keep a CG, they become a minister, who has no class, grade or school.
+ */
+function graduatedAttributes_(person, date, isMinister) {
   const next = nextClass_(person.class);
-  return next === 'aog' ? { status: 'graduated', status_on: date } : { class: next };
+  if (next !== 'aog') return { class: next };
+  return isMinister ? { type: 'minister', class: null, grade: null, school_id: null } : { status: 'graduated', status_on: date };
 }

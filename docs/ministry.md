@@ -77,6 +77,7 @@ Classes and positions are separate. A kid in Voltage can be a Simpatisan or a CG
 - A Coach or above graduates a kid to the next class: Little Eagle, Allstars, Super Trooper, then Voltage.
 - After Voltage, a kid graduates to the youth group, **AOG** (Army of God). A kid who stays after Grade 7 remains in Voltage until then.
 - Graduating takes the kid out of their current CG, because that CG belongs to their old class.
+- A CG Leader can keep leading as a minister, hand over to someone else, or stay a kid for longer and graduate later.
 
 ## Words in English and Bahasa Indonesia
 

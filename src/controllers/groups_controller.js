@@ -154,11 +154,7 @@ const GroupsController = {
     const everyone = Person.all();
     const holders = GroupMembership.where({ group_id: group.id, role }).filter(isCurrent_);
     const holder = replacedHolder_(holders, role, request.params.replace);
-    const people = everyone
-      .filter((person) => person.status === 'active' && !holders.some(({ person_id }) => person_id === person.id))
-      .filter((person) => (role === 'tandem' ? person.type === 'minister' : hasPosition_(person, 'cg_leader')))
-      .sort(byName_)
-      .map((person) => ({ value: person.id, label: `${person.name} (${choiceLabel_('position', person.position)})` }));
+    const people = peopleFor_(role, everyone, holders.map(({ person_id }) => person_id));
     return render_('groups/leader', {
       title: t_(role === 'leader' ? 'groups.setLeader' : 'groups.setTandem'),
       replace: holder ? holder.id : '',
@@ -199,6 +195,19 @@ function tickedPeople_(params) {
   return Object.entries(params)
     .filter(([key, value]) => key.startsWith('person:') && String(value) === 'true')
     .map(([key]) => key.slice('person:'.length));
+}
+
+/** The people who may lead, coach or be the tandem of a CG, as options for a form. */
+function peopleFor_(role, everyone, except = []) {
+  const isAllowed = {
+    leader: (person) => hasPosition_(person, 'cg_leader'),
+    coach: (person) => hasPosition_(person, 'coach'),
+    tandem: (person) => person.type === 'minister',
+  }[role];
+  return everyone
+    .filter((person) => person.status === 'active' && person.type !== 'adult' && !except.includes(person.id) && isAllowed(person))
+    .sort(byName_)
+    .map((person) => ({ value: person.id, label: `${person.name} (${choiceLabel_('position', person.position)})` }));
 }
 
 /** Who makes room for a new leader or tandem. There is only one tandem, so a new one always replaces them. */

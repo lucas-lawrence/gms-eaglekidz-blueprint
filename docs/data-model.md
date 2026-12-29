@@ -113,7 +113,11 @@ It is on a kid's page, for Coaches and above. A Coach can only graduate kids in 
 2. They enter the graduation date, which starts as today. They can choose a new CG straight away, or leave it for later. A kid without one appears in the list to follow up.
 3. When they confirm, the app saves the graduation, ends the kid's CG membership on that date and changes the class, or sets the status to "graduated to AOG" after Voltage. Attendance, courses and past CGs are kept.
 
-A kid who leads a CG keeps leading it in the next class. They can't go to AOG while they are the only leader of a CG or coach one, so that CG gets someone new first.
+A kid who leads a CG has three ways to go on:
+
+- **They keep leading.** In the next class nothing else changes. If they go to AOG, they become a minister and stay active.
+- **They hand over.** The new leader is chosen in the same form. The same goes for a kid who coaches.
+- **They wait.** They stay a kid and keep leading, and are simply not graduated yet.
 
 To graduate several kids at once, tick them in the list. Kids whose grade is usual for the next class come first.
 
