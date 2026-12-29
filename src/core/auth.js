@@ -1,16 +1,21 @@
 /** Models that exist only when APP.requireUser is on. */
 const ACCESS_MODELS_ = ['Role', 'User'];
 
-/**
- * Returns the signed-in user with their role name, or null if they may not
- * use the app. Google handles the sign-in, so there are no passwords here.
- */
+/** Returns the signed-in user with their role name, or null if they may not use the app. */
 function currentUser_() {
-  // Blank when Google does not share the visitor's email with the app.
-  const email = Session.getActiveUser().getEmail().trim().toLowerCase();
+  // Google shares the email when the app runs as the visitor. When it runs as
+  // its owner, it shares only the owner's, or that of people in the same Workspace.
+  const user = findUser_(Session.getActiveUser().getEmail());
+  if (user || !usesEmailCode_()) return user;
+  return rememberedUser_();
+}
+
+/** Returns the active user with this email and their role name, or null. */
+function findUser_(address) {
+  const email = cleanEmail_(address);
   if (!email) return null;
 
-  const matches = User.all().filter((user) => (user.email || '').trim().toLowerCase() === email);
+  const matches = User.all().filter((user) => cleanEmail_(user.email) === email);
   if (matches.length > 1) {
     console.warn('Access refused: more than one row in the users tab has the same email.');
   }
@@ -18,6 +23,10 @@ function currentUser_() {
 
   const role = Role.find(matches[0].role_id);
   return role ? { ...matches[0], role: role.name } : null;
+}
+
+function cleanEmail_(email) {
+  return String(email || '').trim().toLowerCase();
 }
 
 /** Checks the `roles` of a page or form, if it has any. */
@@ -29,6 +38,6 @@ function canOpen_(route, user) {
 function renderNoAccess_() {
   return render_('errors/no_access', {
     title: 'No access',
-    email: Session.getActiveUser().getEmail(),
+    email: currentRequest_.user ? currentRequest_.user.email : Session.getActiveUser().getEmail(),
   });
 }

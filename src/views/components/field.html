@@ -33,7 +33,7 @@
     <div class="date-panel" role="dialog" aria-labelledby="<?= id ?>-label" hidden></div>
   </div>
   <? } else if (type !== 'toggle') { ?>
-  <input class="control" type="<?= type ?>" <? if (type === 'number') { ?>step="any"<? } ?> id="<?= id ?>" name="<?= name ?>" value="<?= value ?>" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>>
+  <input class="control" type="<?= type ?>" <? if (type === 'number') { ?>step="any"<? } ?> <? if (autocomplete) { ?>autocomplete="<?= autocomplete ?>"<? } ?> <? if (inputmode) { ?>inputmode="<?= inputmode ?>"<? } ?> id="<?= id ?>" name="<?= name ?>" value="<?= value ?>" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>>
   <? } ?>
 
   <? if (hint) { ?><span class="hint" id="<?= id ?>-hint"><?= hint ?></span><? } ?>

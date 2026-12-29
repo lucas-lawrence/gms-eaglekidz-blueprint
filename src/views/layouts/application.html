@@ -35,6 +35,11 @@
             <? if (user.name) { ?><strong><?= user.name ?></strong><? } ?>
             <span><?= user.email ?></span>
             <span class="badge"><?= user.role ?></span>
+            <? if (user.signedInWithCode) { ?>
+            <form data-form="sign-in/out" data-failure="Could not sign out. Check your connection and try again.">
+              <button class="button" type="submit" data-busy="Signing out">Sign out</button>
+            </form>
+            <? } ?>
           </div>
         </details>
         <? } ?>

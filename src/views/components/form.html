@@ -1,6 +1,10 @@
 <!--
   Saves any <form data-form="..."> through submitForm in src/main.js. The value
   of data-form is a key in FORMS in src/config/routes.js.
+
+  Optional, for forms that do something other than save: data-problem and
+  data-failure on the form, and data-busy on the button, replace the usual text.
+  A `formsaved` event fires on success. Cancel it to show your own result.
 -->
 <script>
   (function () {
@@ -80,7 +84,7 @@
 
       function setSaving(saving) {
         button.disabled = saving;
-        button.textContent = saving ? 'Saving' : buttonText;
+        button.textContent = saving ? button.dataset.busy || 'Saving' : buttonText;
         form.setAttribute('aria-busy', saving);
       }
 
@@ -101,19 +105,23 @@
         clearProblems();
         const errors = findProblems();
         if (Object.keys(errors).length) {
-          showProblems('Not saved. Check the fields below.', errors);
+          showProblems(form.dataset.problem || 'Not saved. Check the fields below.', errors);
           return;
         }
         setSaving(true);
         google.script.run
           .withSuccessHandler((result) => {
             setSaving(false);
-            if (result.saved) showSaved(result);
-            else showProblems(result.message, result.errors);
+            if (!result.saved) {
+              const hasErrors = Object.keys(result.errors).length > 0;
+              showProblems((hasErrors && form.dataset.problem) || result.message, result.errors);
+            } else if (form.dispatchEvent(new CustomEvent('formsaved', { cancelable: true, detail: result }))) {
+              showSaved(result);
+            }
           })
           .withFailureHandler(() => {
             setSaving(false);
-            showProblems('Could not confirm that this was saved. Check your connection, then check the list before trying again.');
+            showProblems(form.dataset.failure || 'Could not confirm that this was saved. Check your connection, then check the list before trying again.');
           })
           .submitForm(form.dataset.form, readValues());
       });

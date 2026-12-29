@@ -11,7 +11,7 @@ function handleRequest_(event) {
     // Anything except an explicit false keeps the check on.
     if (APP.requireUser !== false) {
       currentRequest_.user = currentUser_();
-      if (!currentRequest_.user) return renderNoAccess_();
+      if (!currentRequest_.user) return usesEmailCode_() ? SignInController.index() : renderNoAccess_();
     }
 
     // Own keys only, so ?page=constructor is a 404 and not a built-in property.
@@ -27,7 +27,7 @@ function handleRequest_(event) {
   } catch (error) {
     // Full details go to the logs. The user sees a general message.
     console.error(`Error on page "${page}": ${(error && error.stack) || error}`);
-    if (error && error.name === 'DatabaseAccessError') return renderNoAccess_();
+    if (error && ['DatabaseAccessError', 'Refused'].includes(error.name)) return renderNoAccess_();
     if (error && error.name === 'SetupError') {
       return render_('errors/setup_needed', { title: 'Setup needed' });
     }
@@ -48,18 +48,20 @@ function handleForm_(name, values) {
   currentRequest_ = { page: name, params, user: null };
 
   try {
-    if (APP.requireUser !== false) {
+    if (!hasOwn_(FORMS, name)) return refuse(noAccess);
+    const form = FORMS[name];
+    if (APP.requireUser !== false && form.signedOut !== true) {
       currentRequest_.user = currentUser_();
       if (!currentRequest_.user) return refuse(noAccess);
     }
-    if (!hasOwn_(FORMS, name) || !canOpen_(FORMS[name], currentRequest_.user)) return refuse(noAccess);
+    if (!canOpen_(form, currentRequest_.user)) return refuse(noAccess);
 
-    const form = FORMS[name];
     const action = typeof form === 'function' ? form : form.action;
     return { ...action(currentRequest_), saved: true };
   } catch (error) {
     const kind = error && error.name;
     if (kind === 'ValidationError') return refuse('Not saved. Check the fields below.', error.errors);
+    if (kind === 'Refused') return refuse(error.message);
     if (kind === 'RecordNotFound') return refuse('Not saved. This record no longer exists.');
     if (kind === 'RecordInUse') return refuse(`Not saved. ${error.message}`);
 

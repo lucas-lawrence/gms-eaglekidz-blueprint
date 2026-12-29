@@ -8,16 +8,20 @@ const APP = {
   /**
    * true:  only active people in the `users` tab can open the app.
    * false: no user check, and no `users` or `roles` tabs. Suits simple dashboards.
-   *
-   * Who can sign in is set in src/appsscript.json:
-   *
-   *   Any Google account, including Gmail (default):
-   *     "access": "ANYONE", "executeAs": "USER_ACCESSING"
-   *     The app runs as each visitor, so also share the Sheet with them.
-   *
-   *   Company accounts only (needs Google Workspace):
-   *     "access": "DOMAIN", "executeAs": "USER_DEPLOYING"
-   *     The app runs as you, so the Sheet can stay private.
    */
   requireUser: true,
+
+  /**
+   * How the app learns who someone is. Each choice needs matching settings in
+   * src/appsscript.json. See docs/guides/users-and-access.md.
+   *
+   *   'email_code': any Google account, and the Sheet stays private. People enter
+   *     a code sent to their email about every 30 days.
+   *     "access": "ANYONE", "executeAs": "USER_DEPLOYING"
+   *
+   *   'google': nothing extra to do, but with Gmail accounts the Sheet must be
+   *     shared with everyone who uses the app, and they can open all of it.
+   *     "access": "ANYONE", "executeAs": "USER_ACCESSING"
+   */
+  signIn: 'email_code',
 };

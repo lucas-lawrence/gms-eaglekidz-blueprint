@@ -15,7 +15,7 @@ Step-by-step instructions for bigger tasks are in `.claude/skills/`: [add a feat
 5. **Print values with `<?= ?>`**, which escapes HTML. Use `<?!= ?>` only for the app's own HTML helpers, such as `field_()`, or for `JSON.stringify` of fixed values from the code.
 6. **Only models touch the Sheet.** Don't call `SpreadsheetApp` in a controller or view.
 7. **Hiding a button is not access control.** The server must refuse the action too.
-8. **Don't widen access.** Ask before you change `access`, `executeAs`, `requireUser` or the `@OnlyCurrentDoc` line in `src/main.js`.
+8. **Don't widen access.** Ask before you change `access`, `executeAs`, `requireUser`, `signIn` or the `@OnlyCurrentDoc` line in `src/main.js`.
 
 ## Where things go
 

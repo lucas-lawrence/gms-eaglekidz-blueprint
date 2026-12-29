@@ -2,7 +2,7 @@
 
 Users open a URL ending in `/exec`, which stays on a fixed version until you release again.
 
-**First release:** check [who can sign in](users-and-access.md#choose-who-can-sign-in). Change those settings in `src/appsscript.json`, not in the online editor, because `clasp push` replaces the online settings. Then push and create the deployment:
+**First release:** check [who can sign in](users-and-access.md#settings). Change those settings in `src/appsscript.json`, not in the online editor, because `clasp push` replaces the online settings. Then push and create the deployment:
 
 ```bash
 clasp push

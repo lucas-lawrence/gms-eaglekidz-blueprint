@@ -1,6 +1,6 @@
 <div class="page-header">
   <h1><?= record.id ? 'Edit user' : 'Add user' ?></h1>
-  <p class="muted">They sign in with the Google account for this email address.</p>
+  <p class="muted"><?= usesEmailCode_() ? 'They sign in with a code sent to this email address.' : 'They sign in with the Google account for this email address.' ?></p>
 </div>
 <form class="card form" data-form="users/save">
   <input type="hidden" name="id" value="<?= record.id || '' ?>">

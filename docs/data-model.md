@@ -120,25 +120,15 @@ People can switch between English and Bahasa Indonesia.
 
 This comes before the new pages, because adding it later means changing every page again.
 
-## Sign-in: to decide
+## Sign-in
 
-Leaders use personal Gmail accounts. Google only tells the app a Gmail user's address when the app runs as that person, and then that person needs access to the Sheet itself. They could open it and see every kid's details and address, so the limits above would protect nothing.
+Leaders use personal Gmail accounts, and sign in with a code sent to their email. The Sheet stays private to its owner, so the limits above can't be avoided by opening it. See [Users and access](guides/users-and-access.md) for how it works.
 
-To keep the Sheet private, the app has to run as the Sheet's owner. It then needs another way to learn who is using it:
-
-| Option | What leaders do | Sheet stays private? | Setup for each church |
-|---|---|---|---|
-| Google sign-in only (now) | Nothing extra | **No** | One script |
-| Google sign-in and an emailed code | Enter a code about every 30 days | Yes | One script |
-| Google sign-in through a second small script | Click Continue about every 30 days | Yes | Two scripts |
-
-The last two rely on Google's [temporary key](https://developers.google.com/apps-script/reference/base/session) for each visitor, which changes every 30 days. Either one has to be tested on Google with two Gmail accounts before other models are built on it. For emailed codes, a Gmail owner can send to [100 recipients a day](https://developers.google.com/apps-script/guides/services/quotas).
-
-For a shared account, the app can't tell who made a change. Each one should have a named person responsible for it, never the `admin` role, and a new password when someone leaves.
+For a shared account, the app can't tell who made a change. Each one should have a named person responsible for it, and never the `admin` role.
 
 ## Build order
 
-1. Sign-in, tested with two Gmail accounts
+1. Sign-in with an emailed code (built, still to be tested on Google with a second Gmail account)
 2. Switching between English and Bahasa Indonesia
 3. `Address`, `Guardian` and `Person`
 4. `ConnectGroup` and `GroupMembership`, with moving a kid, changing a leader and the Graduate button

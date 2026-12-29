@@ -27,7 +27,7 @@ Show a short table of columns (name, type, required or not), who can open and sa
 Point out these cases if they apply:
 
 - People who sign in are `User`. People you only keep records about, such as members or customers, need their own model.
-- With the default sign-in setting, everyone who uses the app can open the Sheet itself. Don't store data there that some of them must not see. See [Users and access](../../../docs/guides/users-and-access.md).
+- The Sheet is private, but the app shows what its pages show. Limit pages and forms for data that some people must not see, on the server and not only by hiding links. See [Users and access](../../../docs/guides/users-and-access.md).
 
 Wait for a yes before you create files.
 

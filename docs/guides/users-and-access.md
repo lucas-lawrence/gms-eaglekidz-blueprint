@@ -1,31 +1,43 @@
 # Users and access
 
-Visitors sign in with their Google account, and the app looks up their email in the `users` tab. There are no passwords to store. Anyone who is not listed, or whose `active` value is not `TRUE`, sees a "no access" page.
+The app looks up each visitor's email in the `users` tab. There are no passwords to store. Someone who is not listed, or whose `active` value is not `TRUE`, can't get in.
 
-## Choose who can sign in
+## How people sign in
 
-Set these in the `webapp` section of `src/appsscript.json`:
+This app uses `signIn: 'email_code'` in `src/config/app.js`:
 
-| | Any Google account, including Gmail (default) | Company accounts only |
-|---|---|---|
-| `access` | `ANYONE` | `DOMAIN` |
-| `executeAs` | `USER_ACCESSING` | `USER_DEPLOYING` |
-| The app runs as | Each visitor | You |
-| Share the Sheet with users? | Yes | No |
-| Needs Google Workspace? | No | Yes |
+1. Someone opens the app while signed in to any Google account, and enters the email address the app has for them.
+2. If they are an active user, they get an email with a 6-digit code. It works once, for 10 minutes.
+3. The app remembers their Google account for up to 30 days. It can ask again sooner, because Google changes the key it uses to recognise them every 30 days.
 
-The app runs as each visitor by default because Google usually hides a visitor's email when an app runs as you, unless you are both in the same Workspace organisation. The app cannot recognise a Gmail user without that email.
+**The Sheet stays private.** The app runs as the Google account that deployed it, so nobody else needs access to the Sheet. Don't share it with people who only use the app.
 
-> **With the default setting, users can open the Sheet directly.** They can see everything in it, and editors can change most of it without going through the app. Editors can also change the attached script. Only give edit access to people you trust, and don't store data that some users must not see. `setupDatabase` locks the `users` and `roles` tabs so other editors can't give themselves a different role.
+- **The sender is the account that deployed the app.** Use an account that belongs to the ministry, not to one person. A Gmail account can email [100 people a day](https://developers.google.com/apps-script/guides/services/quotas).
+- **The account that deployed the app needs no code,** because Google tells the app who it is.
+- **Wrong codes:** a code stops working after 5 wrong tries. Each visitor and each address can ask for 5 codes an hour.
+- **Unknown addresses** see the same message as known ones, so the page doesn't show who uses the app.
+- **Shared accounts:** the app can't tell who made a change. Never make one an admin. When someone who knows the password leaves, change the password first. Then turn the user **off** in the app, save, and turn it **on** again. This signs out everyone who was using it.
+- **Up to 30 requests can run at once** for the whole app, because they all run as one account.
+
+### Settings
+
+`signIn` and the `webapp` section of `src/appsscript.json` must match:
+
+| | Emailed code (this app) | Google only, with Gmail | Google only, one Workspace |
+|---|---|---|---|
+| `signIn` | `'email_code'` | `'google'` | `'google'` |
+| `access` | `ANYONE` | `ANYONE` | `DOMAIN` |
+| `executeAs` | `USER_DEPLOYING` | `USER_ACCESSING` | `USER_DEPLOYING` |
+| Who can open the Sheet | Only its owner | **Everyone who uses the app** | Only its owner |
 
 ## Add a user
 
 1. Open **Users** in the app and choose **Add user**. Only admins see this page.
-2. With the default setting, also share the Sheet with them: **Viewer** if they only read data, **Editor** if they need to save it.
+2. Send them the app's link. They sign in with a code sent to that address. Don't share the Sheet with them.
 
-To stop someone using the app, edit them and turn **Active** off. This keeps their row, so other records can still point to it. With the default setting, also stop sharing the Sheet with them. The app always keeps at least one active admin.
+To stop someone using the app, edit them and turn **Active** off. This keeps their row, so other records can still point to it. It takes effect at once, even if they are signed in. The app always keeps at least one active admin.
 
-**Let another admin manage users:** with the default setting, only the Sheet's owner can change the locked `users` tab. The owner can open it, go to **Data → Protect sheets and ranges**, choose "Controls who can use the app" and add the other admin under **Change permissions**. They also need edit access to the Sheet.
+Any admin can manage users in the app.
 
 ## Limit a page to a role
 
