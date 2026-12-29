@@ -11,6 +11,7 @@
  */
 const ROUTES = {
   'home': (request) => HomeController.index(request),
+  'sign-in': (request) => SignInController.index(request),
   'users': { roles: ['admin'], action: (request) => UsersController.index(request) },
   'users/show': { roles: ['admin'], action: (request) => UsersController.show(request) },
   'users/new': { roles: ['admin'], action: (request) => UsersController.add(request) },
@@ -29,6 +30,7 @@ const ROUTES = {
 const FORMS = {
   'sign-in/send': { signedOut: true, action: (request) => SignInController.send(request) },
   'sign-in/check': { signedOut: true, action: (request) => SignInController.check(request) },
+  'sign-in/switch': { signedOut: true, action: (request) => SignInController.switchTo(request) },
   'sign-in/out': { signedOut: true, action: (request) => SignInController.signOut(request) },
   'users/save': { roles: ['admin'], action: (request) => UsersController.save(request) },
 };

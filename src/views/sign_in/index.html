@@ -1,7 +1,14 @@
 <div class="page-header">
   <h1>Sign in</h1>
-  <p class="muted">The app remembers you for about 30 days.</p>
+  <p class="muted"><? if (user) { ?>You are using <?= user.email ?> now. <? } ?>The app remembers you for about 30 days.</p>
 </div>
+
+<? if (accounts.length && !user) { ?>
+<section class="card narrow" aria-labelledby="accounts-title">
+  <h2 id="accounts-title">Continue as</h2>
+  <?!= renderTemplate_('components/accounts', { accounts }) ?>
+</section>
+<? } ?>
 
 <form class="card form narrow" id="send-code" data-form="sign-in/send" data-problem="Check the field below." data-failure="The code may not have been sent. Check your connection and try again." <? if (sentTo) { ?>hidden<? } ?>>
   <?!= field_({ name: 'email', label: 'Email', type: 'email', value: sentTo, required: true, autocomplete: 'email', hint: 'The address the app has for you. We\'ll send a code there.' }) ?>

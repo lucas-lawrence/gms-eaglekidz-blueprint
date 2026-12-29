@@ -12,7 +12,7 @@
 
     function setUp(form) {
       const button = form.querySelector('[type="submit"]');
-      const buttonText = button.textContent;
+      const buttonContent = Array.from(button.childNodes);
       const message = make('p', { className: 'message danger', hidden: true, tabIndex: -1 });
       message.setAttribute('role', 'alert');
       form.prepend(message);
@@ -84,7 +84,7 @@
 
       function setSaving(saving) {
         button.disabled = saving;
-        button.textContent = saving ? button.dataset.busy || 'Saving' : buttonText;
+        button.replaceChildren(...(saving ? [button.dataset.busy || 'Saving'] : buttonContent));
         form.setAttribute('aria-busy', saving);
       }
 

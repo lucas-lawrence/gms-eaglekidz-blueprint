@@ -15,6 +15,7 @@ This app uses `signIn: 'email_code'` in `src/config/app.js`:
 - **The sender is the account that deployed the app.** Use an account that belongs to the ministry, not to one person. A Gmail account can email [100 people a day](https://developers.google.com/apps-script/guides/services/quotas).
 - **The account that deployed the app needs no code,** because Google tells the app who it is.
 - **Wrong codes:** a code stops working after 5 wrong tries. Each visitor and each address can ask for 5 codes an hour.
+- **Switching accounts:** the avatar menu lists the accounts someone has signed in to, up to 5. They can switch without a new code, or choose **Use another account** to add one. This works whichever Google account the browser uses, so the owner can also try the app as someone else.
 - **Unknown addresses** see the same message as known ones, so the page doesn't show who uses the app.
 - **Shared accounts:** the app can't tell who made a change. Never make one an admin. When someone who knows the password leaves, change the password first. Then turn the user **off** in the app, save, and turn it **on** again. This signs out everyone who was using it.
 - **Up to 30 requests can run at once** for the whole app, because they all run as one account.
@@ -29,6 +30,8 @@ This app uses `signIn: 'email_code'` in `src/config/app.js`:
 | `access` | `ANYONE` | `ANYONE` | `DOMAIN` |
 | `executeAs` | `USER_DEPLOYING` | `USER_ACCESSING` | `USER_DEPLOYING` |
 | Who can open the Sheet | Only its owner | **Everyone who uses the app** | Only its owner |
+
+If you change to `'google'`, also delete `src/core/mail.js`. Otherwise Google asks for permission to send email, which the app no longer needs.
 
 ## Add a user
 

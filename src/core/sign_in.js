@@ -3,12 +3,14 @@
  *
  * When the app runs as its owner, Google hides Gmail visitors' addresses but
  * still gives each one a private key. A code proves which address a visitor
- * can read, and the app then remembers that address for their key.
+ * can read, and the app then remembers that address for their key. A visitor can
+ * have several accounts remembered, and switch between them.
  */
 const CODE_MINUTES_ = 10;
 const CODE_TRIES_ = 5;
 const CODES_PER_HOUR_ = 5;
 const SIGN_IN_DAYS_ = 30;
+const ACCOUNTS_REMEMBERED_ = 5;
 
 function usesEmailCode_() {
   return APP.requireUser !== false && APP.signIn === 'email_code';
@@ -26,7 +28,7 @@ function sendSignInCode_(typedEmail) {
     // Limits guesses, and emails sent to someone who didn't ask for them.
     const allowed = countUse_(`sent:${visitor}`, CODES_PER_HOUR_) && countUse_(`sent:${digest_(email)}`, CODES_PER_HOUR_);
     if (!allowed) throw refusal_('Too many codes were requested. Try again in an hour.');
-    if (MailApp.getRemainingDailyQuota() < 1) {
+    if (!canSendEmail_()) {
       throw refusal_('This app has reached its daily email limit. Try again tomorrow, or tell the person who runs it.');
     }
 
@@ -42,9 +44,8 @@ function sendSignInCode_(typedEmail) {
 
   if (!user) return;
   try {
-    MailApp.sendEmail({
+    sendEmail_({
       to: cleanEmail_(user.email),
-      name: APP.name,
       subject: `Your sign-in code for ${APP.name}`,
       body: [
         `${code} is your sign-in code for ${APP.name}.`,
@@ -79,36 +80,107 @@ function checkSignInCode_(typedCode) {
     const user = findUser_(pending.email);
     if (!user || user.id !== pending.userId) throw refusal_('This account can no longer use the app.');
 
-    const store = PropertiesService.getScriptProperties();
-    removeOldSignIns_(store);
-    store.setProperty(`sign-in:${visitor}`, JSON.stringify({
-      userId: user.id, email: pending.email, expires: Date.now() + SIGN_IN_DAYS_ * 86400000,
-    }));
+    removeOldSignIns_();
+    const newest = { userId: user.id, email: pending.email, expires: Date.now() + SIGN_IN_DAYS_ * 86400000 };
+    const others = signIns_(visitor).accounts.filter((account) => account.userId !== user.id);
+    saveSignIns_(visitor, { current: user.id, accounts: [newest, ...others].slice(0, ACCOUNTS_REMEMBERED_) });
   });
 }
 
 /** Returns who this visitor signed in as, or null. */
 function rememberedUser_() {
+  if (!Session.getTemporaryActiveUserKey()) return null;
+  const { current, accounts } = signIns_(visitorKey_());
+  const user = userFor_(accounts.find((account) => account.userId === current));
+  return user && { ...user, signedInWithCode: true };
+}
+
+/**
+ * Checked on every request, so turning a user off or changing their email
+ * works at once.
+ */
+function userFor_(account) {
+  const user = account ? findUser_(account.email) : null;
+  return user && user.id === account.userId ? user : null;
+}
+
+/** The accounts a visitor can switch to without a new code, as { id, email }. */
+function otherAccounts_(user) {
+  if (!Session.getTemporaryActiveUserKey()) return [];
+  const others = signIns_(visitorKey_()).accounts
+    .filter((account) => !user || account.userId !== user.id)
+    .map(({ userId, email }) => ({ id: userId, email }));
+
+  // The account Google shares with the app, which is usually only the owner's.
+  const google = user && user.signedInWithCode ? findUser_(Session.getActiveUser().getEmail()) : null;
+  if (google && google.id !== user.id && !others.some(({ id }) => id === google.id)) {
+    others.push({ id: google.id, email: google.email });
+  }
+  return others;
+}
+
+/** Changes to an account that this visitor has already proved is theirs. */
+function switchAccount_(userId) {
   const visitor = visitorKey_();
-  const signIn = readJson_(PropertiesService.getScriptProperties().getProperty(`sign-in:${visitor}`));
-  if (!signIn || !(signIn.expires > Date.now())) return null;
-
-  // Checked on every request, so turning a user off or changing their email works at once.
-  const user = findUser_(signIn.email);
-  return user && user.id === signIn.userId ? { ...user, signedInWithCode: true } : null;
-}
-
-function signOut_() {
-  PropertiesService.getScriptProperties().deleteProperty(`sign-in:${visitorKey_()}`);
-}
-
-/** Forgets every visitor who signed in as this user. */
-function endSignIns_(userId) {
-  const store = PropertiesService.getScriptProperties();
-  Object.entries(store.getProperties()).forEach(([name, value]) => {
-    const signIn = name.startsWith('sign-in:') && readJson_(value);
-    if (signIn && signIn.userId === userId) store.deleteProperty(name);
+  withLock_(() => {
+    const { accounts } = signIns_(visitor);
+    const google = findUser_(Session.getActiveUser().getEmail());
+    if (google && google.id === userId) {
+      // Without a current sign-in, the app uses the account Google shares.
+      saveSignIns_(visitor, { current: null, accounts });
+      return;
+    }
+    if (!userFor_(accounts.find((account) => account.userId === userId))) {
+      throw refusal_('This account needs a new code. Choose "Use another account".');
+    }
+    saveSignIns_(visitor, { current: userId, accounts });
   });
+}
+
+/** Forgets the current account. Others stay remembered. */
+function signOut_() {
+  const visitor = visitorKey_();
+  withLock_(() => {
+    const { current, accounts } = signIns_(visitor);
+    saveSignIns_(visitor, { current: null, accounts: accounts.filter(({ userId }) => userId !== current) });
+  });
+}
+
+/** Forgets this user for every visitor who signed in as them. */
+function endSignIns_(userId) {
+  withLock_(() => forEachVisitor_((visitor) => {
+    const { current, accounts } = signIns_(visitor);
+    if (!accounts.some((account) => account.userId === userId)) return;
+    saveSignIns_(visitor, {
+      current: current === userId ? null : current,
+      accounts: accounts.filter((account) => account.userId !== userId),
+    });
+  }));
+}
+
+function removeOldSignIns_() {
+  forEachVisitor_((visitor) => {
+    if (!signIns_(visitor).accounts.length) saveSignIns_(visitor, { accounts: [] });
+  });
+}
+
+/** A visitor's accounts that have not expired, and which one they are using. */
+function signIns_(visitor) {
+  const saved = readJson_(PropertiesService.getScriptProperties().getProperty(`sign-in:${visitor}`)) || {};
+  const accounts = (saved.accounts || []).filter((account) => account.expires > Date.now());
+  return { current: saved.current || null, accounts };
+}
+
+function saveSignIns_(visitor, signIns) {
+  const store = PropertiesService.getScriptProperties();
+  if (signIns.accounts.length) store.setProperty(`sign-in:${visitor}`, JSON.stringify(signIns));
+  else store.deleteProperty(`sign-in:${visitor}`);
+}
+
+function forEachVisitor_(callback) {
+  PropertiesService.getScriptProperties().getKeys()
+    .filter((name) => name.startsWith('sign-in:'))
+    .forEach((name) => callback(name.slice('sign-in:'.length)));
 }
 
 /** The code this visitor still has to enter, or null. */
@@ -131,14 +203,6 @@ function countUse_(name, limit) {
   uses.count += 1;
   cache.put(name, JSON.stringify(uses), Math.max(1, Math.ceil((uses.until - Date.now()) / 1000)));
   return true;
-}
-
-function removeOldSignIns_(store) {
-  Object.entries(store.getProperties()).forEach(([name, value]) => {
-    if (!name.startsWith('sign-in:')) return;
-    const signIn = readJson_(value);
-    if (!signIn || !(signIn.expires > Date.now())) store.deleteProperty(name);
-  });
 }
 
 /** Google's key for this visitor and this script. It changes every 30 days. */

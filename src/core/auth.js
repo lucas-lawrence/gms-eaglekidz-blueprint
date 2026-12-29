@@ -3,11 +3,13 @@ const ACCESS_MODELS_ = ['Role', 'User'];
 
 /** Returns the signed-in user with their role name, or null if they may not use the app. */
 function currentUser_() {
+  // A code comes first, so the owner can also switch to another account.
+  const remembered = usesEmailCode_() ? rememberedUser_() : null;
+  if (remembered) return remembered;
+
   // Google shares the email when the app runs as the visitor. When it runs as
   // its owner, it shares only the owner's, or that of people in the same Workspace.
-  const user = findUser_(Session.getActiveUser().getEmail());
-  if (user || !usesEmailCode_()) return user;
-  return rememberedUser_();
+  return findUser_(Session.getActiveUser().getEmail());
 }
 
 /** Returns the active user with this email and their role name, or null. */
