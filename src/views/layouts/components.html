@@ -6,6 +6,7 @@
   :root[data-mode="dark"] { color-scheme: dark; }
 
   *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-padding-top: 9rem; } /* Keeps a focused field clear of the header. */
   body {
     margin: 0;
     min-height: 100vh;
@@ -37,6 +38,17 @@
     gap: 0.75rem 1rem;
     padding: 0.875rem 1.25rem;
     pointer-events: none; /* Clicks between the floating parts reach the page. */
+  }
+  /* Hides the page as it scrolls under the header, then fades out. It has the
+     page's own colour and pattern, so it can't be seen before scrolling. */
+  .topbar::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -1.5rem;
+    z-index: -1;
+    background: var(--page) var(--page-pattern) 0 0 / var(--page-pattern-size);
+    -webkit-mask: linear-gradient(#000 calc(100% - 2.5rem), transparent);
+    mask: linear-gradient(#000 calc(100% - 2.5rem), transparent);
   }
   .topbar > * { pointer-events: auto; }
   .brand { display: flex; align-items: center; gap: 0.75rem; justify-self: start; font-weight: 700; text-decoration: none; }
@@ -106,6 +118,7 @@
   .languages a:hover { background: var(--surface-hover); }
   .languages a[aria-current] { background: var(--accent); color: var(--on-accent); }
   .account-switcher { display: grid; justify-self: stretch; margin-block: 0.75rem 0.5rem; padding-block: 0.5rem; border-block: 1px solid var(--border); }
+  .account-switcher:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
   .account-switcher > a, .switch-account button {
     display: flex;
     align-items: center;
