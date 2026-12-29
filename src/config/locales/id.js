@@ -67,6 +67,7 @@ const TEXT_ID = {
       baptism: { title: 'Belum baptis', help: 'Sudah berumur 12 tahun, tetapi belum baptis air.' },
     },
     noOne: 'Belum ada saat ini.',
+    hasNij: 'Sudah ada NIJ',
     noNij: 'Belum ada NIJ',
     followUp: 'Perlu ditindaklanjuti',
     nothing: 'Tidak ada yang perlu ditindaklanjuti. Bagus!',

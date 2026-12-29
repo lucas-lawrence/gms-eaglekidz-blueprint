@@ -65,7 +65,7 @@ function dashboard_(params) {
     rows,
     count: countPositions_(rows.flatMap(({ places }) => places)),
     healthy: rows.filter(({ health }) => health.status === 'healthy').length,
-    nextSteps: isCoach ? nextSteps_([...kids, ...waiting], rows) : null,
+    nextSteps: isCoach || rows.some(({ id }) => canSeeNextSteps_(id)) ? nextSteps_([...kids, ...waiting], rows) : null,
     followUps: isCoach ? followUps_({ rows, kids, waiting }) : null,
     birthdays: birthdays_(uniqueById_([...rows.flatMap((row) => row.everyone), ...waiting]).filter(({ id }) => canSeePerson_(id))),
   };
@@ -89,17 +89,20 @@ function countPositions_(places) {
 
 /**
  * Kids who can take their next step: [{ key, people: [{ id, name, group, ... }] }].
- * The ages are in docs/ministry.md. Kids seen only in short are left out,
- * because their courses and baptism are hidden.
+ * The ages are in docs/ministry.md. Kids seen only in short are left out, because
+ * their courses and baptism are hidden, unless this visitor leads their CG. A CG
+ * Leader sees whether a kid has a NIJ, but not the number.
  */
 function nextSteps_(kids, rows) {
   const today = today_();
   const groups = {};
+  const own = new Set(rows.filter(({ id }) => canSeeNextSteps_(id)).flatMap(({ places }) => places.map(({ person }) => person.id)));
   rows.forEach((row) => row.places.forEach(({ person }) => {
     (groups[person.id] = groups[person.id] || []).push(groupName_(row));
   }));
-  const people = kids.filter(({ id }) => canSeeDetails_(id)).sort(byName_).map((kid) => ({
+  const people = kids.filter(({ id }) => canSeeDetails_(id) || own.has(id)).sort(byName_).map((kid) => ({
     ...kid,
+    nij: kid.nij && !canSeeDetails_(kid.id) ? t_('home.hasNij') : kid.nij,
     group: (groups[kid.id] || []).join(', '),
     age: kid.born_on ? yearsBetween_(kid.born_on, today) : null,
   }));

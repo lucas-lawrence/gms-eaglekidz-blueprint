@@ -72,6 +72,7 @@ const TEXT_EN = {
       baptism: { title: 'Can be baptised', help: 'Aged 12 or older, and not baptised in water yet.' },
     },
     noOne: 'No one right now.',
+    hasNij: 'Has a NIJ',
     noNij: 'No NIJ yet',
     followUp: 'To follow up',
     nothing: 'Nothing to follow up. Well done!',

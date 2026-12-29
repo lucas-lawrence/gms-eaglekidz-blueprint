@@ -127,7 +127,7 @@ To graduate several kids at once, tick them in the list. Kids whose grade is usu
 
 | Signed in as | Sees | Changes |
 |---|---|---|
-| CG Leader or tandem | Their own CG and where the kids live, without guardians, NIJs, LDP and notes | Nothing |
+| CG Leader or tandem | Their own CG and where the kids live, without guardians, NIJs, LDP and notes. A CG Leader also sees who in it is ready for the next step | Nothing |
 | Coach | The CGs they coach, the people in them and their parents | The same, for people in a lower position |
 | Team Leader or Pastor | The CGs of every Coach under them, and those Coaches | The same, for people in a lower position |
 | Anyone with the `admin` role | Everyone | Everything |

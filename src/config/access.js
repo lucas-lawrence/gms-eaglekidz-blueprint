@@ -8,6 +8,7 @@
  * - A Team Leader or Pastor also has the CGs of every Coach under them.
  *   They also see kids without a CG, with fewer details, to add them to their own.
  * - A CG Leader or tandem sees their own CG, with fewer details and no changes.
+ *   On the home page, a CG Leader also sees who in it is ready for the next step.
  *
  * Every page and form has to ask one of the functions below. Hiding a link is not enough.
  */
@@ -38,6 +39,8 @@ function workOutAccess_(user) {
   const coached = new Set(groups.filter(({ coach_id }) => coaches.has(coach_id)).map(({ id }) => id));
   const led = new Set(current
     .filter(({ person_id, role }) => person_id === me.id && role !== 'member').map(({ group_id }) => group_id));
+  const leads = new Set(current
+    .filter(({ person_id, role }) => person_id === me.id && role === 'leader').map(({ group_id }) => group_id));
   const inGroup = new Set(current.map(({ person_id }) => person_id));
   const unplaced = everyone.filter((person) => isCoach && person.type === 'kid' && person.status === 'active'
     && !inGroup.has(person.id) && !hasPosition_(person, 'coach') && person.id !== me.id).map(({ id }) => id);
@@ -62,7 +65,7 @@ function workOutAccess_(user) {
     full.add(guardian_id);
     if (editable.has(kid_id)) editable.add(guardian_id);
   });
-  return { ...nothing, isCoach, isLeader: isCoach || led.size > 0, person: me, coaches, coached, led, mine, unplaced: new Set(unplaced), editable, full, brief, homes };
+  return { ...nothing, isCoach, isLeader: isCoach || led.size > 0, person: me, coaches, coached, led, leads, mine, unplaced: new Set(unplaced), editable, full, brief, homes };
 }
 
 /** A Coach, and every Coach or above who follows them, or follows someone who does. Returns their ids. */
@@ -97,6 +100,12 @@ function canSeePerson_(id) {
 function canSeeDetails_(id) {
   const { isAdmin, full } = access_();
   return isAdmin || Boolean(full && full.has(id));
+}
+
+/** Whether they see who in a CG can take the next step, such as MSJ 1. A tandem doesn't. */
+function canSeeNextSteps_(groupId) {
+  const { isAdmin, coached, leads } = access_();
+  return isAdmin || Boolean(coached && (coached.has(groupId) || leads.has(groupId)));
 }
 
 /** Whether they see where someone lives. */

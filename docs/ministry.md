@@ -112,4 +112,5 @@ The app will be in both languages. These names are agreed so far:
 - A Coach also sees kids without a CG, without their guardians, NIJ, LDP and notes, and can add them to their own CGs.
 - A Team Leader or Pastor has the CGs of every Coach under them.
 - A CG Leader or tandem sees their own CG, with the kids' addresses, but not guardians, NIJs, LDP or notes. They can't change anything.
+- On the home page, a CG Leader also sees which kids in their own CG can take MSJ 1 or CGT 1, become a Sponsor or be baptised. A tandem doesn't.
 - Anyone with the `admin` role sees everyone, whatever their position.
