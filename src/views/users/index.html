@@ -5,6 +5,7 @@
   <div class="page-actions"><a class="button primary" href="<?= urlFor_('users/new') ?>"><?= t_('users.add') ?></a></div>
   <? } ?>
 </div>
+<? if (canOpenPage_('example-data')) { ?><div class="row"><a class="button" href="<?= urlFor_('example-data') ?>"><?= t_('exampleData.title') ?></a></div><? } ?>
 <? if (!canEdit) { ?>
 <p class="message"><?= t_('users.readOnly') ?></p>
 <? } ?>

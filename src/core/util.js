@@ -27,6 +27,11 @@ function addMonths_(date, months) {
   return last.toISOString().slice(0, 10);
 }
 
+/** A date some days later, or earlier with a negative number. */
+function shiftDays_(date, days) {
+  return new Date(Date.parse(date) + days * 86400000).toISOString().slice(0, 10);
+}
+
 /** Full months between two dates. */
 function monthsBetween_(start, end) {
   const months = (Number(end.slice(0, 4)) - Number(start.slice(0, 4))) * 12 + Number(end.slice(5, 7)) - Number(start.slice(5, 7));

@@ -1,0 +1,19 @@
+<div class="page-header">
+  <h1><?= t_('exampleData.title') ?></h1>
+  <p class="muted"><?= t_('exampleData.intro') ?></p>
+</div>
+<? if (isAdded) { ?>
+<form class="card form" data-form="example-data/remove">
+  <p><?= t_('exampleData.removeHelp') ?></p>
+  <p class="muted"><?= t_('exampleData.wait') ?></p>
+  <div class="row"><button class="button danger" type="submit" data-busy="<?= t_('exampleData.removing') ?>"><?= t_('exampleData.remove') ?></button></div>
+</form>
+<? } else { ?>
+<form class="card form" data-form="example-data/add">
+  <p><?= t_('exampleData.addHelp') ?></p>
+  <p class="message"><?= t_('exampleData.shared') ?></p>
+  <p class="muted"><?= t_('exampleData.wait') ?></p>
+  <div class="row"><button class="button primary" type="submit" data-busy="<?= t_('exampleData.adding') ?>"><?= t_('exampleData.add') ?></button></div>
+</form>
+<? } ?>
+<div class="row"><a class="button" href="<?= urlFor_('users') ?>"><?= t_('users.back') ?></a></div>

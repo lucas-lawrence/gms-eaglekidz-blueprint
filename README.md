@@ -2,7 +2,7 @@
 
 The database app for Eaglekidz, the children's ministry of GMS Church. It keeps the records of the ministry's people, both kids and ministers: who they are, which Connect Group they belong to and who leads them.
 
-> **Status:** people, Connect Groups, schools, graduation, ministries and the limits on who sees what are built, and are being tested. Use made-up people until that is done.
+> **Status:** people, Connect Groups, schools, graduation, ministries and the limits on who sees what are built, and are being tested. Use made-up people until that is done: an admin can add and remove them under **Users → Example data**.
 
 ## How the ministry is organised
 

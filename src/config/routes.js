@@ -51,6 +51,7 @@ const ROUTES = {
   'users/show': { ...ADMINS_, action: (request) => UsersController.show(request) },
   'users/new': { ...ADMINS_, action: (request) => UsersController.add(request) },
   'users/edit': { ...ADMINS_, action: (request) => UsersController.edit(request) },
+  'example-data': { ...ADMINS_, action: (request) => ExampleDataController.index(request) },
   'styleguide': (request) => StyleguideController.index(request),
 };
 
@@ -84,6 +85,8 @@ const FORMS = {
   'ministries/save': { ...ADMINS_, action: (request) => MinistriesController.save(request) },
   'graduations/create': { ...COACHES_, action: (request) => GraduationsController.create(request) },
   'addresses/save': { ...COACHES_, action: (request) => AddressesController.save(request) },
+  'example-data/add': { ...ADMINS_, action: (request) => ExampleDataController.add(request) },
+  'example-data/remove': { ...ADMINS_, action: (request) => ExampleDataController.remove(request) },
   'users/save': { ...ADMINS_, action: (request) => UsersController.save(request) },
 };
 
