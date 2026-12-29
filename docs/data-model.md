@@ -1,11 +1,12 @@
 # Planned data model
 
-> **`Person`, `Guardianship`, `Address`, `ConnectGroup`, `GroupMembership` and `Graduation` are built. The rest is a proposal.** The [database diagram](erd.md) shows what exists now. Read [How Eaglekidz is organised](ministry.md) first for the terms.
+> **`Person`, `Guardianship`, `Address`, `ConnectGroup`, `GroupMembership`, `Graduation` and `School` are built. The rest is a proposal.** The [database diagram](erd.md) shows what exists now. Read [How Eaglekidz is organised](ministry.md) first for the terms.
 
 ```mermaid
 erDiagram
     ADDRESS |o--o{ PERSON : "home of"
     ADDRESS |o--o{ CONNECT_GROUP : "usual meeting place of"
+    SCHOOL |o--o{ PERSON : "attended by"
     PERSON ||--o{ GUARDIANSHIP : "is looked after through"
     PERSON ||--o{ GUARDIANSHIP : "is the guardian in"
     PERSON |o--o{ PERSON : "follows up"
@@ -29,6 +30,7 @@ erDiagram
 | `Person` | A kid, a minister or another adult, such as a parent | See the next table |
 | `Guardianship` | One guardian of one kid | kid, guardian, relationship, main guardian (yes or no) |
 | `Address` | A place: a home, the church, the church office or another place | See below |
+| `School` | A school | name, notes |
 | `ConnectGroup` | A CG | code, class, coach, usual meeting place, meeting day and time, active, notes |
 | `GroupMembership` | One person's time in one CG | person, CG, role (member, leader or tandem), start date, end date |
 | `Meeting` | One CG meeting | CG, date, address if it wasn't the usual place |
@@ -49,7 +51,7 @@ erDiagram
 | Gender | |
 | WhatsApp number | Optional, because young kids may not have one. Required for a main guardian. |
 | Address | Points to `Address` |
-| School, grade | Optional |
+| School, grade | Optional. The school points to `School`, so kids from the same one can be found. |
 | Class | Little Eagle to Voltage. Suggested from the grade for a new kid, then only changed by a leader. |
 | Position | From Simpatisan to Pastor |
 | NIJ | Text, can't repeat, and empty until they receive it |
@@ -73,8 +75,9 @@ erDiagram
 
 - **One model for everyone.** A kid can lead a CG or coach, and may become a minister later. A minister can also be a parent. Each person has one record, so a phone number is corrected in one place.
 - **A guardian is a person linked to a kid.** The relationship is on the link, because someone can be one kid's mother and another kid's aunt. A parent who isn't a minister only needs a name and a WhatsApp number.
-- **Lists show kids and ministers first.** Other adults appear on their kid's page and behind a filter, and never count as members.
+- **Lists show kids and ministers first.** Other adults come last in the People list, and never count as members. The list can show one class, ministers, or parents and guardians. A minister who is a parent is in both.
 - **Memberships have dates.** When a kid moves or a leader changes, the app ends the old row and starts a new one. Nothing is overwritten, so past groups and leaders stay visible.
+- **A school is typed by name.** The app finds the one that is already there, even with other capitals or punctuation, and adds it if it is new. Two entries for the same school can be merged.
 - **Guardians and addresses are shared.** Siblings link to the same ones. A CG that meets at a kid's home points to the same address, so it is corrected in one place.
 - **The coach is set on the CG.** The CG stays with its Coach when its leader changes. In a small church, this can be a Team Leader or the Pastor.
 - **A position is saved, not worked out from the CGs.** A Coach without a CG is still a Coach. The CGs only show whose groups they are.

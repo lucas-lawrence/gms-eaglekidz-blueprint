@@ -15,6 +15,7 @@ erDiagram
     PERSON ||--o{ GUARDIANSHIP : "kid"
     PERSON ||--o{ GUARDIANSHIP : "guardian"
     ADDRESS |o--o{ PERSON : has
+    SCHOOL |o--o{ PERSON : has
     PERSON |o--o{ PERSON : "followed up by"
     ROLE ||--o{ USER : has
     ADDRESS {
@@ -86,7 +87,7 @@ erDiagram
         string gender
         phone whatsapp
         string address_id FK
-        string school
+        string school_id FK
         string grade
         string class
         string position
@@ -104,6 +105,13 @@ erDiagram
     ROLE {
         string id PK
         string name UK "required"
+        datetime created_at
+        datetime updated_at
+    }
+    SCHOOL {
+        string id PK
+        string name UK "required"
+        string notes
         datetime created_at
         datetime updated_at
     }

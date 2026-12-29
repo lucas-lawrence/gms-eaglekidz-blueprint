@@ -1,0 +1,27 @@
+<div class="page-header">
+  <h1><?= t_(record.id ? 'schools.edit' : 'schools.add') ?></h1>
+</div>
+<form class="card form" data-form="schools/save">
+  <input type="hidden" name="id" value="<?= record.id || '' ?>">
+  <div class="form-grid">
+    <?!= field_({ name: 'name', label: t_('columns.name'), value: record.name, required: true, wide: true }) ?>
+    <?!= field_({ name: 'notes', label: t_('columns.notes'), type: 'textarea', value: record.notes, wide: true }) ?>
+  </div>
+  <div class="row">
+    <button class="button primary" type="submit"><?= t_('common.save') ?></button>
+    <a class="button" href="<?= record.id ? urlFor_('schools/show', { id: record.id }) : urlFor_('schools') ?>"><?= t_('common.cancel') ?></a>
+  </div>
+</form>
+<? if (others.length) { ?>
+<section class="section">
+  <h2 class="section-label"><?= t_('schools.twice') ?></h2>
+  <form class="card form" data-form="schools/merge">
+    <input type="hidden" name="id" value="<?= record.id ?>">
+    <p><?= t_('schools.mergeHelp', { name: record.name }) ?></p>
+    <div class="form-grid">
+      <?!= field_({ name: 'into_id', label: t_('schools.into'), type: 'select', options: others, required: true }) ?>
+    </div>
+    <div class="row"><button class="button" type="submit"><?= t_('schools.merge') ?></button></div>
+  </form>
+</section>
+<? } ?>

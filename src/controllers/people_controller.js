@@ -1,39 +1,50 @@
 /** The columns that apply to each type of person, in the order they are shown. */
 const PERSON_COLUMNS_ = {
-  kid: ['name', 'born_on', 'gender', 'whatsapp', 'address_id', 'school', 'grade', 'class', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', 'status', 'notes'],
+  kid: ['name', 'born_on', 'gender', 'whatsapp', 'address_id', 'school_id', 'grade', 'class', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', 'status', 'notes'],
   minister: ['name', 'born_on', 'gender', 'whatsapp', 'address_id', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', 'status', 'notes'],
   adult: ['name', 'gender', 'whatsapp', 'address_id', 'notes'],
 };
 
 const PeopleController = {
-  /** Kids and ministers. Parents and other adults have their own list. */
+  /** Everyone, with a view for each class, ministers, and parents and guardians. Other adults come last. */
   index(request) {
     const everyone = Person.all();
     const names = Object.fromEntries(everyone.map(({ id, name }) => [id, name]));
     const mainGuardians = {};
-    Guardianship.all().filter(({ main }) => main).forEach((link) => { mainGuardians[link.kid_id] = names[link.guardian_id]; });
+    const kids = {};
+    Guardianship.all().forEach((link) => {
+      if (link.main) mainGuardians[link.kid_id] = names[link.guardian_id];
+      (kids[link.guardian_id] = kids[link.guardian_id] || []).push(names[link.kid_id]);
+    });
     const addresses = Object.fromEntries(Address.all().map((address) => [address.id, address]));
+    const schools = Object.fromEntries(School.all().map(({ id, name }) => [id, name]));
     const labels = groupLabels_();
     const people = everyone
-      .filter(({ type }) => type !== 'adult')
       .map((person) => {
         const { area = '', region = '' } = addresses[person.address_id] || {};
-        return { ...person, guardian: mainGuardians[person.id] || '', groups: labels[person.id] || [], area, region };
+        return {
+          ...person,
+          guardian: mainGuardians[person.id] || '',
+          kids: kids[person.id] || [],
+          groups: labels[person.id] || [],
+          school: schools[person.school_id] || '',
+          area,
+          region,
+          views: [
+            person.type === 'adult' ? null : person.type,
+            person.class,
+            person.type === 'adult' || kids[person.id] ? 'guardian' : null,
+          ].filter(Boolean).join(' '),
+        };
       })
-      .sort(byName_);
-    return render_('people/index', { title: t_('people.title'), people });
-  },
-
-  adults(request) {
-    const everyone = Person.all();
-    const names = Object.fromEntries(everyone.map(({ id, name }) => [id, name]));
-    const kids = {};
-    Guardianship.all().forEach((link) => { (kids[link.guardian_id] = kids[link.guardian_id] || []).push(names[link.kid_id]); });
-    const people = everyone
-      .filter(({ type }) => type === 'adult')
-      .map((person) => ({ ...person, kids: (kids[person.id] || []).join(', ') }))
-      .sort(byName_);
-    return render_('people/adults', { title: t_('people.adults'), people });
+      .sort((a, b) => Number(a.type === 'adult') - Number(b.type === 'adult') || byName_(a, b));
+    const views = [
+      { value: 'kid', label: t_('people.kids') },
+      ...choicesFor_(Person, 'class'),
+      { value: 'minister', label: t_('people.ministers') },
+      { value: 'guardian', label: t_('people.guardians') },
+    ];
+    return render_('people/index', { title: t_('people.title'), people, views, view: request.params.view || '' });
   },
 
   show(request) {
@@ -109,9 +120,12 @@ const PeopleController = {
     if (!previous && !attributes.class && type === 'kid' && attributes.grade) attributes.class = usualClass_(attributes.grade);
     if (attributes.status !== (previous ? previous.status : 'active')) attributes.status_on = today_();
 
-    const person = savePerson_(previous, attributes, newAddress_(request.params, previous));
+    // A school is typed by name. It is found or added when the person is saved.
+    attributes.school_id = null;
+    const schoolName = type === 'kid' ? tidyName_(request.params.school) : '';
+    const person = savePerson_(previous, attributes, newAddress_(request.params, previous), schoolName);
     const view = { label: t_('people.view'), url: urlFor_('people/show', { id: person.id }) };
-    const back = { label: t_('people.back'), url: urlFor_(person.type === 'adult' ? 'people/adults' : 'people') };
+    const back = { label: t_('people.back'), url: peopleUrl_(person.type) };
     if (previous) return { message: t_('common.changesSaved'), links: [view, back] };
     const next = person.type === 'kid' ? [{ label: t_('guardians.add'), url: urlFor_('guardians/new', { kid: person.id }) }] : [];
     if (person.type !== 'adult') next.push({ label: t_('memberships.add'), url: urlFor_('memberships/new', { person: person.id }) });
@@ -131,30 +145,39 @@ function newAddress_(params, previous) {
   return addressAttributes_({ name, place_type: 'home', country, area, region, street, postal_code, floor, unit, building });
 }
 
-/** Saves a person, with their new address if there is one. Both are checked first, so neither is saved alone. */
-function savePerson_(previous, attributes, address) {
-  const save = (values) => (previous ? Person.update(previous.id, values) : Person.create(values));
-  if (!address) return save(attributes);
-  if (attributes.address_id) throw validationError_('Person', { address_id: t_('problems.oneAddress') });
-
+/**
+ * Saves a person, with their new address and school if there are any. All of
+ * them are checked first, so none is saved without the others.
+ */
+function savePerson_(previous, attributes, address, schoolName) {
   return withLock_(() => {
     const errors = {};
-    const collect = (check) => {
+    const collect = (check, rename = {}) => {
       try {
         check();
       } catch (error) {
         if (error.name !== 'ValidationError') throw error;
-        Object.assign(errors, error.errors);
+        Object.entries(error.errors).forEach(([column, problem]) => { errors[rename[column] || column] = problem; });
       }
     };
-    collect(() => Address.check(address));
-    // An existing person is checked when saved, before their address is added.
-    if (!previous) collect(() => Person.check(attributes));
+    const school = schoolName ? findSchool_(schoolName) : null;
+    const isNewSchool = Boolean(schoolName) && !school;
+    const values = { ...attributes, school_id: school ? school.id : null };
+    if (address && attributes.address_id) errors.address_id = t_('problems.oneAddress');
+    if (address) collect(() => Address.check(address));
+    if (isNewSchool) collect(() => School.check({ name: schoolName }), { name: 'school' });
+    collect(() => Person.check(values, previous));
     if (Object.keys(errors).length) throw validationError_('Person', errors);
 
-    const person = save(attributes);
-    return Person.update(person.id, { address_id: Address.create(address).id });
+    if (isNewSchool) values.school_id = School.create({ name: schoolName }).id;
+    if (address) values.address_id = Address.create(address).id;
+    return previous ? Person.update(previous.id, values) : Person.create(values);
   });
+}
+
+/** The People page, on the view where this type of person is shown. */
+function peopleUrl_(type) {
+  return urlFor_('people', type === 'adult' ? { view: 'guardian' } : {});
 }
 
 function byName_(a, b) {
@@ -172,11 +195,14 @@ function showPersonForm_(record, type) {
     .filter((person) => person.id !== record.id && POSITIONS_.indexOf(person.position) >= lowest && person.status !== 'left')
     .sort(byName_)
     .map((person) => ({ value: person.id, label: `${person.name} (${choiceLabel_('position', person.position)})` }));
+  const schools = School.all().sort(byName_);
   return render_('people/form', {
     title: t_(record.id ? 'people.edit' : 'people.add'),
     record,
     type,
     leaders,
+    schools: schools.map(({ name }) => name),
+    school: (schools.find(({ id }) => id === record.school_id) || { name: '' }).name,
     addresses: Address.all().sort(byName_).map((address) => ({ value: address.id, label: [address.name, address.street || address.area || choiceLabel_('region', address.region)].filter(Boolean).join(', ') })),
     typeLinks: choicesFor_(Person, 'type').map(({ value, label }) => ({
       label,

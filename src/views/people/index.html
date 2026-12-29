@@ -3,30 +3,28 @@
   <p class="muted"><?= t_('people.intro') ?></p>
   <div class="page-actions"><a class="button primary" href="<?= urlFor_('people/new') ?>"><?= t_('people.add') ?></a></div>
 </div>
-<nav class="row" aria-label="<?= t_('people.lists') ?>">
-  <a class="chip" href="<?= urlFor_('people') ?>" aria-current="page"><?= t_('people.kidsAndMinisters') ?></a>
-  <a class="chip" href="<?= urlFor_('people/adults') ?>"><?= t_('people.adults') ?></a>
-</nav>
-<? if (people.some(canGraduate_)) { ?>
-<div class="row"><a class="button" href="<?= urlFor_('graduations') ?>"><?= t_('graduations.several') ?></a></div>
-<? } ?>
+<div class="row">
+  <? if (people.some(canGraduate_)) { ?><a class="button" href="<?= urlFor_('graduations') ?>"><?= t_('graduations.several') ?></a><? } ?>
+  <a class="button" href="<?= urlFor_('schools') ?>"><?= t_('schools.title') ?></a>
+</div>
 <? if (!people.length) { ?>
 <p class="message"><?= t_('people.none') ?></p>
 <? } else { ?>
 <div class="data-table" data-table>
   <?!= tableTools_({
     search: t_('people.search'),
-    views: [{ value: 'kid', label: t_('people.kids') }, { value: 'minister', label: t_('people.ministers') }],
+    views,
+    selected: view,
     columns: true,
   }) ?>
   <div class="table-card">
     <table>
       <thead>
-        <tr><th data-sort><?= t_('columns.name') ?></th><th data-sort data-filterable data-optional><?= t_('columns.type') ?></th><th data-sort data-filterable data-optional><?= t_('columns.class') ?></th><th data-sort data-filterable data-optional><?= t_('columns.position') ?></th><th data-sort data-filterable data-optional><?= t_('groups.short') ?></th><th data-sort data-optional><?= t_('columns.main_guardian') ?></th><th data-optional><?= t_('columns.whatsapp') ?></th><th data-sort data-filterable data-optional><?= t_('columns.area') ?></th><th data-sort data-filterable data-optional><?= t_('columns.region') ?></th><th data-sort data-filterable data-optional><?= t_('columns.status') ?></th></tr>
+        <tr><th data-sort><?= t_('columns.name') ?></th><th data-sort data-filterable data-optional><?= t_('columns.type') ?></th><th data-sort data-filterable data-optional><?= t_('columns.class') ?></th><th data-sort data-filterable data-optional><?= t_('columns.position') ?></th><th data-sort data-filterable data-optional><?= t_('groups.short') ?></th><th data-sort data-optional><?= t_('columns.main_guardian') ?></th><th data-sort data-optional><?= t_('guardians.of') ?></th><th data-optional><?= t_('columns.whatsapp') ?></th><th data-sort data-filterable data-optional><?= t_('columns.school') ?></th><th data-sort data-filterable data-optional><?= t_('columns.area') ?></th><th data-sort data-filterable data-optional><?= t_('columns.region') ?></th><th data-sort data-filterable data-optional><?= t_('columns.status') ?></th></tr>
       </thead>
       <tbody>
         <? people.forEach((person) => { ?>
-        <tr class="clickable <?= person.status === 'active' ? '' : 'faded' ?>" data-view="<?= person.type ?>">
+        <tr class="clickable <?= person.status === 'active' ? '' : 'faded' ?>" data-view="<?= person.views ?>">
           <td><a class="row-link" href="<?= urlFor_('people/show', { id: person.id }) ?>"><?= person.name ?></a></td>
           <td><?= choiceLabel_('type', person.type) ?></td>
           <td data-value="<?= Person.columns.class.choices.indexOf(person.class) ?>"><?= choiceLabel_('class', person.class) ?></td>
@@ -37,10 +35,12 @@
           <td data-value=""><? if (person.type === 'kid' && person.status === 'active') { ?><span class="badge danger"><?= t_('groups.missing') ?></span><? } ?></td>
           <? } ?>
           <td><? if (person.guardian) { ?><?= person.guardian ?><? } else if (person.type === 'kid') { ?><span class="badge danger"><?= t_('guardians.missing') ?></span><? } ?></td>
+          <td><?= person.kids.join(', ') ?></td>
           <td class="phone-number"><?= display_('phone', person.whatsapp) ?></td>
+          <td><?= person.school ?></td>
           <td><?= person.area || '' ?></td>
           <td><?= choiceLabel_('region', person.region || null) ?></td>
-          <td><span class="badge <?= person.status === 'active' ? 'success dot' : 'dot-open' ?>"><?= choiceLabel_('status', person.status) ?></span></td>
+          <td><? if (person.type !== 'adult') { ?><span class="badge <?= person.status === 'active' ? 'success dot' : 'dot-open' ?>"><?= choiceLabel_('status', person.status) ?></span><? } ?></td>
         </tr>
         <? }); ?>
       </tbody>

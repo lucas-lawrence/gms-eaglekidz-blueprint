@@ -1,0 +1,26 @@
+<div class="page-header">
+  <h1><?= t_('schools.title') ?></h1>
+  <p class="muted"><?= t_('schools.intro') ?></p>
+  <div class="page-actions"><a class="button primary" href="<?= urlFor_('schools/new') ?>"><?= t_('schools.add') ?></a></div>
+</div>
+<? if (!schools.length) { ?>
+<p class="message"><?= t_('schools.none') ?></p>
+<? } else { ?>
+<div class="data-table" data-table>
+  <?!= tableTools_({ search: t_('schools.search') }) ?>
+  <div class="table-card">
+    <table>
+      <thead><tr><th data-sort><?= t_('columns.name') ?></th><th data-sort><?= t_('schools.kids') ?></th></tr></thead>
+      <tbody>
+        <? schools.forEach((school) => { ?>
+        <tr class="clickable">
+          <td><a class="row-link" href="<?= urlFor_('schools/show', { id: school.id }) ?>"><?= school.name ?></a></td>
+          <td><?= school.kids ?></td>
+        </tr>
+        <? }); ?>
+      </tbody>
+    </table>
+  </div>
+</div>
+<? } ?>
+<div class="row"><a class="button" href="<?= urlFor_('people') ?>"><?= t_('people.back') ?></a></div>

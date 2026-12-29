@@ -12,17 +12,17 @@
     <div class="table-card">
       <table>
         <thead>
-          <tr><th class="check-cell"><input class="checkbox" type="checkbox" aria-label="<?= t_('graduations.tickAll') ?>"></th><th data-sort><?= t_('columns.name') ?></th><th data-sort data-filterable data-optional><?= t_('columns.class') ?></th><th data-optional><?= t_('columns.next_class') ?></th><th data-sort data-filterable data-optional><?= t_('columns.grade') ?></th><th data-sort data-filterable data-optional><?= t_('graduations.suggestion') ?></th><th data-sort data-filterable data-optional><?= t_('groups.short') ?></th></tr>
+          <tr><th class="check-cell"><input class="checkbox" type="checkbox" aria-label="<?= t_('graduations.tickAll') ?>"></th><th data-sort><?= t_('columns.name') ?></th><th data-sort data-filterable data-optional><?= t_('graduations.suggestion') ?></th><th data-sort data-filterable data-optional><?= t_('columns.class') ?></th><th data-optional><?= t_('columns.next_class') ?></th><th data-sort data-filterable data-optional><?= t_('columns.grade') ?></th><th data-sort data-filterable data-optional><?= t_('groups.short') ?></th></tr>
         </thead>
         <tbody>
           <? kids.forEach((kid) => { ?>
           <tr>
             <td class="check-cell"><input class="checkbox" type="checkbox" id="tick-<?= kid.id ?>" name="person:<?= kid.id ?>"></td>
             <td><label class="tick-name" for="tick-<?= kid.id ?>"><?= kid.name ?></label></td>
+            <td><? if (kid.ready) { ?><span class="badge success"><?= t_('graduations.ready') ?></span><? } ?></td>
             <td data-value="<?= Person.columns.class.choices.indexOf(kid.class) ?>"><?= choiceLabel_('class', kid.class) ?></td>
             <td><?= choiceLabel_('next_class', kid.next) ?></td>
             <td data-value="<?= kid.grade ? Person.columns.grade.choices.indexOf(kid.grade) : '' ?>"><?= choiceLabel_('grade', kid.grade) ?></td>
-            <td><? if (kid.ready) { ?><span class="badge success"><?= t_('graduations.ready') ?></span><? } ?></td>
             <td data-filter="<?= groupFilter_(kid.groups) ?>"><?= kid.groups.map(({ label }) => label).join(', ') ?></td>
           </tr>
           <? }); ?>

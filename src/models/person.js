@@ -14,7 +14,7 @@ const Person = defineModel_('Person', {
     gender: { type: 'string', choices: ['female', 'male'] },
     whatsapp: { type: 'phone' },
     address_id: { type: 'string', references: 'Address' },
-    school: { type: 'string' },
+    school_id: { type: 'string', references: 'School' },
     grade: { type: 'string', choices: ['preschool', 'kindergarten', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'] },
     class: { type: 'string', choices: ['little_eagle', 'allstars', 'super_trooper', 'voltage'] },
     position: { type: 'string', choices: POSITIONS_ },
