@@ -1,7 +1,10 @@
-/** A Connect Group (CG). Its code, such as KV01, is also its name: "CG KV01". */
+/**
+ * A Connect Group (CG). Its code, such as KV01, is also its name: "CG KV01".
+ * Each local church chooses its own codes, so almost any short text is allowed.
+ */
 const ConnectGroup = defineModel_('ConnectGroup', {
   columns: {
-    code: { type: 'string', required: true, unique: true, pattern: /^[A-Z]{1,6}\d{2,3}$/ },
+    code: { type: 'string', required: true, unique: true, pattern: /^[\p{L}\d][\p{L}\d .\/-]{0,19}$/u },
     class: { type: 'string', required: true, choices: ['little_eagle', 'allstars', 'super_trooper', 'voltage'] },
     coach_id: { type: 'string', references: 'Person' },
     address_id: { type: 'string', references: 'Address' },
@@ -18,6 +21,9 @@ const ConnectGroup = defineModel_('ConnectGroup', {
     if (coach && (!previous || previous.coach_id !== group.coach_id) && !hasPosition_(coach, 'coach')) {
       errors.coach_id = t_('problems.needsCoach');
     }
+    if (ConnectGroup.all().some(({ id, code }) => id !== group.id && groupCodeKey_(code) === groupCodeKey_(group.code))) {
+      errors.code = t_('problems.taken');
+    }
     if (!previous) return errors;
 
     const members = GroupMembership.where({ group_id: group.id, role: 'member' }).filter(isCurrent_);
@@ -31,17 +37,47 @@ function groupName_(group) {
   return `CG ${group.code}`;
 }
 
-/** Gives a typed code one format: 'cg kv1' -> 'KV01'. */
-function groupCode_(text) {
-  const code = String(text || '').toUpperCase().replace(/[\s-]/g, '').replace(/^CG(?=[A-Z]+\d)/, '');
-  return code.replace(/^([A-Z]+)(\d)$/, '$10$2');
+/** What makes two codes the same: 'KV C01', 'kv-c01' and 'KVC01' are one code. */
+function groupCodeKey_(code) {
+  return String(code).toUpperCase().replace(/[\s.\/-]/g, '');
 }
 
-/** The code after the last one in a class, or null if there is nothing to continue from. */
+/** Splits a code before its last number: 'KV C01' -> { start: 'KV C', number: '01' }. */
+function splitGroupCode_(code) {
+  const [, start, number] = String(code || '').match(/^(.*?)(\d+)$/) || [];
+  return number ? { start, number } : null;
+}
+
+/** Puts a number after the same letters, with at least as many digits. */
+function numberedCode_({ start, number }, next) {
+  return start + String(next).padStart(number.length, '0');
+}
+
+/**
+ * Tidies a typed code. If it has the same letters as a code that is already used
+ * or in FIRST_GROUP_CODES, it is written the same way: 'cg kv1' -> 'KV01'.
+ */
+function groupCode_(text, id) {
+  const code = String(text || '').trim().toUpperCase().replace(/\s+/g, ' ').replace(/^CG[\s-]*(?=\p{L}.*\d)/u, '');
+  const typed = splitGroupCode_(code);
+  if (!typed) return code;
+  const others = ConnectGroup.all().filter((group) => group.id !== id).map((group) => group.code);
+  const same = [...others, ...Object.values(FIRST_GROUP_CODES)].map(splitGroupCode_)
+    .find((known) => known && groupCodeKey_(known.start) === groupCodeKey_(typed.start));
+  return same ? numberedCode_(same, Number(typed.number)) : code;
+}
+
+/** The code after the newest one in a class, or null if there is nothing to continue from. */
 function nextGroupCode_(groupClass) {
-  const codes = ConnectGroup.where({ class: groupClass }).map(({ code }) => code)
-    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
-  const [, letters, number] = String(codes.pop() || '').match(/^([A-Z]+)(\d+)$/) || [];
-  if (letters) return letters + String(Number(number) + 1).padStart(2, '0');
-  return hasOwn_(GROUP_CODE_LETTERS, groupClass) ? `${GROUP_CODE_LETTERS[groupClass]}01` : null;
+  const all = ConnectGroup.all();
+  const newest = all.filter((group) => group.class === groupClass).map(({ code }) => splitGroupCode_(code)).filter(Boolean).pop();
+  const first = hasOwn_(FIRST_GROUP_CODES, groupClass) ? splitGroupCode_(FIRST_GROUP_CODES[groupClass]) : null;
+  if (!newest && !first) return null;
+
+  // Another class may use the same letters, so look at every CG.
+  const series = newest || first;
+  const numbers = all.map(({ code }) => splitGroupCode_(code))
+    .filter((known) => known && groupCodeKey_(known.start) === groupCodeKey_(series.start))
+    .map(({ number }) => Number(number));
+  return numberedCode_(series, numbers.length ? Math.max(...numbers) + 1 : Number(series.number));
 }

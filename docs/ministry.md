@@ -54,7 +54,8 @@ Following the same pattern, a Team Leader follows up their Coaches, and the Past
 - A minister can support the leader as the **tandem**. This is optional.
 - A CG usually meets at the same place, which can be a kid's home.
 - Each CG is for one class, such as Voltage.
-- Each CG has a code. Voltage Kids 01 is `KV01`, and people call it **CG KV01**.
+- Each CG has a code. In Singapore, Voltage Kids 01 is `KV01`, and people call it **CG KV01**. Allstars uses `KA` and Super Trooper uses `KS`.
+- Each local church decides its own codes, such as `KV C01`. The first code of each class is set in `src/config/groups.js`.
 - The leader has to be a CG Leader or above, and the coach a Coach or above.
 
 ## Kids' classes

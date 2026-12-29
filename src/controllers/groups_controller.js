@@ -56,7 +56,7 @@ const GroupsController = {
     const { id, leader_id, second_leader_id, active } = request.params;
     return withLock_(() => {
       const attributes = Object.fromEntries(GROUP_COLUMNS_.map((column) => [column, request.params[column]]));
-      attributes.code = groupCode_(request.params.code) || (id ? '' : nextGroupCode_(attributes.class));
+      attributes.code = groupCode_(request.params.code, id) || (id ? '' : nextGroupCode_(attributes.class));
       if (id) {
         const group = ConnectGroup.update(id, { ...attributes, active });
         // Closing a CG also ends the time of its leaders and tandem.
