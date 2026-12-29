@@ -28,6 +28,8 @@ Don't use `clasp update-deployment` for this link. That would release the normal
 
 In a church's own folder, the script stops without changing anything, because the demo doesn't belong to that church's script.
 
+If the dashboard looks different now, also replace the two pictures in `docs/demo/`. Take them from the demo, never from a church's own app.
+
 ## Keep it safe
 
 - `demo` in `src/config/app.js` stays `false`, and `access` in `src/appsscript.json` stays `ANYONE`. The script changes both only in its temporary copy.

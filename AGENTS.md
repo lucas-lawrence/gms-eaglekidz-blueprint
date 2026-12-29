@@ -1,6 +1,6 @@
 # Instructions for AI coding agents
 
-This is GMS Eaglekidz Blueprint, a private web app on Google Apps Script, with a Google Sheet as the database. It was made from the public [appscript-webapp-template](https://github.com/lucas-lawrence/appscript-webapp-template). It is organised like Rails: models, views, controllers and routes. The code runs on Google's servers, so there is no build step, no `package.json` and no npm packages in the app.
+This is GMS Eaglekidz Blueprint, a web app on Google Apps Script, with a Google Sheet as the database. It was made from the public [appscript-webapp-template](https://github.com/lucas-lawrence/appscript-webapp-template). It is organised like Rails: models, views, controllers and routes. The code runs on Google's servers, so there is no build step, no `package.json` and no npm packages in the app.
 
 Read the guide for the task in [docs/guides/](docs/guides/) before you start: [models](docs/guides/models.md), [pages and forms](docs/guides/pages-and-forms.md), [tables](docs/guides/tables.md), [users and access](docs/guides/users-and-access.md), [languages](docs/guides/languages.md), [countries](docs/guides/countries.md) or [releasing](docs/guides/releasing.md). This file does not repeat them.
 
@@ -114,4 +114,4 @@ These checks don't run the app. It only runs fully on Google, so say what you te
 - **Commits and pushes** need the user's request. When you commit, keep work that other apps could reuse, such as a new field type or a fix in `src/core/`, in its own commit. It is then easy to bring back to the template.
 - **Data in the Sheet** is real. Don't delete or rename tabs, columns or rows to make code work.
 
-Never commit `.clasp.json`, `src/config/church.js`, login files, or real names, emails or company data. The template is public, so use made-up examples such as `kim@example.com`.
+Never commit `.clasp.json`, `src/config/church.js`, login files, or real names, emails or company data. This repository and the template are public, so use made-up examples such as `kim@example.com`.

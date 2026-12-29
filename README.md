@@ -4,6 +4,13 @@ The database app for Eaglekidz, the children's ministry of GMS Church. It keeps 
 
 **[Open the demo](https://script.google.com/macros/s/AKfycbybQlwwUuAElgY4UjdRLsI75FrbNk3zcMd8OWnZqNLu2GzGOSeqdpJtRGPcKnUVC1vi/exec)**. Anyone can look around without signing in. Everyone in it is made up, and nothing is saved. [How the demo works](docs/guides/demo.md).
 
+<a href="https://script.google.com/macros/s/AKfycbybQlwwUuAElgY4UjdRLsI75FrbNk3zcMd8OWnZqNLu2GzGOSeqdpJtRGPcKnUVC1vi/exec">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/demo/dashboard-dark.png">
+    <img src="docs/demo/dashboard-light.png" alt="The dashboard with example data: 44 people in CGs, a follow-up ratio of 1 to 4, 4 of 6 CGs healthy, the people by position, and who is ready for the next step.">
+  </picture>
+</a>
+
 > **Status:** people, Connect Groups, schools, graduation, ministries and the limits on who sees what are built, and are being tested. Use made-up people until that is done: an admin can add and remove them under **Users → Example data**.
 
 ## How the ministry is organised
@@ -55,6 +62,8 @@ In each church's folder:
 git pull
 clasp push
 ```
+
+This needs a clone, as in [Set up your own copy](#set-up-your-own-copy). A repository made with GitHub's **Use this template** button starts its own history, so `git pull` can't bring it updates.
 
 Your two files stay as they are. If the update changed a model, also run `setupDatabase` in the script editor. Then [release it](docs/guides/releasing.md), so that everyone gets it.
 
@@ -231,6 +240,7 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 │   └── views/               # One folder per model, plus layouts, components and themes
 ├── docs/
 │   ├── brand/               # The original church logo
+│   ├── demo/                # Pictures of the demo
 │   ├── guides/              # How to do each task
 │   ├── themes/              # Theme gallery and screenshots
 │   ├── ministry.md          # How Eaglekidz is organised
@@ -276,4 +286,4 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 
 ## License
 
-The template this app was made from is under the [MIT license](LICENSE). Keep that file and its copyright notice.
+This app and the template it was made from are under the [MIT license](LICENSE). Keep that file and its copyright notice. The license doesn't cover the GMS name and logos, which belong to GMS Church.
