@@ -109,7 +109,7 @@ const TEXT_ID = {
   },
   roles: {
     admin: 'admin',
-    member: 'pengguna biasa',
+    member: 'member',
   },
   columns: {
     id: 'ID',
