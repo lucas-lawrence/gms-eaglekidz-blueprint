@@ -45,6 +45,16 @@ The Users pages are a complete example. A form needs three parts:
 
 If the model refuses a value, the form shows the problem under that field and keeps what was typed. Every save checks the user and their role again on the server.
 
+## Dropdown that opens a page
+
+For a filter in the address, such as the leader and CG on the home page, use `linkMenu_()`. It looks like a form dropdown but is made of real links, because browsers can block a page change that isn't a click on one:
+
+```html
+<div class="link-menus">
+  <?!= linkMenu_({ label: 'Team', options: [{ label: 'All teams', url: urlFor_('tasks'), isCurrent: true }] }) ?>
+</div>
+```
+
 ## Form fields
 
 Print fields with `field_()` so every form looks and behaves the same:

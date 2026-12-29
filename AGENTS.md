@@ -43,7 +43,7 @@ Do only the steps the task needs:
 
 1. Define the model. `id`, `created_at` and `updated_at` are added automatically.
 2. Add the controller actions: `index`, `show`, `add`, `edit` and `save`, as needed.
-3. Add the views. Use the existing helpers before writing new HTML: `field_()`, `tableTools_()`, `details_()`, `recordRows_()`, `recordName_()`, `namesById_()`, `optionsFor_()`, `display_()`, `icon_()` and `urlFor_()`.
+3. Add the views. Use the existing helpers before writing new HTML: `field_()`, `tableTools_()`, `linkMenu_()`, `details_()`, `recordRows_()`, `recordName_()`, `namesById_()`, `optionsFor_()`, `display_()`, `icon_()` and `urlFor_()`.
 4. Add the lines in `ROUTES` and `FORMS`, with `roles` where needed.
 5. Add a menu link if people need one.
 6. Run `node scripts/generate-erd.js` to update the database diagram.

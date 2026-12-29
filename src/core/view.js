@@ -95,6 +95,16 @@ function tableTools_({ search = t_('tables.search'), views = [], selected = '', 
 }
 
 /**
+ * Returns a dropdown that opens another page, such as a filter in the address.
+ * Print it with <?!= ?>.
+ *
+ *   linkMenu_({ label: 'Team', options: [{ label: 'All teams', url, isCurrent: true }, ...] })
+ */
+function linkMenu_({ label, options }) {
+  return renderTemplate_('components/link_menu', { label, options, current: options.find(({ isCurrent }) => isCurrent) || options[0] });
+}
+
+/**
  * Shows labels and values as HTML. Print it with <?!= ?>.
  *
  *   details_(recordRows_(User, user))                   every column of a record

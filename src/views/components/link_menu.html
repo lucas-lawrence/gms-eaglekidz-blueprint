@@ -1,0 +1,15 @@
+<!--
+  Dropdown of links. Print it with linkMenu_() from src/core/view.js. They are
+  real links, because browsers can block a page change that isn't a click on one.
+-->
+<div class="field link-menu">
+  <span class="link-menu-label" aria-hidden="true"><?= label ?></span>
+  <details class="popup select" data-popup>
+    <summary class="control" aria-label="<?= label ?>: <?= current.label ?>"><span class="select-trigger"><?= current.label ?></span><?!= icon_('chevronDown') ?></summary>
+    <nav class="select-list" aria-label="<?= label ?>">
+      <? options.forEach((option) => { ?>
+      <a class="select-option" href="<?= option.url ?>" <? if (option === current) { ?>aria-current="page"<? } ?>><?= option.label ?></a>
+      <? }); ?>
+    </nav>
+  </details>
+</div>

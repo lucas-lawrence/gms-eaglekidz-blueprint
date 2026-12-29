@@ -165,5 +165,5 @@
     showValue();
   }
 
-  document.querySelectorAll('.select').forEach(setUpSelect);
+  document.querySelectorAll('.select > select').forEach((select) => setUpSelect(select.parentElement));
 </script>

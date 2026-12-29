@@ -5,23 +5,27 @@
 <? if (user && !dashboard) { ?><p class="message"><?= t_('home.noAccess') ?></p><? } ?>
 <? if (dashboard) { ?>
 <? const { leaders, leader, groupChoices, group, rows, count, healthy, nextSteps, followUps, birthdays } = dashboard; ?>
-<? if (leaders.length) { ?>
-<nav class="row" aria-label="<?= t_('home.chooseLeader') ?>">
-  <a class="chip" href="<?= urlFor_('home') ?>" <? if (!leader) { ?>aria-current="page"<? } ?>><?= t_('home.allLeaders') ?></a>
-  <? leaders.forEach(({ id, label }) => { ?>
-  <a class="chip" href="<?= urlFor_('home', { leader: id }) ?>" <? if (leader && leader.id === id) { ?>aria-current="page"<? } ?>><?= label ?></a>
-  <? }); ?>
-</nav>
-<? } ?>
-<? if (groupChoices.length) { const chosen = leader ? { leader: leader.id } : {}; const isLong = groupChoices.length > 8; ?>
-<? if (isLong) { ?><details class="card fold"><summary><strong><?= group ? groupName_(group) : t_('home.chooseGroup') ?></strong><?!= icon_('chevronDown') ?></summary><? } ?>
-<nav class="row" aria-label="<?= t_('home.chooseGroup') ?>">
-  <a class="chip" href="<?= urlFor_('home', chosen) ?>" <? if (!group) { ?>aria-current="page"<? } ?>><?= t_(leader ? 'home.theirGroups' : 'home.everyone') ?></a>
-  <? groupChoices.forEach((choice) => { ?>
-  <a class="chip" href="<?= urlFor_('home', { ...chosen, group: choice.id }) ?>" <? if (group && group.id === choice.id) { ?>aria-current="page"<? } ?>><?= groupName_(choice) ?></a>
-  <? }); ?>
-</nav>
-<? if (isLong) { ?></details><? } ?>
+<? if (leaders.length || groupChoices.length) { const chosen = leader ? { leader: leader.id } : {}; ?>
+<div class="link-menus">
+  <? if (leaders.length) { ?>
+  <?!= linkMenu_({
+    label: t_('home.leader'),
+    options: [
+      { label: t_('home.allLeaders'), url: urlFor_('home'), isCurrent: !leader },
+      ...leaders.map(({ id, label }) => ({ label, url: urlFor_('home', { leader: id }), isCurrent: Boolean(leader) && leader.id === id })),
+    ],
+  }) ?>
+  <? } ?>
+  <? if (groupChoices.length) { ?>
+  <?!= linkMenu_({
+    label: t_('groups.short'),
+    options: [
+      { label: t_(leader ? 'home.theirGroups' : 'home.everyone'), url: urlFor_('home', chosen), isCurrent: !group },
+      ...groupChoices.map((choice) => ({ label: groupName_(choice), url: urlFor_('home', { ...chosen, group: choice.id }), isCurrent: Boolean(group) && group.id === choice.id })),
+    ],
+  }) ?>
+  <? } ?>
+</div>
 <? } ?>
 
 <section class="section">
