@@ -112,6 +112,13 @@ const TEXT_ID = {
     addedGoogle: 'Pengguna ditambahkan. Jika aplikasi ini berjalan sebagai setiap pengunjung, bagikan juga Sheet kepada {email}.',
   },
   people: {
+    sections: {
+      personal: 'Data pribadi',
+      address: 'Alamat',
+      school: 'Sekolah dan kelas',
+      church: 'Gereja',
+      notes: 'Catatan',
+    },
     title: 'Jemaat',
     intro: 'Anak dan Kakak.',
     adultsIntro: 'Orang tua dan orang dewasa lain. Mereka tidak dihitung sebagai anggota.',

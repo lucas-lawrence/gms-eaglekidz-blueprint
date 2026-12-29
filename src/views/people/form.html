@@ -10,42 +10,62 @@
 <? if (record.id && record.type !== type) { ?>
 <p class="message"><?= t_('people.typeChange', { type: choiceLabel_('type', type) }) ?></p>
 <? } ?>
-<form class="card form" data-form="people/save">
+<form class="form-sections" data-form="people/save">
   <input type="hidden" name="id" value="<?= record.id || '' ?>">
   <input type="hidden" name="type" value="<?= type ?>">
-  <div class="form-grid">
-    <?!= field_({ name: 'name', label: t_('columns.name'), value: record.name, required: true, wide: true }) ?>
-    <? if (type !== 'adult') { ?>
-    <?!= field_({ name: 'born_on', label: t_('columns.born_on'), type: 'date', value: record.born_on, required: type === 'kid' }) ?>
-    <? } ?>
-    <?!= field_({ name: 'gender', label: t_('columns.gender'), type: 'select', value: record.gender, options: choicesFor_(Person, 'gender') }) ?>
-    <?!= field_({ name: 'whatsapp', label: t_('columns.whatsapp'), type: 'phone', value: record.whatsapp }) ?>
-    <? if (type === 'kid') { ?>
-    <?!= field_({ name: 'school', label: t_('columns.school'), value: record.school }) ?>
-    <?!= field_({ name: 'grade', label: t_('columns.grade'), type: 'select', value: record.grade, options: choicesFor_(Person, 'grade') }) ?>
-    <?!= field_({ name: 'class', label: t_('columns.class'), type: 'select', value: record.class, options: choicesFor_(Person, 'class'), hint: record.id ? '' : t_('people.classHint') }) ?>
-    <? } ?>
-    <? if (type !== 'adult') { ?>
-    <?!= field_({ name: 'position', label: t_('columns.position'), type: 'select', value: record.position || 'simpatisan', required: true, options: choicesFor_(Person, 'position') }) ?>
-    <?!= field_({ name: 'followed_up_by_id', label: t_('columns.followed_up_by'), type: 'select', value: record.followed_up_by_id, options: leaders, hint: t_('people.followUpHint') }) ?>
-    <?!= field_({ name: 'nij', label: t_('columns.nij'), value: record.nij, hint: t_('people.nijHint') }) ?>
-    <?!= field_({ name: 'water_baptised', label: t_('columns.water_baptised'), type: 'toggle', value: record.water_baptised }) ?>
-    <?!= field_({ name: 'water_baptised_on', label: t_('columns.water_baptised_on'), type: 'date', value: record.water_baptised_on }) ?>
-    <?!= field_({ name: 'holy_spirit_baptised', label: t_('columns.holy_spirit_baptised'), type: 'toggle', value: record.holy_spirit_baptised }) ?>
-    <?!= field_({ name: 'status', label: t_('columns.status'), type: 'select', value: record.status, required: true, options: choicesFor_(Person, 'status') }) ?>
-    <? } ?>
-    <?!= field_({ name: 'notes', label: t_('columns.notes'), type: 'textarea', value: record.notes, wide: true }) ?>
-  </div>
-  <h2 class="section-label"><?= t_('columns.address') ?></h2>
-  <? if (!record.address_id) { ?><p class="muted"><?= t_('addresses.areaIsEnough') ?></p><? } ?>
-  <div class="form-grid">
-    <? if (addresses.length) { ?>
-    <?!= field_({ name: 'address_id', label: t_('people.existingAddress'), type: 'select', value: record.address_id, options: addresses, hint: t_(record.address_id ? 'people.addressEditHint' : 'people.addressHint'), wide: true }) ?>
-    <? } ?>
-    <? if (!record.address_id) { ?>
-    <?!= renderTemplate_('addresses/fields', { record: { country: 'singapore' } }) ?>
-    <? } ?>
-  </div>
+  <section class="card form" aria-labelledby="section-personal">
+    <h2 id="section-personal"><?= t_('people.sections.personal') ?></h2>
+    <div class="form-grid">
+      <?!= field_({ name: 'name', label: t_('columns.name'), value: record.name, required: true, wide: true }) ?>
+      <? if (type !== 'adult') { ?>
+      <?!= field_({ name: 'born_on', label: t_('columns.born_on'), type: 'date', value: record.born_on, required: type === 'kid' }) ?>
+      <? } ?>
+      <?!= field_({ name: 'gender', label: t_('columns.gender'), type: 'select', value: record.gender, options: choicesFor_(Person, 'gender') }) ?>
+      <?!= field_({ name: 'whatsapp', label: t_('columns.whatsapp'), type: 'phone', value: record.whatsapp }) ?>
+    </div>
+  </section>
+  <section class="card form" aria-labelledby="section-address">
+    <h2 id="section-address"><?= t_('people.sections.address') ?></h2>
+    <? if (!record.address_id) { ?><p class="muted"><?= t_('addresses.areaIsEnough') ?></p><? } ?>
+    <div class="form-grid">
+      <? if (addresses.length) { ?>
+      <?!= field_({ name: 'address_id', label: t_('people.existingAddress'), type: 'select', value: record.address_id, options: addresses, hint: t_(record.address_id ? 'people.addressEditHint' : 'people.addressHint'), wide: true }) ?>
+      <? } ?>
+      <? if (!record.address_id) { ?>
+      <?!= renderTemplate_('addresses/fields', { record: { country: 'singapore' } }) ?>
+      <? } ?>
+    </div>
+  </section>
+  <? if (type === 'kid') { ?>
+  <section class="card form" aria-labelledby="section-school">
+    <h2 id="section-school"><?= t_('people.sections.school') ?></h2>
+    <div class="form-grid">
+      <?!= field_({ name: 'school', label: t_('columns.school'), value: record.school }) ?>
+      <?!= field_({ name: 'grade', label: t_('columns.grade'), type: 'select', value: record.grade, options: choicesFor_(Person, 'grade') }) ?>
+      <?!= field_({ name: 'class', label: t_('columns.class'), type: 'select', value: record.class, options: choicesFor_(Person, 'class'), hint: record.id ? '' : t_('people.classHint') }) ?>
+    </div>
+  </section>
+  <? } ?>
+  <? if (type !== 'adult') { ?>
+  <section class="card form" aria-labelledby="section-church">
+    <h2 id="section-church"><?= t_('people.sections.church') ?></h2>
+    <div class="form-grid">
+      <?!= field_({ name: 'position', label: t_('columns.position'), type: 'select', value: record.position || 'simpatisan', required: true, options: choicesFor_(Person, 'position') }) ?>
+      <?!= field_({ name: 'followed_up_by_id', label: t_('columns.followed_up_by'), type: 'select', value: record.followed_up_by_id, options: leaders, hint: t_('people.followUpHint') }) ?>
+      <?!= field_({ name: 'nij', label: t_('columns.nij'), value: record.nij, hint: t_('people.nijHint') }) ?>
+      <?!= field_({ name: 'water_baptised', label: t_('columns.water_baptised'), type: 'toggle', value: record.water_baptised }) ?>
+      <?!= field_({ name: 'water_baptised_on', label: t_('columns.water_baptised_on'), type: 'date', value: record.water_baptised_on }) ?>
+      <?!= field_({ name: 'holy_spirit_baptised', label: t_('columns.holy_spirit_baptised'), type: 'toggle', value: record.holy_spirit_baptised }) ?>
+      <?!= field_({ name: 'status', label: t_('columns.status'), type: 'select', value: record.status, required: true, options: choicesFor_(Person, 'status') }) ?>
+    </div>
+  </section>
+  <? } ?>
+  <section class="card form" aria-labelledby="section-notes">
+    <h2 id="section-notes"><?= t_('people.sections.notes') ?></h2>
+    <div class="form-grid">
+      <?!= field_({ name: 'notes', label: t_('columns.notes'), type: 'textarea', value: record.notes, wide: true }) ?>
+    </div>
+  </section>
   <div class="row">
     <button class="button primary" type="submit"><?= t_('common.save') ?></button>
     <a class="button" href="<?= record.id ? urlFor_('people/show', { id: record.id }) : urlFor_(type === 'adult' ? 'people/adults' : 'people') ?>"><?= t_('common.cancel') ?></a>

@@ -271,6 +271,11 @@
   /* Form */
   .form { max-width: 48rem; gap: 1.5rem; padding: 1.5rem; }
   .form > .message { max-width: none; }
+  /* A long form split into cards. */
+  .form-sections { display: grid; gap: 1.25rem; max-width: 48rem; }
+  .form-sections > * { min-width: 0; }
+  .form-sections > .message { max-width: none; }
+  .form-sections > .message[hidden] { display: none; }
   .narrow { max-width: 26rem; }
   .form[hidden] { display: none; }
   .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.25rem; }

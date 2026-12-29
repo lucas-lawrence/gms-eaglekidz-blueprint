@@ -70,6 +70,10 @@ Print fields with `field_()` so every form looks and behaves the same:
 
 In the calendar, click `December 2026` to choose a month, then `2026` to choose a year. Today has a ring around it. Dropdowns and the calendar also work with the keyboard.
 
+### Long forms
+
+Split a long form into cards. Put `class="form-sections"` on the form, and one `<section class="card form">` with a heading and its own `form-grid` for each part. The buttons go after the last card. See `src/views/people/form.html`.
+
 ### Phone numbers
 
 A `phone` field needs the country code. The `+` is always in the box. People type the rest, such as `62 812 3456 7890`, and the flag appears in front.

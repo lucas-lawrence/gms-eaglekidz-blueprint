@@ -117,6 +117,13 @@ const TEXT_EN = {
     addedGoogle: 'User added. If this app runs as each visitor, also share the Sheet with {email}.',
   },
   people: {
+    sections: {
+      personal: 'Personal details',
+      address: 'Address',
+      school: 'School and class',
+      church: 'Church',
+      notes: 'Notes',
+    },
     title: 'People',
     intro: 'Kids and ministers.',
     adultsIntro: 'Parents and other adults. They are not counted as members.',
