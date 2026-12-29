@@ -4,8 +4,8 @@
  *
  * Everything is optional:
  * - postalCodeDigits: how long a postal code is, to catch typing mistakes.
- * - areas: names to suggest, as { 'Toa Payoh': { region, middle: [latitude, longitude] } }.
- *   Without it, the app suggests the areas people have typed before.
+ * - areas: names to choose from, as { 'Toa Payoh': { region, middle: [latitude, longitude] } }.
+ *   Without it, people type the area, and the app suggests the ones typed before.
  * - schools: names to suggest. Without it, only schools already in the app.
  *
  * The lists are functions because their files may load after this one.

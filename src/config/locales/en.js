@@ -34,6 +34,9 @@ const TEXT_EN = {
     addAnother: 'Add another',
     changesSaved: 'Changes saved.',
   },
+  footer: {
+    loadTime: 'made in {seconds} s, {tabs} tabs read',
+  },
   header: {
     colourMode: 'Colour mode',
     light: 'Light mode',
@@ -300,7 +303,6 @@ const TEXT_EN = {
     placeNameHint: 'Shown when you choose where a CG meets.',
     backToPlaces: 'Back to church places',
     areaIsEnough: 'If they don\'t want to give the full address, the area is enough.',
-    areaHint: 'For example, Toa Payoh.',
     areaHintAnywhere: 'The part of town, such as the district.',
     regionHint: 'Singapore only. Filled in by itself if the app knows the area.',
     streetHint: 'For example, Blk 123 Example Street 4.',

@@ -1,6 +1,6 @@
 /**
- * The areas of Singapore where people live. The app suggests these names and
- * fills in the region. Other areas can still be typed.
+ * The areas of Singapore where people live. People choose from these names,
+ * and the app fills in the region.
  *
  * `middle` is the latitude and longitude of the middle of the area. They were
  * worked out from "Master Plan 2019 Planning Area Boundary (No Sea)" by the

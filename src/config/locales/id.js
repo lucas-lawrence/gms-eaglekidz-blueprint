@@ -29,6 +29,9 @@ const TEXT_ID = {
     addAnother: 'Tambah lagi',
     changesSaved: 'Perubahan disimpan.',
   },
+  footer: {
+    loadTime: 'dibuat dalam {seconds} dtk, {tabs} tab dibaca',
+  },
   header: {
     colourMode: 'Mode warna',
     light: 'Mode terang',
@@ -295,7 +298,6 @@ const TEXT_ID = {
     placeNameHint: 'Ditampilkan saat memilih tempat pertemuan CG.',
     backToPlaces: 'Kembali ke tempat gereja',
     areaIsEnough: 'Jika alamat lengkap tidak ingin diberikan, daerahnya saja sudah cukup.',
-    areaHint: 'Misalnya Toa Payoh.',
     areaHintAnywhere: 'Bagian kotanya, misalnya kecamatan.',
     regionHint: 'Hanya untuk Singapura. Terisi sendiri jika daerahnya dikenal.',
     streetHint: 'Misalnya Jl. Contoh No. 4 RT 01/RW 02.',

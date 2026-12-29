@@ -1,6 +1,28 @@
 <!-- The parts of an address, for its own form and for a person's form. -->
 <?!= field_({ name: 'country', label: t_('columns.country'), type: 'select', value: record.country, required: true, options: choicesFor_(Address, 'country') }) ?>
-<?!= field_({ name: 'area', label: t_('columns.area'), value: record.area, suggestions: areaSuggestions_(), hint: t_(hasRegions_(APP.country) ? 'addresses.areaHint' : 'addresses.areaHintAnywhere') }) ?>
+<? const areas = areaOptions_(record); ?>
+<? if (areas.length) { ?>
+<?!= field_({ name: 'area', id: 'field-area-list', label: t_('columns.area'), type: 'select', value: record.country === APP.country ? record.area : '', options: areas }) ?>
+<? } ?>
+<?!= field_({ name: 'area', label: t_('columns.area'), value: record.area, suggestions: areaSuggestions_(), hint: t_('addresses.areaHintAnywhere') }) ?>
+<? if (areas.length) { ?>
+<script>
+  /* The list is for the church's own country. Anywhere else, the area is typed. */
+  (function () {
+    const country = document.getElementById('field-country');
+    const [list, typed] = ['field-area-list', 'field-area'].map((id) => document.getElementById(id).closest('.field'));
+    const show = () => {
+      const usesList = country.value === <?!= JSON.stringify(APP.country) ?>;
+      [[list, usesList], [typed, !usesList]].forEach(([field, isShown]) => {
+        field.hidden = !isShown;
+        field.querySelectorAll('select, input, button').forEach((control) => { control.disabled = !isShown; });
+      });
+    };
+    country.addEventListener('change', show);
+    show();
+  })();
+</script>
+<? } ?>
 <? if (hasRegions_(APP.country) || hasRegions_(record.country)) { ?>
 <?!= field_({ name: 'region', label: t_('columns.region'), type: 'select', value: record.region, options: choicesFor_(Address, 'region'), hint: t_('addresses.regionHint') }) ?>
 <? } ?>

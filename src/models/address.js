@@ -52,10 +52,20 @@ function knownArea_(country, text) {
   return area ? { area, ...areas[area] } : null;
 }
 
-/** Areas to suggest in a form: the known ones in the church's country, or else the ones typed before. */
+/**
+ * The areas to choose from in the church's own country, or [] if the app has no
+ * list for it. An area that was typed before the list existed stays a choice.
+ */
+function areaOptions_({ country, area }) {
+  const names = Object.keys(knownAreas_(APP.country));
+  if (!names.length) return [];
+  if (area && country === APP.country && !names.includes(area)) names.push(area);
+  return names.sort((a, b) => a.localeCompare(b)).map((name) => ({ value: name, label: name }));
+}
+
+/** Areas to suggest where there is no list: the ones typed before. */
 function areaSuggestions_() {
-  const known = Object.keys(knownAreas_(APP.country));
-  const names = known.length ? known : Address.all().map(({ area }) => area).filter(Boolean);
+  const names = Address.all().filter(({ country, area }) => area && !knownArea_(country, area)).map(({ area }) => area);
   return Array.from(new Map(names.map((name) => [nameKey_(name), name])).values()).sort((a, b) => a.localeCompare(b));
 }
 

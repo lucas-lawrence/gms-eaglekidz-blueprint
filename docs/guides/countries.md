@@ -10,11 +10,11 @@ The app is for churches in any country. Each copy sets its own, and lists for on
 | | `'singapore'` | `'indonesia'` | `'other'` |
 |---|---|---|---|
 | New addresses start with | Singapore | Indonesia | Other |
-| Area suggestions | Singapore's areas, such as Toa Payoh | Areas typed before | Areas typed before |
+| Area | A list of Singapore's areas, such as Toa Payoh | Typed, with the areas typed before as suggestions | Typed, with the areas typed before as suggestions |
 | Region (North, East...) | Shown, and filled in from the area | Hidden | Hidden |
 | School suggestions | Preschools to junior colleges, and international schools | Schools already in the app | Schools already in the app |
 
-An address can still be in another country. A region is shown wherever an address in Singapore has one.
+An address can still be in another country. Its area is then typed. A region is shown wherever an address in Singapore has one.
 
 **Suggestions are never saved by themselves.** They are in the code, not in the Sheet. A school is added to the Sheet only when someone chooses or types it for a kid, and any other name can be typed.
 

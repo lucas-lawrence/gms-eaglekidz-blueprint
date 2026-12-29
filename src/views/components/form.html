@@ -27,7 +27,7 @@
       form.noValidate = true; /* Problems are shown under each field instead. */
 
       const fieldFor = (name) => (
-        Array.from(form.querySelectorAll('[data-field]')).find((field) => field.dataset.field === name)
+        Array.from(form.querySelectorAll('[data-field]')).find((field) => field.dataset.field === name && !field.hidden)
       );
       /* The part of a field that people use. Dropdowns hide their original select. */
       const controlIn = (field) => field.querySelector('.control, .toggle input');
@@ -86,7 +86,7 @@
       function readValues() {
         const values = {};
         Array.from(form.elements).forEach((element) => {
-          if (!element.name) return;
+          if (!element.name || element.disabled) return;
           /* A prefix is shown in front of the box, such as the + of a phone number. */
           const prefix = element.value.trim() ? element.dataset.prefix || '' : '';
           values[element.name] = element.type === 'checkbox' ? element.checked : prefix + element.value;
