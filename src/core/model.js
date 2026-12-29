@@ -78,43 +78,71 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
       return Boolean(sheet) && canWrite_(sheet);
     },
 
-    /** Checks a new record without saving it. Use it before saving several records that belong together. */
-    check(attributes) {
-      validate_(model, defaults_(model), attributes, readTable_(model).rows, null);
+    /**
+     * Checks values without saving them, for a new record or for a change to
+     * `previous`. Use it before saving several records that belong together.
+     */
+    check(attributes, previous = null) {
+      validate_(model, previous || defaults_(model), attributes, readTable_(model).rows, previous);
     },
 
     create(attributes) {
+      return model.createAll([attributes])[0];
+    },
+
+    /**
+     * Saves several new records in one go, which is much faster than one by one.
+     * All are checked first, so either all of them are saved or none. A custom
+     * validate() sees the tab as it was before, not the other new records.
+     */
+    createAll(list) {
       return withLock_(() => {
         const { sheet, headers, rows } = readTableToWrite_(model);
-        const record = validate_(model, defaults_(model), attributes, rows, null);
         const now = new Date();
-        Object.assign(record, { id: Utilities.getUuid(), created_at: now, updated_at: now });
+        const records = list.map((attributes) => {
+          const record = validate_(model, defaults_(model), attributes, rows, null);
+          Object.assign(record, { id: Utilities.getUuid(), created_at: now, updated_at: now });
+          rows.push({ record });
+          return record;
+        });
+        if (!records.length) return records;
 
-        const rowNumber = sheet.getLastRow() + 1;
-        if (rowNumber > sheet.getMaxRows()) sheet.insertRowAfter(sheet.getMaxRows());
-        const cells = headers.map((header) => (
+        const firstRow = sheet.getLastRow() + 1;
+        const missing = firstRow + records.length - 1 - sheet.getMaxRows();
+        if (missing > 0) sheet.insertRowsAfter(sheet.getMaxRows(), missing);
+        const cells = records.map((record) => headers.map((header) => (
           hasOwn_(model.columns, header) ? toCell_(model.columns[header].type, record[header]) : ''
-        ));
+        )));
         forgetTables_(table);
-        sheet.getRange(rowNumber, 1, 1, headers.length).setValues([cells]);
-        return record;
+        sheet.getRange(firstRow, 1, cells.length, headers.length).setValues(cells);
+        return records;
       });
     },
 
     /** Changes only the given columns. Other cells in the row are left alone. */
     update(id, attributes) {
+      return model.updateAll([[id, attributes]])[0];
+    },
+
+    /** Changes several records in one go: Task.updateAll([[id, { done: true }], ...]). Works like createAll. */
+    updateAll(changes) {
       return withLock_(() => {
         const { sheet, headers, rows } = readTableToWrite_(model);
-        const row = findRow_(model, rows, id);
-        const record = validate_(model, row.record, attributes, rows, row.record);
-        record.updated_at = new Date();
-        forgetTables_(table);
+        const now = new Date();
+        const saves = changes.map(([id, attributes]) => {
+          const row = findRow_(model, rows, id);
+          const record = validate_(model, row.record, attributes, rows, row.record);
+          record.updated_at = now;
+          row.record = record;
+          return { row, record, columns: [...Object.keys(attributes), 'updated_at'] };
+        });
+        if (saves.length) forgetTables_(table);
 
-        [...Object.keys(attributes), 'updated_at'].forEach((column) => {
+        saves.forEach(({ row, record, columns }) => columns.forEach((column) => {
           sheet.getRange(row.rowNumber, headers.indexOf(column) + 1)
             .setValue(toCell_(model.columns[column].type, record[column]));
-        });
-        return record;
+        }));
+        return saves.map(({ record }) => record);
       });
     },
 

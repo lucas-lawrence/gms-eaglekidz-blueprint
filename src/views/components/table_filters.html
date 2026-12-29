@@ -3,7 +3,7 @@
   every column marked data-filterable. Picking one shows the values found in it.
 -->
 <script>
-  /* `columns` is [{ name, valueIn(row) }]. Calls onChange after every change. */
+  /* `columns` is [{ name, valuesIn(row) }], with a list of values for each row. Calls onChange after every change. */
   function setUpTableFilters({ tools, search, rows, columns, onChange }) {
     const TEXT = <?!= textJson_('tables') ?>;
     const area = search.closest('.table-search');
@@ -130,7 +130,7 @@
         return wrapper;
       };
 
-      const found = Array.from(new Set([...rows.map(column.valueIn), ...values]))
+      const found = Array.from(new Set([...rows.flatMap(column.valuesIn), ...values]))
         .sort((a, b) => Number(!a) - Number(!b) || a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
       const list = make('div', { className: 'filter-options' }, { role: 'group', 'aria-label': column.name });
       list.append(...found.map((value) => option('checkbox', value || TEXT.blank, values.has(value), (checked) => {
@@ -201,7 +201,7 @@
     });
 
     return {
-      matches: (row) => filters.every(({ column, values, not }) => !values.size || values.has(column.valueIn(row)) !== not),
+      matches: (row) => filters.every(({ column, values, not }) => !values.size || column.valuesIn(row).some((value) => values.has(value)) !== not),
       isOn: () => filters.some(({ values }) => values.size > 0),
       clear() {
         close();

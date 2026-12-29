@@ -41,7 +41,7 @@
         rows,
         columns: filterable.map((header) => ({
           name: header.textContent.trim(),
-          valueIn: (row) => row.cells[headers.indexOf(header)].textContent.trim(),
+          valuesIn: (row) => valuesOf(row.cells[headers.indexOf(header)]),
         })),
         onChange: () => showMatches(),
       }) : null;
@@ -71,6 +71,11 @@
         const checked = boxes.filter((box) => box.checked).length;
         selectAll.checked = checked > 0 && checked === boxes.length;
         selectAll.indeterminate = checked > 0 && checked < boxes.length;
+      }
+
+      /* What filters look for in a cell. data-filter="A|B" gives a cell more than one value. */
+      function valuesOf(cell) {
+        return cell.dataset.filter === undefined ? [cell.textContent.trim()] : cell.dataset.filter.split('|');
       }
 
       /* data-value sorts by something other than the text shown, such as 2026-12-29. */
@@ -124,6 +129,8 @@
       }
       if (search) {
         search.addEventListener('input', showMatches);
+        /* A table can be inside a form. Enter in the search box must not save it. */
+        search.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.preventDefault(); });
         search.closest('.table-search').addEventListener('click', (event) => {
           if (!event.target.closest('button, input')) search.focus();
         });

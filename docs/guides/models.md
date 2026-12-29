@@ -91,11 +91,15 @@ const Task = defineModel_('Task', {
 | `User.find(id)` | One record, or `null` |
 | `User.where({ active: true })` | Records that match every value |
 | `User.create({ email, role_id })` | Checks and saves a new record |
-| `User.check({ email, role_id })` | Checks a new record without saving it |
+| `User.createAll([{ email, role_id }, ...])` | Checks all of them, then saves them in one go |
+| `User.check({ email, role_id })` | Checks a new record without saving it. Add the current record as the second value to check a change. |
 | `User.update(id, { name })` | Checks and changes only those columns |
+| `User.updateAll([[id, { name }], ...])` | Changes several records in one go |
 | `User.delete(id)` | Removes the row, unless another record still points to it |
 
 A page reads each tab only once and remembers it until something is saved there. Calls such as `find` are therefore quick after the first one, but the app still goes through every row, so look records up in an object inside a long loop.
+
+Use `createAll` and `updateAll` instead of saving inside a loop. The app then reads and writes the tab once, not once for every record.
 
 If a value is invalid, `create` and `update` save nothing and throw a `ValidationError`. Its `errors` property lists the problem for each column.
 

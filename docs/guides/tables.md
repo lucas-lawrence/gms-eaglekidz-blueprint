@@ -31,12 +31,12 @@ Use only the parts you need:
 |---|---|
 | Search | `tableTools_({ search: 'Search tasks' })` |
 | Views | Add `views` to `tableTools_`, and `data-view` with the matching value to each row. They appear in a dropdown that starts on "All". |
-| Filters | `data-filterable` on the heading. Clicking the search box then offers that column, with the values found in it and "Is" or "Is not". Best for columns with a few repeated values, such as a status or an owner. |
+| Filters | `data-filterable` on the heading. Clicking the search box then offers that column, with the values found in it and "Is" or "Is not". Best for columns with a few repeated values, such as a status or an owner. If a cell has more than one value, add `data-filter="Red\|Blue"` to it. |
 | Sorting | `data-sort` on the heading. Add `data-value` to a cell to sort by something other than its text, such as a date. |
 | Column picker | `columns: true` in `tableTools_`, and `data-optional` on each heading people may hide. Their choice is not remembered. |
 | Clickable rows | `clickable` on the row and `row-link` on its main link. Other links and buttons keep their own action. |
 | Faded rows | `faded` on rows that need less attention, such as finished tasks |
 | Status dots | `badge dot` for a filled dot, `badge dot-open` for a hollow one |
-| Checkboxes | `<input class="checkbox" type="checkbox">` in a `check-cell` cell. One in the heading row selects every row shown. What happens to selected rows is up to your app. |
+| Checkboxes | `<input class="checkbox" type="checkbox">` in a `check-cell` cell. One in the heading row selects every row shown. To save something for the selected rows, put the table inside a `<form data-form="...">` and give each checkbox a name, such as `task:<id>`. |
 
 The style guide page shows all of them together. Views, search, filters and sorting work on the rows already on the page. That suits hundreds of rows; for thousands, filter in the controller and send fewer rows.
