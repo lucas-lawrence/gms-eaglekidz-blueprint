@@ -1,6 +1,6 @@
 # Planned data model
 
-> **`Person`, `Guardianship`, `Address`, `ConnectGroup`, `GroupMembership`, `Graduation`, `School`, `Ministry` and `MinistryMembership` are built. The rest is a proposal.** The [database diagram](erd.md) shows what exists now. Read [How Eaglekidz is organised](ministry.md) first for the terms.
+> **`Person`, `Guardianship`, `Address`, `ConnectGroup`, `GroupMembership`, `Graduation`, `School`, `Ministry`, `MinistryMembership` and `Multiplication` are built. The rest is a proposal.** The [database diagram](erd.md) shows what exists now. Read [How Eaglekidz is organised](ministry.md) first for the terms.
 
 ```mermaid
 erDiagram
@@ -13,6 +13,7 @@ erDiagram
     PERSON |o--o{ CONNECT_GROUP : coaches
     PERSON ||--o{ GROUP_MEMBERSHIP : has
     CONNECT_GROUP ||--o{ GROUP_MEMBERSHIP : has
+    CONNECT_GROUP ||--o{ MULTIPLICATION : has
     CONNECT_GROUP ||--o{ MEETING : holds
     MEETING ||--o{ ATTENDANCE : has
     PERSON ||--o{ ATTENDANCE : has
@@ -30,7 +31,8 @@ erDiagram
 | `Guardianship` | One guardian of one kid | kid, guardian, relationship, main guardian (yes or no) |
 | `Address` | A place: a home, the church, the church office or another place | See below |
 | `School` | A school | name, notes |
-| `ConnectGroup` | A CG | code, class, coach, usual meeting place, meeting day and time, active, notes |
+| `ConnectGroup` | A CG | code, class, coach, usual meeting place, online or not, meeting day and time, start date, active, notes |
+| `Multiplication` | One time a CG became two | CG, new CG (empty for old dates), date |
 | `GroupMembership` | One person's time in one CG | person, CG, role (member, leader or tandem), start date, end date |
 | `Meeting` | One CG meeting | CG, date, address if it wasn't the usual place |
 | `Attendance` | One person who came to a meeting | meeting, person |
@@ -68,7 +70,7 @@ erDiagram
 - **Latitude and longitude** are saved for a future map. They are the middle of the area, or an exact point if someone pastes one. They come from Singapore's open data, because Google only allows its own coordinates to be kept for 30 days.
 - Church addresses don't belong to a person, so they are under "Church places" on the Connect Groups page.
 
-**Worked out, not stored:** age, current CG, and number of CG meetings attended. They are always up to date this way.
+**Worked out, not stored:** age, current CG, a CG's running months and health, and number of CG meetings attended. They are always up to date this way.
 
 ## Why it works this way
 
@@ -162,7 +164,7 @@ For a shared account, the app can't tell who made a change. Each one should have
 5. Limits on who sees what (built)
 6. The LDP section, with the MSJ and CGT courses and `Ministry` (built)
 7. Later, if needed: the position rules. `Meeting` and `Attendance` are not needed for now, so the rule of 8 CG meetings waits for them.
-8. A dashboard on the home page (first version built), with totals, what to follow up, birthdays and each CG's numbers. It can show one Coach ("Coach Kim") or Team Leader ("TL Kim"), and a Team Leader's view has the CGs of every Coach under them. These titles are only used here, not on the People pages. What counts as a healthy CG is still to be decided.
+8. A dashboard on the home page (first version built), based on the dashboard of the first blueprint. It has the people by position, the follow-up ratio, who can take MSJ 1 or CGT 1, become a Sponsor or be baptised, what to follow up, and birthdays. It can show one CG, Coach ("Coach Kim") or Team Leader ("TL Kim"), and a Team Leader's view has the CGs of every Coach under them. These titles are only used here, not on the People pages. It also shows which CGs are healthy, because they started or multiplied less than 2 years ago (`MULTIPLY_WITHIN_MONTHS` in `src/config/groups.js`).
 9. Later: moving every kid's grade up each school year, and position history
 
 `Attendance` will grow fastest. 500 kids at 50 meetings a year is up to 25,000 rows a year, and the app reads a whole tab at a time, so its speed has to be tested with a few years of made-up data.

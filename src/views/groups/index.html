@@ -12,7 +12,7 @@
   <div class="table-card">
     <table>
       <thead>
-        <tr><th data-sort><?= t_('groups.one') ?></th><th data-sort data-filterable data-optional><?= t_('columns.class') ?></th><th data-sort data-optional><?= t_('columns.leader') ?></th><th data-sort data-filterable data-optional><?= t_('columns.coach') ?></th><th class="number" data-sort data-optional><?= t_('columns.people') ?></th><th data-sort data-filterable data-optional><?= t_('columns.meeting_day') ?></th><th data-sort data-optional><?= t_('columns.meeting_time') ?></th><th data-sort data-optional><?= t_('columns.place') ?></th><th data-sort data-filterable data-optional><?= t_('columns.status') ?></th></tr>
+        <tr><th data-sort><?= t_('groups.one') ?></th><th data-sort data-filterable data-optional><?= t_('columns.class') ?></th><th data-sort data-optional><?= t_('columns.leader') ?></th><th data-sort data-filterable data-optional><?= t_('columns.coach') ?></th><th class="number" data-sort data-optional><?= t_('columns.people') ?></th><th data-sort data-filterable data-optional><?= t_('columns.meeting_day') ?></th><th data-sort data-optional><?= t_('columns.meeting_time') ?></th><th data-sort data-optional><?= t_('columns.place') ?></th><th data-sort data-optional><?= t_('columns.started_on') ?></th><th data-sort data-optional><?= t_('groups.lastMultiplied') ?></th><th class="number" data-sort data-optional><?= t_('groups.months') ?></th><th data-sort data-filterable data-optional><?= t_('home.health') ?></th><th data-sort data-filterable data-optional><?= t_('columns.status') ?></th></tr>
       </thead>
       <tbody>
         <? groups.forEach((group) => { ?>
@@ -25,6 +25,10 @@
           <td data-value="<?= ConnectGroup.columns.meeting_day.choices.indexOf(group.meeting_day) ?>"><?= choiceLabel_('meeting_day', group.meeting_day) ?></td>
           <td><?= group.meeting_time || '' ?></td>
           <td><?= group.place ?></td>
+          <td data-value="<?= group.started_on || '' ?>"><?= display_('date', group.started_on) ?></td>
+          <td data-value="<?= group.health.multipliedOn || '' ?>"><?= display_('date', group.health.multipliedOn) ?></td>
+          <td class="number"><?= group.health.months === null ? '' : group.health.months ?></td>
+          <td><? if (group.active) { ?><span class="badge <?= { healthy: 'success', due: 'danger' }[group.health.status] || '' ?>"><?= t_(`groups.health.${group.health.status}`) ?></span><? } ?></td>
           <td><span class="badge <?= group.active ? 'success dot' : 'dot-open' ?>"><?= t_(group.active ? 'groups.active' : 'groups.closed') ?></span></td>
         </tr>
         <? }); ?>

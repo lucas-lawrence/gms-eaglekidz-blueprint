@@ -69,11 +69,39 @@
 </section>
 
 <section class="section">
+  <h2 class="section-label"><?= t_('multiplications.title') ?></h2>
+  <? if (group.active) { ?><p class="message <?= { healthy: 'success', due: 'danger' }[health.status] || '' ?>"><?= t_(`groups.health.${health.status}Help`, { date: display_('date', health.multiplyBy), months: MULTIPLY_WITHIN_MONTHS }) ?></p><? } ?>
+  <?!= details_([
+    { label: t_('columns.started_on'), value: display_('date', group.started_on) },
+    ...(originId ? [{ label: t_('columns.multiplied_from'), value: names[originId], url: urlFor_('groups/show', { id: originId }) }] : []),
+    { label: t_('groups.lastMultiplied'), value: display_('date', health.multipliedOn) || t_('groups.notYet') },
+    { label: t_('groups.months'), value: health.months === null ? '' : String(health.months) },
+  ]) ?>
+  <? if (multiplications.length) { ?>
+  <div class="table-card">
+    <table>
+      <thead><tr><th><?= t_('columns.multiplied_on') ?></th><th><?= t_('columns.new_group') ?></th><th><span class="visually-hidden"><?= t_('common.actions') ?></span></th></tr></thead>
+      <tbody>
+        <? multiplications.forEach((record) => { const date = display_('date', record.multiplied_on); ?>
+        <tr>
+          <td><?= date ?></td>
+          <td><? if (names[record.new_group_id]) { ?><a href="<?= urlFor_('groups/show', { id: record.new_group_id }) ?>"><?= names[record.new_group_id] ?></a><? } ?></td>
+          <td class="number"><? if (canEdit) { ?><a class="icon-button" href="<?= urlFor_('multiplications/edit', { id: record.id }) ?>" aria-label="<?= t_('multiplications.editNamed', { date }) ?>" title="<?= t_('common.edit') ?>"><?!= icon_('pencil') ?></a><? } ?></td>
+        </tr>
+        <? }); ?>
+      </tbody>
+    </table>
+  </div>
+  <? } ?>
+  <? if (canEdit) { ?><div class="row"><a class="button" href="<?= urlFor_('multiplications/new', { group: group.id }) ?>"><?!= icon_('plus') ?><?= t_('multiplications.add') ?></a></div><? } ?>
+</section>
+
+<section class="section">
   <h2 class="section-label"><?= t_('groups.meeting') ?></h2>
   <?!= details_([
     { label: t_('columns.meeting_day'), value: choiceLabel_('meeting_day', group.meeting_day) },
     { label: t_('columns.meeting_time'), value: group.meeting_time },
-    { label: t_('columns.place'), value: address ? `${address.name}\n${addressText_(address)}` : '' },
+    { label: t_('columns.place'), value: [groupPlace_(group, address), address ? addressText_(address) : ''].filter(Boolean).join('\n') },
     ...(canEdit ? [{ label: t_('columns.notes'), value: group.notes }] : []),
   ]) ?>
   <? if (address) { ?><div class="row"><a class="button" href="<?= mapUrl_(address) ?>" target="_blank" rel="noopener"><?= t_('addresses.openMap') ?></a></div><? } ?>

@@ -8,6 +8,10 @@
     <div class="form-grid">
       <?!= field_({ name: 'class', label: t_('columns.class'), type: 'select', value: record.class, required: true, options: choicesFor_(ConnectGroup, 'class') }) ?>
       <?!= field_({ name: 'code', label: t_('columns.code'), value: record.code, required: Boolean(record.id), hint: t_(record.id ? 'groups.codeHint' : 'groups.newCodeHint') }) ?>
+      <?!= field_({ name: 'started_on', label: t_('columns.started_on'), type: 'date', value: record.started_on, hint: t_('groups.startHint') }) ?>
+      <? if (origins.length) { ?>
+      <?!= field_({ name: 'multiplied_from_id', label: t_('columns.multiplied_from'), type: 'select', options: origins, hint: t_('groups.multipliedFromHint') }) ?>
+      <? } ?>
       <? if (record.id) { ?>
       <?!= field_({ name: 'active', label: t_('groups.active'), type: 'toggle', value: record.active, hint: t_('groups.activeHint') }) ?>
       <? } ?>
@@ -29,6 +33,7 @@
       <?!= field_({ name: 'meeting_day', label: t_('columns.meeting_day'), type: 'select', value: record.meeting_day, options: choicesFor_(ConnectGroup, 'meeting_day') }) ?>
       <?!= field_({ name: 'meeting_time', label: t_('columns.meeting_time'), type: 'time', value: record.meeting_time }) ?>
       <?!= field_({ name: 'address_id', label: t_('columns.place'), type: 'select', value: record.address_id, options: places, hint: t_('groups.placeHint'), wide: true }) ?>
+      <?!= field_({ name: 'online', label: t_('groups.meetsOnline'), type: 'toggle', value: record.online }) ?>
       <?!= field_({ name: 'notes', label: t_('columns.notes'), type: 'textarea', value: record.notes, wide: true }) ?>
     </div>
   </section>

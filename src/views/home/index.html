@@ -4,21 +4,71 @@
 </div>
 <? if (user && !dashboard) { ?><p class="message"><?= t_('home.noAccess') ?></p><? } ?>
 <? if (dashboard) { ?>
-<? const { leaders, leader, rows, totals, followUps, birthdays, showsLdp } = dashboard; ?>
+<? const { leaders, leader, groupChoices, group, rows, count, healthy, nextSteps, followUps, birthdays } = dashboard; ?>
 <? if (leaders.length) { ?>
-<nav class="row" aria-label="<?= t_('home.show') ?>">
-  <a class="chip" href="<?= urlFor_('home') ?>" <? if (!leader) { ?>aria-current="page"<? } ?>><?= t_('home.everyone') ?></a>
+<nav class="row" aria-label="<?= t_('home.chooseLeader') ?>">
+  <a class="chip" href="<?= urlFor_('home') ?>" <? if (!leader) { ?>aria-current="page"<? } ?>><?= t_('home.allLeaders') ?></a>
   <? leaders.forEach(({ id, label }) => { ?>
   <a class="chip" href="<?= urlFor_('home', { leader: id }) ?>" <? if (leader && leader.id === id) { ?>aria-current="page"<? } ?>><?= label ?></a>
   <? }); ?>
 </nav>
 <? } ?>
+<? if (groupChoices.length) { const chosen = leader ? { leader: leader.id } : {}; const isLong = groupChoices.length > 8; ?>
+<? if (isLong) { ?><details class="card fold"><summary><strong><?= group ? groupName_(group) : t_('home.chooseGroup') ?></strong><?!= icon_('chevronDown') ?></summary><? } ?>
+<nav class="row" aria-label="<?= t_('home.chooseGroup') ?>">
+  <a class="chip" href="<?= urlFor_('home', chosen) ?>" <? if (!group) { ?>aria-current="page"<? } ?>><?= t_(leader ? 'home.theirGroups' : 'home.everyone') ?></a>
+  <? groupChoices.forEach((choice) => { ?>
+  <a class="chip" href="<?= urlFor_('home', { ...chosen, group: choice.id }) ?>" <? if (group && group.id === choice.id) { ?>aria-current="page"<? } ?>><?= groupName_(choice) ?></a>
+  <? }); ?>
+</nav>
+<? if (isLong) { ?></details><? } ?>
+<? } ?>
 
-<dl class="stats">
-  <div class="card"><dt><?= t_('groups.title') ?></dt><dd><?= totals.groups ?></dd></div>
-  <div class="card"><dt><?= t_('home.kids') ?></dt><dd><?= totals.kids ?></dd></div>
-  <? if (totals.waiting !== null) { ?><div class="card"><dt><?= t_('groups.kidsWithout') ?></dt><dd><?= totals.waiting ?></dd></div><? } ?>
-</dl>
+<section class="section">
+  <dl class="stats">
+    <div class="card"><dt><?= t_('home.total') ?></dt><dd><?= count.total ?></dd></div>
+    <div class="card"><dt><?= t_('home.ratio') ?></dt><dd><?= ratioText_(count.ratio) ?></dd></div>
+    <div class="card"><dt><?= t_('home.healthy') ?></dt><dd><?= `${healthy} / ${rows.length}` ?></dd></div>
+  </dl>
+  <dl class="stats small">
+    <? ['cg_leader', 'sponsor', 'sponsor_to_be', 'member', 'simpatisan'].forEach((position) => { ?>
+    <div class="card"><dt><?= choiceLabel_('position', position) ?></dt><dd><?= count[position] ?></dd></div>
+    <? }); ?>
+  </dl>
+  <p class="muted"><?= t_('home.ratioHelp') ?> <?= t_('home.healthHelp', { months: MULTIPLY_WITHIN_MONTHS }) ?></p>
+</section>
+
+<? if (nextSteps) { ?>
+<section class="section">
+  <h2 class="section-label"><?= t_('home.nextSteps') ?></h2>
+  <? nextSteps.forEach(({ key, people }) => { ?>
+  <details class="card fold" <? if (people.length && people.length <= 10) { ?>open<? } ?>>
+    <summary><strong><?= t_(`home.steps.${key}.title`) ?></strong> <span class="badge"><?= people.length ?></span><?!= icon_('chevronDown') ?></summary>
+    <p class="muted"><?= t_(`home.steps.${key}.help`) ?></p>
+    <? if (!people.length) { ?>
+    <p><?= t_('home.noOne') ?></p>
+    <? } else { ?>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th><?= t_('columns.name') ?></th><th><?= t_('groups.short') ?></th><th><?= t_({ msj: 'columns.position', cgt: 'columns.nij' }[key] || 'columns.age') ?></th></tr></thead>
+        <tbody>
+          <? people.forEach((kid) => { ?>
+          <tr class="clickable">
+            <td><a class="row-link" href="<?= urlFor_('people/show', { id: kid.id }) ?>"><?= kid.name ?></a></td>
+            <td><? if (kid.group) { ?><?= kid.group ?><? } else { ?><span class="badge danger"><?= t_('groups.missing') ?></span><? } ?></td>
+            <? if (key === 'msj') { ?><td><?= choiceLabel_('position', kid.position) ?></td>
+            <? } else if (key === 'cgt') { ?><td><? if (kid.nij) { ?><?= kid.nij ?><? } else { ?><span class="badge danger"><?= t_('home.noNij') ?></span><? } ?></td>
+            <? } else { ?><td><?= kid.age === null ? '' : kid.age ?></td><? } ?>
+          </tr>
+          <? }); ?>
+        </tbody>
+      </table>
+    </div>
+    <? } ?>
+  </details>
+  <? }); ?>
+</section>
+<? } ?>
 
 <? if (followUps) { ?>
 <section class="section">
@@ -52,27 +102,25 @@
     <div class="table-card">
       <table>
         <thead>
-          <tr><th data-sort><?= t_('groups.one') ?></th><th class="number" data-sort><?= t_('people.kids') ?></th><th class="number" data-sort><?= t_('home.members') ?></th><? if (showsLdp) { ?><th class="number" data-sort><?= t_('columns.msj_1') ?></th><th class="number" data-sort><?= t_('home.serving') ?></th><? } ?><th data-sort><?= t_('columns.leader') ?></th><th data-sort data-filterable><?= t_('columns.coach') ?></th></tr>
+          <tr><th data-sort><?= t_('groups.one') ?></th><th data-sort data-filterable><?= t_('home.health') ?></th><th class="number" data-sort><?= t_('groups.months') ?></th><th class="number" data-sort><?= t_('columns.people') ?></th><th class="number" data-sort><?= t_('home.ratioShort') ?></th><? ['sponsor', 'sponsor_to_be', 'member', 'simpatisan'].forEach((position) => { ?><th class="number" data-sort><?= choiceLabel_('position', position) ?></th><? }); ?><th data-sort><?= t_('columns.leader') ?></th><th data-sort data-filterable><?= t_('columns.coach') ?></th></tr>
         </thead>
         <tbody>
-          <? rows.forEach((group) => { ?>
-          <tr class="clickable" data-view="<?= group.class ?>">
-            <td><a class="row-link" href="<?= urlFor_('groups/show', { id: group.id }) ?>"><?= groupName_(group) ?></a></td>
-            <td class="number"><?= group.kids.length ?></td>
-            <td class="number"><?= group.members ?></td>
-            <? if (showsLdp) { ?>
-            <td class="number"><?= group.msj === null ? '' : group.msj ?></td>
-            <td class="number"><?= group.serving === null ? '' : group.serving ?></td>
-            <? } ?>
-            <td><? if (group.leader) { ?><?= group.leader ?><? } else { ?><span class="badge danger"><?= t_('groups.noLeader') ?></span><? } ?></td>
-            <td><? if (group.coach) { ?><?= group.coach ?><? } else { ?><span class="badge danger"><?= t_('groups.noCoach') ?></span><? } ?></td>
+          <? rows.forEach((row) => { ?>
+          <tr class="clickable" data-view="<?= row.class ?>">
+            <td><a class="row-link" href="<?= urlFor_('groups/show', { id: row.id }) ?>"><?= groupName_(row) ?></a></td>
+            <td><span class="badge <?= { healthy: 'success', due: 'danger' }[row.health.status] || '' ?>"><?= t_(`groups.health.${row.health.status}`) ?></span></td>
+            <td class="number"><?= row.health.months === null ? '' : row.health.months ?></td>
+            <td class="number"><?= row.count.total ?></td>
+            <td class="number" data-value="<?= row.count.ratio === null ? '' : row.count.ratio ?>"><?= ratioText_(row.count.ratio) ?></td>
+            <? ['sponsor', 'sponsor_to_be', 'member', 'simpatisan'].forEach((position) => { ?><td class="number"><?= row.count[position] ?></td><? }); ?>
+            <td><? if (row.leader) { ?><?= row.leader ?><? } else { ?><span class="badge danger"><?= t_('groups.noLeader') ?></span><? } ?></td>
+            <td><? if (row.coach) { ?><?= row.coach ?><? } else { ?><span class="badge danger"><?= t_('groups.noCoach') ?></span><? } ?></td>
           </tr>
           <? }); ?>
         </tbody>
       </table>
     </div>
   </div>
-  <p class="muted"><?= t_(showsLdp ? 'home.tableHelpLdp' : 'home.tableHelp') ?></p>
   <? } ?>
 </section>
 

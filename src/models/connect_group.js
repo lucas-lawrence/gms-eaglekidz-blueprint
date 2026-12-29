@@ -8,8 +8,10 @@ const ConnectGroup = defineModel_('ConnectGroup', {
     class: { type: 'string', required: true, choices: ['little_eagle', 'allstars', 'super_trooper', 'voltage'] },
     coach_id: { type: 'string', references: 'Person' },
     address_id: { type: 'string', references: 'Address' },
+    online: { type: 'boolean', default: false },
     meeting_day: { type: 'string', choices: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] },
     meeting_time: { type: 'string', pattern: /^([01]\d|2[0-3]):[0-5]\d$/ },
+    started_on: { type: 'date' },
     active: { type: 'boolean', default: true },
     notes: { type: 'string' },
   },
@@ -24,7 +26,11 @@ const ConnectGroup = defineModel_('ConnectGroup', {
     if (ConnectGroup.all().some(({ id, code }) => id !== group.id && groupCodeKey_(code) === groupCodeKey_(group.code))) {
       errors.code = t_('problems.taken');
     }
+    if (group.started_on > today_()) errors.started_on = t_('problems.future');
     if (!previous) return errors;
+
+    const first = Multiplication.where({ group_id: group.id }).map(({ multiplied_on }) => multiplied_on).sort()[0];
+    if (first && group.started_on > first && !errors.started_on) errors.started_on = t_('problems.afterMultiplied', { date: display_('date', first) });
 
     const members = GroupMembership.where({ group_id: group.id, role: 'member' }).filter(isCurrent_);
     if (!group.active && members.length) errors.active = t_('problems.groupHasMembers');
@@ -32,6 +38,11 @@ const ConnectGroup = defineModel_('ConnectGroup', {
     return errors;
   },
 });
+
+/** Where a CG meets, in short: 'Online', the name of the place, or both. */
+function groupPlace_(group, address) {
+  return [group.online ? t_('groups.online') : '', address ? address.name : ''].filter(Boolean).join(', ');
+}
 
 function groupName_(group) {
   return `CG ${group.code}`;

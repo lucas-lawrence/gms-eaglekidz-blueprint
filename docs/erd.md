@@ -16,6 +16,8 @@ erDiagram
     PERSON ||--o{ GUARDIANSHIP : "guardian"
     PERSON ||--o{ MINISTRY_MEMBERSHIP : has
     MINISTRY ||--o{ MINISTRY_MEMBERSHIP : has
+    CONNECT_GROUP ||--o{ MULTIPLICATION : "group"
+    CONNECT_GROUP |o--o{ MULTIPLICATION : "new group"
     ADDRESS |o--o{ PERSON : has
     SCHOOL |o--o{ PERSON : has
     PERSON |o--o{ PERSON : "followed up by"
@@ -46,8 +48,10 @@ erDiagram
         string class "required"
         string coach_id FK
         string address_id FK
+        boolean online
         string meeting_day
         string meeting_time
+        date started_on
         boolean active
         string notes
         datetime created_at
@@ -94,6 +98,14 @@ erDiagram
         string name UK "required"
         boolean ministers_only
         boolean active "required"
+        datetime created_at
+        datetime updated_at
+    }
+    MULTIPLICATION {
+        string id PK
+        string group_id FK "required"
+        string new_group_id FK
+        date multiplied_on "required"
         datetime created_at
         datetime updated_at
     }

@@ -10,61 +10,115 @@ const HomeController = {
     return render_('home/index', {
       title: t_('menu.home'),
       user: request.user,
-      dashboard: isLeader ? dashboard_(request.params.leader) : null,
+      dashboard: isLeader ? dashboard_(request.params) : null,
     });
   },
 };
 
 /**
- * How the CGs are doing, for the CGs and people this visitor may see. `leaderId`
- * narrows it to one Coach, or to every Coach under a Team Leader or Pastor.
+ * How the CGs are doing, for the CGs and people this visitor may see. `leader`
+ * narrows it to one Coach, or to every Coach under a Team Leader or Pastor, and
+ * `group` to one CG. Both are ids from the address, so others are ignored.
  */
-function dashboard_(leaderId) {
+function dashboard_(params) {
   const { isAdmin, isCoach, unplaced } = access_();
   const everyone = Person.all();
   const byId = new Map(everyone.map((person) => [person.id, person]));
+  const multiplications = Multiplication.all();
   const seen = ConnectGroup.all().filter(({ id, active }) => active && canSeeGroup_(id));
   const leaders = leadersToChoose_(seen, everyone);
-  const leader = leaders.find(({ id }) => id === leaderId) || null;
-  const groups = seen.filter(({ coach_id }) => !leader || leader.coaches.has(coach_id))
+  const leader = leaders.find(({ id }) => id === params.leader) || null;
+  const under = seen.filter(({ coach_id }) => !leader || leader.coaches.has(coach_id))
     .sort((a, b) => a.code.localeCompare(b.code, 'en', { numeric: true }));
+  const groupChoices = under.length > 1 ? under : [];
+  const group = groupChoices.find(({ id }) => id === params.group) || null;
 
   const current = GroupMembership.all().filter((membership) => isCurrent_(membership) && byId.has(membership.person_id));
-  const serving = new Set(MinistryMembership.all().map(({ person_id }) => person_id));
-  const rows = groups.map((group) => {
-    const memberships = current.filter(({ group_id }) => group_id === group.id);
-    const kids = memberships.map(({ person_id }) => byId.get(person_id)).filter(({ type }) => type === 'kid');
-    const count = (rule) => kids.filter(rule).length;
-    // LDP is hidden from CG Leaders and tandems on every page.
-    const showsLdp = canEditGroup_(group.id);
+  const rows = (group ? [group] : under).map((record) => {
+    const memberships = current.filter(({ group_id }) => group_id === record.id);
+    // A tandem supports the leader, so they are not one of the CG's people.
+    const places = memberships.filter(({ role }) => role !== 'tandem').map(({ person_id, role }) => ({ person: byId.get(person_id), role }));
     return {
-      ...group,
-      kids,
+      ...record,
+      places,
+      count: countPositions_(places),
+      health: groupHealth_(record, multiplications),
+      leader: places.filter(({ role }) => role === 'leader').map(({ person }) => person.name).join(', '),
+      coach: byId.has(record.coach_id) ? byId.get(record.coach_id).name : '',
       // Everyone whose birthday matters to this CG.
-      people: [...memberships.map(({ person_id }) => person_id), group.coach_id].filter((id) => byId.has(id)).map((id) => byId.get(id)),
-      leader: memberships.filter(({ role }) => role === 'leader').map(({ person_id }) => byId.get(person_id).name).join(', '),
-      coach: byId.has(group.coach_id) ? byId.get(group.coach_id).name : '',
-      members: count((kid) => hasPosition_(kid, 'member')),
-      msj: showsLdp ? count((kid) => kid.msj_1) : null,
-      serving: showsLdp ? count(({ id }) => serving.has(id)) : null,
+      everyone: [...memberships.map(({ person_id }) => person_id), record.coach_id].filter((id) => byId.has(id)).map((id) => byId.get(id)),
     };
   });
 
   const inGroup = new Set(current.map(({ person_id }) => person_id));
+  const isNarrowed = Boolean(leader || group);
   // Kids without a CG belong to no Coach yet, so they are left out when one is chosen.
-  const waiting = leader || !isCoach ? [] : everyone.filter((person) => (isAdmin
+  const waiting = isNarrowed || !isCoach ? [] : everyone.filter((person) => (isAdmin
     ? person.type === 'kid' && person.status === 'active' && !inGroup.has(person.id) && !hasPosition_(person, 'coach')
     : unplaced.has(person.id)));
-  const kids = uniqueById_(rows.flatMap((row) => row.kids));
+  const kids = uniqueById_(rows.flatMap(({ places }) => places.map(({ person }) => person))).filter(({ type }) => type === 'kid');
   return {
     leaders,
     leader,
+    groupChoices,
+    group,
     rows,
-    showsLdp: rows.some(({ msj }) => msj !== null),
-    totals: { groups: rows.length, kids: kids.length, waiting: isCoach && !leader ? waiting.length : null },
+    count: countPositions_(rows.flatMap(({ places }) => places)),
+    healthy: rows.filter(({ health }) => health.status === 'healthy').length,
+    nextSteps: isCoach ? nextSteps_([...kids, ...waiting], rows) : null,
     followUps: isCoach ? followUps_({ rows, kids, waiting }) : null,
-    birthdays: birthdays_(uniqueById_([...rows.flatMap((row) => row.people), ...waiting]).filter(({ id }) => canSeePerson_(id))),
+    birthdays: birthdays_(uniqueById_([...rows.flatMap((row) => row.everyone), ...waiting]).filter(({ id }) => canSeePerson_(id))),
   };
+}
+
+/**
+ * Counts people by position, each person once. Whoever leads a CG counts as a CG
+ * Leader, even a Coach. `ratio` is how many Members and Simpatisan there are for
+ * each Sponsor or Sponsor-to-be, or null without any Sponsors.
+ */
+function countPositions_(places) {
+  const leading = new Set(places.filter(({ role }) => role === 'leader').map(({ person }) => person.id));
+  const count = { cg_leader: 0, sponsor: 0, sponsor_to_be: 0, member: 0, simpatisan: 0 };
+  const people = uniqueById_(places.map(({ person }) => person));
+  people.forEach((person) => {
+    count[leading.has(person.id) || hasPosition_(person, 'cg_leader') ? 'cg_leader' : person.position] += 1;
+  });
+  const sponsors = count.sponsor + count.sponsor_to_be;
+  return { ...count, total: people.length, ratio: sponsors ? Math.round((count.member + count.simpatisan) / sponsors) : null };
+}
+
+/**
+ * Kids who can take their next step: [{ key, people: [{ id, name, group, ... }] }].
+ * The ages are in docs/ministry.md. Kids seen only in short are left out,
+ * because their courses and baptism are hidden.
+ */
+function nextSteps_(kids, rows) {
+  const today = today_();
+  const groups = {};
+  rows.forEach((row) => row.places.forEach(({ person }) => {
+    (groups[person.id] = groups[person.id] || []).push(groupName_(row));
+  }));
+  const people = kids.filter(({ id }) => canSeeDetails_(id)).sort(byName_).map((kid) => ({
+    ...kid,
+    group: (groups[kid.id] || []).join(', '),
+    age: kid.born_on ? yearsBetween_(kid.born_on, today) : null,
+  }));
+  return [
+    { key: 'msj', people: people.filter((kid) => !kid.msj_1 && isAged_(kid, 10 * 12 + 6, today)) },
+    { key: 'cgt', people: people.filter((kid) => kid.msj_1 && !kid.cgt_1) },
+    { key: 'sponsor', people: people.filter(({ position }) => position === 'sponsor_to_be') },
+    { key: 'baptism', people: people.filter((kid) => !kid.water_baptised && isAged_(kid, 12 * 12, today)) },
+  ];
+}
+
+/** Whether someone is at least this many months old. */
+function isAged_({ born_on }, months, today) {
+  return Boolean(born_on) && addMonths_(born_on, months) <= today;
+}
+
+/** '1 : 3', for one Sponsor with three people to follow up. */
+function ratioText_(ratio) {
+  return ratio === null ? '–' : `1 : ${ratio}`;
 }
 
 /** The Coaches, Team Leaders and Pastors this visitor can choose, who have a CG on the dashboard. */
@@ -93,6 +147,8 @@ function followUps_({ rows, kids, waiting }) {
     { label: t_('groups.kidsWithout'), items: people(waiting), url: urlFor_('people', { view: 'unplaced' }) },
     { label: t_('home.noLeader'), items: groups(rows.filter(({ leader }) => !leader)) },
     { label: t_('home.noCoach'), items: groups(rows.filter(({ coach }) => !coach)) },
+    { label: t_('home.toMultiply'), items: groups(rows.filter(({ health }) => health.status === 'due')) },
+    { label: t_('home.noStart'), items: groups(rows.filter(({ health }) => health.status === 'unknown')) },
     { label: t_('home.noGuardian'), items: people(all.filter(({ id }) => canSeeDetails_(id) && !hasGuardian.has(id))) },
     { label: t_('home.mayGraduate'), items: people(all.filter((kid) => isReadyToGraduate_(kid) && canEditPerson_(kid.id))), url: urlFor_('graduations') },
   ].filter(({ items }) => items.length);

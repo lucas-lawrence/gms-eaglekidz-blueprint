@@ -1,0 +1,23 @@
+<div class="page-header">
+  <h1><?= t_(record.id ? 'multiplications.edit' : 'multiplications.add') ?></h1>
+  <p class="muted"><?= t_('multiplications.help', { group: groupName_(group) }) ?></p>
+</div>
+<form class="card form" data-form="multiplications/save">
+  <input type="hidden" name="id" value="<?= record.id || '' ?>">
+  <input type="hidden" name="group_id" value="<?= group.id ?>">
+  <div class="form-grid">
+    <?!= field_({ name: 'multiplied_on', label: t_('columns.multiplied_on'), type: 'date', value: record.multiplied_on, required: true }) ?>
+    <?!= field_({ name: 'new_group_id', label: t_('columns.new_group'), type: 'select', value: record.new_group_id, options: groups, hint: t_('multiplications.newGroupHint') }) ?>
+  </div>
+  <div class="row">
+    <button class="button primary" type="submit"><?= t_('common.save') ?></button>
+    <a class="button" href="<?= urlFor_('groups/show', { id: group.id }) ?>"><?= t_('common.cancel') ?></a>
+  </div>
+</form>
+<? if (record.id) { ?>
+<form class="card form" data-form="multiplications/remove">
+  <input type="hidden" name="id" value="<?= record.id ?>">
+  <p><?= t_('multiplications.removeHelp') ?></p>
+  <div class="row"><button class="button danger" type="submit"><?= t_('multiplications.remove') ?></button></div>
+</form>
+<? } ?>

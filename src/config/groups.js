@@ -8,3 +8,6 @@ const FIRST_GROUP_CODES = {
   super_trooper: 'KS01',
   voltage: 'KV01',
 };
+
+/** A healthy CG multiplies, so it becomes two, within this many months of starting or of the last time. */
+const MULTIPLY_WITHIN_MONTHS = 24;

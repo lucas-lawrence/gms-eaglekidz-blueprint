@@ -1,17 +1,19 @@
-const GROUP_COLUMNS_ = ['class', 'coach_id', 'address_id', 'meeting_day', 'meeting_time', 'notes'];
+const GROUP_COLUMNS_ = ['class', 'coach_id', 'address_id', 'online', 'meeting_day', 'meeting_time', 'started_on', 'notes'];
 
 const GroupsController = {
   index(request) {
     const names = namesById_(Person);
     const addresses = Object.fromEntries(Address.all().map((address) => [address.id, address]));
     const current = GroupMembership.all().filter(isCurrent_);
+    const multiplications = Multiplication.all();
     const groups = ConnectGroup.all().filter(({ id }) => canSeeGroup_(id)).map((group) => {
       const members = current.filter(({ group_id }) => group_id === group.id);
       return {
         ...group,
         leader: leadersOf_(group.id, members).map(({ person_id }) => names[person_id]).join(', '),
         coach: names[group.coach_id] || '',
-        place: addresses[group.address_id] ? addresses[group.address_id].name : '',
+        place: groupPlace_(group, addresses[group.address_id]),
+        health: groupHealth_(group, multiplications),
         size: members.length,
       };
     }).sort((a, b) => a.code.localeCompare(b.code));
@@ -27,10 +29,17 @@ const GroupsController = {
       .map((membership) => ({ ...membership, person: people[membership.person_id] }))
       .sort((a, b) => byName_(a.person, b.person));
     const current = memberships.filter(isCurrent_);
+    const names = Object.fromEntries(ConnectGroup.all().filter(({ id }) => canSeeGroup_(id)).map((other) => [other.id, groupName_(other)]));
+    const multiplications = Multiplication.all();
+    const origin = multiplications.find(({ new_group_id }) => new_group_id === group.id);
     return render_('groups/show', {
       title: groupName_(group),
       group,
       canEdit: canEditGroup_(group.id),
+      health: groupHealth_(group, multiplications),
+      names,
+      originId: origin && names[origin.group_id] ? origin.group_id : null,
+      multiplications: multiplications.filter(({ group_id }) => group_id === group.id).sort((a, b) => b.multiplied_on.localeCompare(a.multiplied_on)),
       coach: people[group.coach_id] || null,
       leaders: current.filter(({ role }) => role === 'leader'),
       tandem: current.find(({ role }) => role === 'tandem') || null,
@@ -54,7 +63,7 @@ const GroupsController = {
 
   /** Adds a CG with one or two leaders, or changes a CG. Leaders are changed on their own page. */
   save(request) {
-    const { id, leader_id, second_leader_id, active } = request.params;
+    const { id, leader_id, second_leader_id, active, multiplied_from_id } = request.params;
     return withLock_(() => {
       const attributes = Object.fromEntries(GROUP_COLUMNS_.map((column) => [column, request.params[column]]));
       if (id) requireAccess_(canEditGroup_(id));
@@ -71,6 +80,7 @@ const GroupsController = {
 
       if (!attributes.code && attributes.class) throw validationError_('ConnectGroup', { code: t_('problems.firstCode') });
       ConnectGroup.check(attributes);
+      const multiplication = multiplied_from_id ? planMultiplication_(multiplied_from_id, attributes.started_on) : null;
       if (!leader_id) throw validationError_('ConnectGroup', { leader_id: t_('problems.required') });
       const everyone = Person.all();
       const plans = [];
@@ -82,6 +92,7 @@ const GroupsController = {
       });
 
       const group = ConnectGroup.create(attributes);
+      if (multiplication) multiplication(group);
       plans.forEach(({ ending, starting }) => {
         savePlan_({ ending, starting: starting.map((membership) => ({ ...membership, group_id: group.id })) }, today_());
       });
@@ -194,6 +205,24 @@ const GroupsController = {
   },
 };
 
+/**
+ * Checks that a CG can multiply on a date, and returns a function that saves it
+ * once the new CG exists. A date that was already added gets the new CG.
+ */
+function planMultiplication_(groupId, date) {
+  if (!canEditGroup_(groupId) || !ConnectGroup.find(groupId)) throw validationError_('ConnectGroup', { multiplied_from_id: t_('problems.noMatch') });
+  if (!date) throw validationError_('ConnectGroup', { started_on: t_('problems.required') });
+  const waiting = Multiplication.where({ group_id: groupId, multiplied_on: date }).find(({ new_group_id }) => !new_group_id);
+  if (waiting) return (group) => Multiplication.update(waiting.id, { new_group_id: group.id });
+
+  // The new CG doesn't exist yet, so only the date can be checked. Several can start on one day.
+  const from = ConnectGroup.find(groupId);
+  if (from.started_on && date < from.started_on) {
+    throw validationError_('ConnectGroup', { started_on: t_('problems.beforeGroup', { date: display_('date', from.started_on) }) });
+  }
+  return (group) => Multiplication.create({ group_id: groupId, new_group_id: group.id, multiplied_on: date });
+}
+
 /** The ids of the ticked people. Each box is named 'person:<id>'. */
 function tickedPeople_(params) {
   return Object.entries(params)
@@ -254,6 +283,7 @@ function showGroupForm_(record) {
     needsCoach: !isAdmin,
     coaches: optionsWith('coach', canChooseCoach_),
     leaders: record.id ? [] : optionsWith('cg_leader', canPlacePerson_),
+    origins: record.id ? [] : groupOptions_(({ id, active }) => active && canEditGroup_(id)),
     places: Address.all().filter((address) => address.id === record.address_id || canUseAddress_(address, people))
       .sort((a, b) => rank(a) - rank(b) || byName_(a, b)).map(({ id, name, area }) => ({ value: id, label: [name, area].filter(Boolean).join(', ') })),
   });

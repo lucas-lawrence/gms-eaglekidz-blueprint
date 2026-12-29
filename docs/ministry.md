@@ -66,6 +66,10 @@ Following the same pattern, a Team Leader follows up their Coaches, and the Past
 - Each local church decides its own codes, such as `KV C01`, and can change them at any time. The first code of each class is set in `src/config/groups.js`. After that, new numbers follow the newest CG in the class.
 - The leader has to be a CG Leader or above, and the coach a Coach or above.
 - When no one else is available, a Coach can lead a CG too, even one they coach.
+- A healthy CG **multiplies**, so it becomes two, within 2 years. After 2 years without multiplying it counts as unhealthy. The time starts again each time it multiplies.
+- **Running months** are counted from the last time a CG multiplied, or from its start date if it hasn't yet.
+- A CG can meet online.
+- The **follow-up ratio** is how many Members and Simpatisan there are for each Sponsor or Sponsor-to-be, such as 1 : 3.
 
 ## Kids' classes
 
@@ -95,6 +99,7 @@ The app will be in both languages. These names are agreed so far:
 |---|---|
 | Simpatisan (not translated for now) | Simpatisan |
 | Sponsor-to-be | Calon Sponsor (also called Caspon) |
+| Multiplication (a CG becomes two) | Multiplikasi |
 | People (kids and ministers) | Jemaat |
 | Minister | Kakak |
 | Ministry, such as Usher | Pelayanan |
