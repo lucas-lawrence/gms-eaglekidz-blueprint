@@ -39,7 +39,7 @@ Because Member needs MSJ 1, a kid younger than 10 and a half is always a Simpati
 
 ### Ministries
 
-- The app starts with Singer, Host, Multi Media, Service Production, Dance, Usher and Musician, for kids and ministers, and **Preacher**, for ministers only.
+- The app starts with Singer, Host, Multi Media, Service Production, Dance, Usher and Musician, for kids and ministers, and **Preacher** and **SIC** (Service in Charge), for ministers only.
 - Each local church can add its own, rename them, or turn off the ones it doesn't have.
 - One person can be in several.
 

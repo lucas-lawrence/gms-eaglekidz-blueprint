@@ -11,4 +11,5 @@ const FIRST_MINISTRIES = [
   { name: 'Usher' },
   { name: 'Musician' },
   { name: 'Preacher', ministers_only: true },
+  { name: 'SIC (Service in Charge)', ministers_only: true },
 ];
