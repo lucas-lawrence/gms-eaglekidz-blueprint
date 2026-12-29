@@ -104,8 +104,15 @@ const PeopleController = {
     });
   },
 
+  /** Asks for the type first, because it decides which fields, positions and ministries there are. */
   add(request) {
-    const type = typesToAdd_().find((value) => value === request.params.type) || 'kid';
+    const type = typesToAdd_().find((value) => value === request.params.type);
+    if (!type) {
+      return render_('people/choose_type', {
+        title: t_('people.add'),
+        types: typesToAdd_().map((value) => ({ value, url: urlFor_('people/new', { type: value }) })),
+      });
+    }
     return showPersonForm_({ status: 'active', position: 'simpatisan' }, type);
   },
 
@@ -271,6 +278,7 @@ function showPersonForm_(record, type) {
     .filter((person) => person.id !== record.id && POSITIONS_.indexOf(person.position) >= lowest && person.status !== 'left')
     .sort(byName_)
     .map((person) => ({ value: person.id, label: `${person.name} (${choiceLabel_('position', person.position)})` }));
+  const isOwnPosition = (position) => record.type === type && position === record.position;
   const ministryIds = record.id ? MinistryMembership.where({ person_id: record.id }).map(({ ministry_id }) => ministry_id) : [];
   return render_('people/form', {
     title: t_(record.id ? 'people.edit' : 'people.add'),
@@ -280,7 +288,9 @@ function showPersonForm_(record, type) {
     ministries: ministriesFor_(type, ministryIds).map(({ id, name }) => ({ id, name, isIn: ministryIds.includes(id) })),
     schools: type === 'kid' ? schoolSuggestions_() : [],
     school: (School.find(record.school_id) || { name: '' }).name,
-    positions: choicesFor_(Person, 'position').filter(({ value }) => value === record.position || canGivePosition_(value)),
+    positions: choicesFor_(Person, 'position').filter(({ value }) => (
+      isOwnPosition(value) || (fitsPosition_(type, value) && (value === record.position || canGivePosition_(value)))
+    )),
     groups: record.id || type === 'adult' ? null : ConnectGroup.all().filter(({ id, active }) => active && canEditGroup_(id))
       .sort((a, b) => a.code.localeCompare(b.code, 'en', { numeric: true }))
       .map((group) => ({ value: group.id, label: `${groupName_(group)} (${choiceLabel_('class', group.class)})` })),

@@ -47,6 +47,8 @@ If the model refuses a value, the form shows the problem under that field and ke
 
 ## Dropdown that opens a page
 
+To ask a question before showing a form, such as the type of person to add, link to each answer with `<nav class="choices">` and one `<a class="card">` for each. See `src/views/people/choose_type.html`.
+
 For a filter in the address, such as the leader and CG on the home page, use `linkMenu_()`. It looks like a form dropdown but is made of real links, because browsers can block a page change that isn't a click on one:
 
 ```html

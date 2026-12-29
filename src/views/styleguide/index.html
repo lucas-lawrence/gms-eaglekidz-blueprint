@@ -24,6 +24,14 @@
 </section>
 
 <section class="section">
+  <h2 class="section-label">Cards to choose from</h2>
+  <nav class="choices" aria-label="Example choices">
+    <a class="card" href="<?= urlFor_('styleguide') ?>"><strong>Request</strong><span class="muted">Ask for something new.</span></a>
+    <a class="card" href="<?= urlFor_('styleguide') ?>"><strong>Report</strong><span class="muted">Tell someone about a problem.</span></a>
+  </nav>
+</section>
+
+<section class="section">
   <h2 class="section-label">Dropdown of links</h2>
   <div class="link-menus">
     <?!= linkMenu_({ label: 'Team', options: [{ label: 'All teams', url: urlFor_('styleguide'), isCurrent: true }, { label: 'Design', url: urlFor_('styleguide') }] }) ?>

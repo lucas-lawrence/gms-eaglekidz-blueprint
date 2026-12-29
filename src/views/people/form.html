@@ -1,3 +1,6 @@
+<? /* Empty if it doesn't fit the new type, so that nobody saves another one by accident. */
+const position = record.position || 'simpatisan';
+const chosenPosition = positions.some(({ value }) => value === position) ? position : ''; ?>
 <div class="page-header">
   <h1><?= t_(record.id ? 'people.edit' : 'people.add') ?></h1>
   <? if (typeLinks.length) { ?><p class="muted"><?= t_('people.typeHelp') ?></p><? } ?>
@@ -52,7 +55,7 @@
   <section class="card form" aria-labelledby="section-church">
     <h2 id="section-church"><?= t_('people.sections.church') ?></h2>
     <div class="form-grid">
-      <?!= field_({ name: 'position', label: t_('columns.position'), type: 'select', value: record.position || 'simpatisan', required: true, options: positions }) ?>
+      <?!= field_({ name: 'position', label: t_('columns.position'), type: 'select', value: chosenPosition, required: true, options: positions }) ?>
       <? if (groups) { ?>
       <?!= field_({ name: 'group_id', label: t_('groups.one'), type: 'select', required: needsGroup, options: groups, hint: t_(groups.length ? 'people.groupHint' : 'people.noGroups') }) ?>
       <? } ?>

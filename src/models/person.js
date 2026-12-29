@@ -1,6 +1,9 @@
 /** From lowest to highest. docs/ministry.md explains what each one needs. */
 const POSITIONS_ = ['simpatisan', 'member', 'sponsor_to_be', 'sponsor', 'cg_leader', 'coach', 'team_leader', 'pastor'];
 
+/** A kid can be anything up to Coach. */
+const MINISTER_POSITIONS_ = ['team_leader', 'pastor'];
+
 /** The courses of the Leadership Development Program (LDP). Each one is a yes or no column. */
 const COURSES_ = {
   msj: ['msj_1', 'msj_2', 'msj_3', 'msj_4'],
@@ -46,6 +49,9 @@ const Person = defineModel_('Person', {
     if (person.type === 'kid' && !person.born_on) errors.born_on = t_('problems.required');
     if (person.type !== 'adult' && !person.position) errors.position = t_('problems.required');
     if (person.type !== 'kid' && person.class) errors.class = t_('problems.kidsOnly');
+    // Only when it is new, so a kid who was saved with one before can still be corrected step by step.
+    const isNewPosition = !previous || previous.position !== person.position || previous.type !== person.type;
+    if (isNewPosition && !fitsPosition_(person.type, person.position)) errors.position = t_('problems.kidPositionTooHigh');
     if (person.type === 'adult' && person.position) errors.position = t_('problems.notForAdults');
     if (person.born_on > today_()) errors.born_on = t_('problems.future');
 
@@ -75,6 +81,11 @@ const Person = defineModel_('Person', {
     return errors;
   },
 });
+
+/** Whether a kid or a minister can have this position. */
+function fitsPosition_(type, position) {
+  return type !== 'kid' || !MINISTER_POSITIONS_.includes(position);
+}
 
 /** Whether someone has this position or a higher one. */
 function hasPosition_(person, position) {

@@ -18,7 +18,7 @@ Each position also needs everything above it in the table. The same rules apply 
 | 8 | Pastor | Leads the Team Leaders, or the Coaches directly |
 
 - **NIJ** (Nomor Induk Jemaat) is the church membership ID.
-- A kid can reach any position up to at least Coach. Being a kid or a minister is separate from the position.
+- A kid can reach any position up to Coach. **Team Leaders and Pastors are always ministers.** Otherwise, being a kid or a minister is separate from the position.
 - A smaller church can skip a layer. For example, the Pastor can lead the Coaches directly, with no Team Leader.
 
 ## Leadership Development Program (LDP) and baptism
