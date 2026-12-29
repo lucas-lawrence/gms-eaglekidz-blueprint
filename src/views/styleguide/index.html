@@ -44,6 +44,7 @@
       <?!= field_({ name: 'name', label: 'Name', value: 'Sam Example', required: true }) ?>
       <?!= field_({ name: 'email', label: 'Email', type: 'email', required: true, error: 'Email is required' }) ?>
       <?!= field_({ name: 'role', label: 'Role', type: 'select', value: 'member', required: true, options: [{ value: 'member', label: 'Member' }, { value: 'admin', label: 'Admin' }] }) ?>
+      <?!= field_({ name: 'phone', label: 'Phone', type: 'phone', value: '+6281234567890' }) ?>
       <?!= field_({ name: 'hours', label: 'Hours per week', type: 'number', hint: 'Between 1 and 40' }) ?>
       <?!= field_({ name: 'start', label: 'Start date', type: 'date', value: '2026-12-29', required: true }) ?>
       <?!= field_({ name: 'meeting', label: 'First meeting', type: 'datetime' }) ?>

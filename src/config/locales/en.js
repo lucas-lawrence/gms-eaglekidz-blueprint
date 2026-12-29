@@ -130,6 +130,10 @@ const TEXT_EN = {
   },
   choices: {},
   problems: {
+    phoneCode: 'must start with + and the country code, such as +62',
+    phoneCountry: 'starts with a country code that doesn\'t exist',
+    phoneDigits: 'can only have numbers after the +',
+    phoneNumber: 'is not a valid {code} number. Check for missing or extra digits',
     required: 'is required',
     invalid: 'is not valid',
     notAllowed: 'is not allowed',
@@ -145,6 +149,7 @@ const TEXT_EN = {
     onlyAdminActive: 'can\'t be turned off because this is the only active admin',
   },
   forms: {
+    phoneHint: 'Start with + and the country code, such as +62 or +65.',
     checkFields: 'Not saved. Check the fields below.',
     unconfirmed: 'Could not confirm that this was saved. Check your connection, then check the list before trying again.',
     noAccess: 'Not saved. You don\'t have access to this form.',

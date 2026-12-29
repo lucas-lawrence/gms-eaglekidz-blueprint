@@ -53,7 +53,7 @@ function initial_(user) {
  *
  *   field_({ name: 'email', label: 'Email', type: 'email', required: true })
  *
- * type: text (default), email, number, textarea, select, toggle, date, datetime
+ * type: text (default), email, phone, number, textarea, select, toggle, date, datetime
  * Also: value, hint, error, wide (full width), options ([{ value, label }] for select),
  * and autocomplete and inputmode for text fields, as in HTML.
  * Values from `date` and `datetime` columns can be passed as they are.
@@ -64,6 +64,10 @@ function field_(options) {
     autocomplete: '', inputmode: '', ...options,
   };
   if (settings.value === null || settings.value === undefined) settings.value = '';
+  if (settings.type === 'phone') {
+    if (settings.value) settings.value = phoneText_(settings.value);
+    settings.hint = settings.hint || t_('forms.phoneHint');
+  }
   if (typeof settings.value.getTime === 'function') {
     settings.value = Utilities.formatDate(settings.value, Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm");
   }
@@ -158,6 +162,7 @@ function choicesFor_(model, column) {
 function display_(type, value) {
   if (value === null || value === undefined || value === '') return '';
   if (type === 'boolean') return t_(value ? 'common.yes' : 'common.no');
+  if (type === 'phone') return phoneWithFlag_(value);
   if (type === 'date') return dateText_(value);
   if (type === 'datetime') return dateText_(Utilities.formatDate(value, Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm"));
   return String(value);

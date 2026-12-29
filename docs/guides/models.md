@@ -57,7 +57,7 @@ const Member = defineModel_('Member', {
 
 ## Column types and rules
 
-Column types are `string`, `number`, `boolean`, `date` and `datetime`. A `date` is text such as `2026-12-29`, so time zones can't shift it by a day. Column options are `required`, `unique`, `default` and `pattern`, a regular expression that text must match. `choices` and `references` are explained below. For any other rule, add a `validate` function, as in `src/models/user.js`.
+Column types are `string`, `phone`, `number`, `boolean`, `date` and `datetime`. A `date` is text such as `2026-12-29`, so time zones can't shift it by a day. A `phone` is saved as `+6281234567890`. Column options are `required`, `unique`, `default` and `pattern`, a regular expression that text must match. `choices` and `references` are explained below. For any other rule, add a `validate` function, as in `src/models/user.js`.
 
 After you add or change a model, push the code and run `setupDatabase`.
 

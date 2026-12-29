@@ -68,8 +68,9 @@
         Array.from(form.elements).forEach((element) => {
           if (!element.name || !fieldFor(element.name)) return;
           const picker = element.closest('[data-date-picker]');
-          const { valueMissing, typeMismatch, badInput, valid } = element.validity;
+          const { valueMissing, typeMismatch, badInput, customError, valid } = element.validity;
           if (valueMissing || (picker && picker.dataset.required === 'true' && !element.value)) errors[element.name] = PROBLEMS.required;
+          else if (customError) errors[element.name] = element.validationMessage;
           else if (badInput) errors[element.name] = PROBLEMS.notNumber;
           else if (typeMismatch) errors[element.name] = PROBLEMS.invalid;
           else if (!valid) errors[element.name] = PROBLEMS.notAllowed;

@@ -60,7 +60,7 @@ Print fields with `field_()` so every form looks and behaves the same:
 
 | Option | Use |
 |---|---|
-| `type` | `text` (default), `email`, `number`, `textarea`, `select`, `toggle`, `date` or `datetime` |
+| `type` | `text` (default), `email`, `phone`, `number`, `textarea`, `select`, `toggle`, `date` or `datetime` |
 | `value` | The current value. You can pass a value from a `date` or `datetime` column as it is. |
 | `options` | Choices for a `select`: `[{ value: 'a', label: 'Option A' }]` |
 | `hint`, `error` | Text shown under the field |
@@ -68,6 +68,15 @@ Print fields with `field_()` so every form looks and behaves the same:
 | `wide` | Uses the full width of the form |
 
 In the calendar, click `December 2026` to choose a month, then `2026` to choose a year. Today has a ring around it. Dropdowns and the calendar also work with the keyboard.
+
+### Phone numbers
+
+A `phone` field needs the country code. People type it themselves, such as `+62 812 3456 7890`, and the flag appears in front. Spaces and dashes are fine, and an extra 0 as in `+62 0812` is removed.
+
+- Use it with a `phone` column. The model then refuses numbers that can't exist in that country, even if they don't come from the form.
+- Print a saved number with `display_('phone', value)`, which adds the flag and spaces. Windows shows the country's letters instead of a flag.
+- It checks the number's format, not whether someone uses it or has WhatsApp.
+- The rules for each country are in `src/core/phone_countries.js`. Update them about once a year with `node scripts/update-phone-countries.js`.
 
 ## Show a record
 

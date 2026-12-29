@@ -125,6 +125,10 @@ const TEXT_ID = {
   },
   choices: {},
   problems: {
+    phoneCode: 'harus diawali + dan kode negara, misalnya +62',
+    phoneCountry: 'diawali kode negara yang tidak ada',
+    phoneDigits: 'hanya boleh berisi angka setelah tanda +',
+    phoneNumber: 'bukan nomor {code} yang valid. Periksa apakah ada angka yang kurang atau lebih',
     required: 'wajib diisi',
     invalid: 'tidak valid',
     notAllowed: 'tidak diperbolehkan',
@@ -140,6 +144,7 @@ const TEXT_ID = {
     onlyAdminActive: 'tidak dapat dimatikan karena ini satu-satunya admin aktif',
   },
   forms: {
+    phoneHint: 'Awali dengan + dan kode negara, misalnya +62 atau +65.',
     checkFields: 'Belum disimpan. Periksa isian di bawah.',
     unconfirmed: 'Tidak dapat memastikan data sudah tersimpan. Periksa koneksi Anda, lalu periksa daftar sebelum mencoba lagi.',
     noAccess: 'Tidak disimpan. Anda tidak memiliki akses ke formulir ini.',

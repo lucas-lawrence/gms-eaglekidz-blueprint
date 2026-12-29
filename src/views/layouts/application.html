@@ -75,6 +75,7 @@
     </script>
     <?!= renderTemplate_('components/select') ?>
     <?!= renderTemplate_('components/date_picker') ?>
+    <?!= content.includes('data-phone') ? renderTemplate_('components/phone') : '' ?>
     <?!= renderTemplate_('components/form') ?>
     <?!= renderTemplate_('components/table_filters') ?>
     <?!= renderTemplate_('components/table') ?>

@@ -23,6 +23,7 @@ Types:
   string      one line of text
   text        several lines of text
   email       an email address
+  phone       a phone number with its country code
   number      any number
   boolean     yes or no
   date        a day
@@ -46,6 +47,7 @@ const FIELD_TYPES = {
   string: { column: 'string', input: 'text' },
   text: { column: 'string', input: 'textarea' },
   email: { column: 'string', input: 'email' },
+  phone: { column: 'phone', input: 'phone' },
   number: { column: 'number', input: 'number' },
   boolean: { column: 'boolean', input: 'toggle' },
   date: { column: 'date', input: 'date' },

@@ -88,11 +88,11 @@ function fromCell_(type, cell) {
 
 /**
  * Converts a value for saving. The leading apostrophe tells Sheets to keep text
- * as text, so "=SUM(A1)" is not run as a formula and "00123" keeps its zeros.
+ * as text, so "=SUM(A1)" is not run as a formula and "00123" and "+62" stay complete.
  */
 function toCell_(type, value) {
   if (value === null) return '';
-  return type === 'string' ? `'${value}` : value;
+  return ['string', 'phone'].includes(type) ? `'${value}` : value;
 }
 
 /** Creates a model's tab and any missing headers, then completes rows typed by hand. */

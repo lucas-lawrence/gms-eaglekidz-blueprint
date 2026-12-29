@@ -1,7 +1,7 @@
 /** Every model, by name. */
 const MODELS_ = {};
 
-const COLUMN_TYPES_ = ['string', 'number', 'boolean', 'date', 'datetime'];
+const COLUMN_TYPES_ = ['string', 'phone', 'number', 'boolean', 'date', 'datetime'];
 const AUTOMATIC_COLUMNS_ = ['id', 'created_at', 'updated_at'];
 
 /**
@@ -12,13 +12,14 @@ const AUTOMATIC_COLUMNS_ = ['id', 'created_at', 'updated_at'];
  *     belongsTo: ['Category'],   // adds a required category_id column
  *   });
  *
- * Column options: type (string, number, boolean, date, datetime), required, unique,
+ * Column options: type (string, phone, number, boolean, date, datetime), required, unique,
  * default, pattern (a regular expression that text must match), and
  * - choices: the only values allowed, such as ['small', 'large']. Their names come
  *   from `choices.<column>` in src/config/locales.
  * - references: a model this column points to, for a link that is optional or has
  *   its own name: manager_id: { type: 'string', references: 'Person' }. End the
  *   column's name with _id.
+ * A phone is saved with its country code, such as '+6281234567890'.
  * A date is text such as '2026-12-29', so time zones can't shift it by a day.
  *
  * For any other rule, add validate(record, previous). It returns problems by
@@ -216,6 +217,10 @@ function castValue_(type, value) {
   if (type === 'string') {
     if (typeof value === 'object') throw new Error(t_('problems.notText'));
     return String(value);
+  }
+  if (type === 'phone') {
+    const { code, national } = readPhone_(value);
+    return `+${code}${national}`;
   }
   if (type === 'number') {
     const number = typeof value === 'string' && !value.trim() ? NaN : Number(value);

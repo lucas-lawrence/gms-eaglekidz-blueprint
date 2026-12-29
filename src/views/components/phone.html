@@ -1,0 +1,56 @@
+<!--
+  Shows the country's flag in front of a phone field while someone types the
+  country code. The full number is checked on the server, by readPhone_.
+-->
+<script>
+  (function () {
+    const COUNTRIES = <?!= phoneFlagsJson_() ?>;
+    const PROBLEMS = <?!= textJson_('problems') ?>;
+    const GLOBE = <?!= JSON.stringify(icon_('globe')) ?>;
+    const flagOf = (country) => String.fromCodePoint(...Array.from(country, (letter) => 0x1f1e6 + letter.charCodeAt(0) - 65));
+
+    function nameOf(country) {
+      try {
+        return new Intl.DisplayNames([document.documentElement.lang], { type: 'region' }).of(country);
+      } catch (error) {
+        return country;
+      }
+    }
+
+    function findCountry(digits) {
+      const code = [1, 2, 3].map((length) => digits.slice(0, length)).find((start) => Object.hasOwn(COUNTRIES, start));
+      if (!code) return '';
+      const found = COUNTRIES[code];
+      if (typeof found === 'string') return found;
+      const national = digits.slice(code.length);
+      const match = Object.entries(found).find(([, pattern]) => new RegExp(`^(?:${pattern})$`).test(national));
+      return match ? match[0] : Object.keys(found)[0];
+    }
+
+    document.querySelectorAll('[data-phone]').forEach((field) => {
+      const input = field.querySelector('input');
+      const flag = field.querySelector('[data-phone-flag]');
+      const country = field.querySelector('[data-phone-country]');
+      let shown = null;
+
+      function update() {
+        const text = input.value.trim();
+        const hasCode = /^[^\w+]*\+/.test(text);
+        const digits = text.replace(/\D/g, '');
+        const found = hasCode ? findCountry(digits) : '';
+        /* No code is longer than 3 digits, so by then it must have matched. */
+        const isUnknown = hasCode && !found && digits.length >= 3;
+        input.setCustomValidity(text && !hasCode ? PROBLEMS.phoneCode : isUnknown ? PROBLEMS.phoneCountry : '');
+        if (found === shown) return;
+        shown = found;
+        if (found) flag.textContent = flagOf(found);
+        else flag.innerHTML = GLOBE;
+        country.textContent = found ? nameOf(found) : '';
+        flag.title = country.textContent;
+      }
+
+      input.addEventListener('input', update);
+      update();
+    });
+  })();
+</script>

@@ -32,6 +32,12 @@
     </button>
     <div class="date-panel" role="dialog" aria-labelledby="<?= id ?>-label" hidden></div>
   </div>
+  <? } else if (type === 'phone') { ?>
+  <div class="phone" data-phone>
+    <span class="phone-flag" data-phone-flag aria-hidden="true"><?!= icon_('globe') ?></span>
+    <input class="control" type="tel" inputmode="tel" autocomplete="<?= autocomplete || 'off' ?>" id="<?= id ?>" name="<?= name ?>" value="<?= value ?>" placeholder="+62 812 3456 7890" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>>
+    <span class="visually-hidden" role="status" data-phone-country></span>
+  </div>
   <? } else if (type !== 'toggle') { ?>
   <input class="control" type="<?= type ?>" <? if (type === 'number') { ?>step="any"<? } ?> <? if (autocomplete) { ?>autocomplete="<?= autocomplete ?>"<? } ?> <? if (inputmode) { ?>inputmode="<?= inputmode ?>"<? } ?> id="<?= id ?>" name="<?= name ?>" value="<?= value ?>" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>>
   <? } ?>
