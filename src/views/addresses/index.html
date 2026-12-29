@@ -1,0 +1,24 @@
+<div class="page-header">
+  <h1><?= t_('addresses.places') ?></h1>
+  <p class="muted"><?= t_('addresses.placesIntro') ?></p>
+  <div class="page-actions"><a class="button primary" href="<?= urlFor_('addresses/new') ?>"><?= t_('addresses.addPlace') ?></a></div>
+</div>
+<? if (!places.length) { ?>
+<p class="message"><?= t_('addresses.noPlaces') ?></p>
+<? } else { ?>
+<div class="table-card">
+  <table>
+    <thead><tr><th><?= t_('columns.name') ?></th><th><?= t_('columns.place_type') ?></th><th><?= t_('columns.address') ?></th></tr></thead>
+    <tbody>
+      <? places.forEach((place) => { ?>
+      <tr class="clickable">
+        <td><a class="row-link" href="<?= urlFor_('addresses/edit', { id: place.id }) ?>"><?= place.name ?></a></td>
+        <td><?= choiceLabel_('place_type', place.place_type) ?></td>
+        <td><?= addressText_(place) ?></td>
+      </tr>
+      <? }); ?>
+    </tbody>
+  </table>
+</div>
+<? } ?>
+<div class="row"><a class="button" href="<?= urlFor_('groups') ?>"><?= t_('groups.back') ?></a></div>

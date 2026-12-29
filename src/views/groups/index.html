@@ -1,0 +1,35 @@
+<div class="page-header">
+  <h1><?= t_('groups.title') ?></h1>
+  <p class="muted"><?= t_('groups.intro') ?></p>
+  <div class="page-actions"><a class="button primary" href="<?= urlFor_('groups/new') ?>"><?= t_('groups.add') ?></a></div>
+</div>
+<div class="row"><a class="chip" href="<?= urlFor_('addresses') ?>"><?= t_('addresses.places') ?></a></div>
+<? if (!groups.length) { ?>
+<p class="message"><?= t_('groups.none') ?></p>
+<? } else { ?>
+<div class="data-table" data-table>
+  <?!= tableTools_({ search: t_('groups.search'), views: choicesFor_(ConnectGroup, 'class'), columns: true }) ?>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr><th data-sort><?= t_('groups.one') ?></th><th data-sort data-filterable data-optional><?= t_('columns.class') ?></th><th data-sort data-optional><?= t_('columns.leader') ?></th><th data-sort data-filterable data-optional><?= t_('columns.coach') ?></th><th class="number" data-sort data-optional><?= t_('columns.people') ?></th><th data-sort data-filterable data-optional><?= t_('columns.meeting_day') ?></th><th data-sort data-optional><?= t_('columns.meeting_time') ?></th><th data-sort data-optional><?= t_('columns.place') ?></th><th data-sort data-filterable data-optional><?= t_('columns.status') ?></th></tr>
+      </thead>
+      <tbody>
+        <? groups.forEach((group) => { ?>
+        <tr class="clickable <?= group.active ? '' : 'faded' ?>" data-view="<?= group.class ?>">
+          <td><a class="row-link" href="<?= urlFor_('groups/show', { id: group.id }) ?>"><?= groupName_(group) ?></a></td>
+          <td data-value="<?= ConnectGroup.columns.class.choices.indexOf(group.class) ?>"><?= choiceLabel_('class', group.class) ?></td>
+          <td><? if (group.leader) { ?><?= group.leader ?><? } else if (group.active) { ?><span class="badge danger"><?= t_('groups.noLeader') ?></span><? } ?></td>
+          <td><? if (group.coach) { ?><?= group.coach ?><? } else if (group.active) { ?><span class="badge danger"><?= t_('groups.noCoach') ?></span><? } ?></td>
+          <td class="number"><?= group.size ?></td>
+          <td data-value="<?= ConnectGroup.columns.meeting_day.choices.indexOf(group.meeting_day) ?>"><?= choiceLabel_('meeting_day', group.meeting_day) ?></td>
+          <td><?= group.meeting_time || '' ?></td>
+          <td><?= group.place ?></td>
+          <td><span class="badge <?= group.active ? 'success dot' : 'dot-open' ?>"><?= t_(group.active ? 'groups.active' : 'groups.closed') ?></span></td>
+        </tr>
+        <? }); ?>
+      </tbody>
+    </table>
+  </div>
+</div>
+<? } ?>

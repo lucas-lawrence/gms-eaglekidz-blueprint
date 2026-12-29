@@ -49,11 +49,13 @@ Following the same pattern, a Team Leader follows up their Coaches, and the Past
 
 - Every kid belongs to one **Connect Group (CG)**, and can move to another one.
 - Nobody can be in more than one CG, except ministers and anyone who is a Coach or above.
-- A CG has one leader, who can be a kid or a minister. The leader can change.
+- A CG has one or two leaders, and never none. They can be kids or ministers, and they can change.
 - A kid who leads a CG only attends their own CG.
 - A minister can support the leader as the **tandem**. This is optional.
 - A CG usually meets at the same place, which can be a kid's home.
 - Each CG is for one class, such as Voltage.
+- Each CG has a code. Voltage Kids 01 is `KV01`, and people call it **CG KV01**.
+- The leader has to be a CG Leader or above, and the coach a Coach or above.
 
 ## Kids' classes
 

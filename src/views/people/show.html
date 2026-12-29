@@ -4,6 +4,27 @@
   <div class="page-actions"><a class="button primary" href="<?= urlFor_('people/edit', { id: person.id }) ?>"><?= t_('common.edit') ?></a></div>
 </div>
 
+<? if (person.type !== 'adult') { ?>
+<section class="section">
+  <h2 class="section-label"><?= t_('groups.one') ?></h2>
+  <? if (groups.length || coaches.length) { ?>
+  <?!= details_([
+    ...groups.map(({ group, role, started_on }) => ({ label: choiceLabel_('role', role), value: `${groupName_(group)}, ${t_('memberships.since', { date: display_('date', started_on) })}`, url: urlFor_('groups/show', { id: group.id }) })),
+    ...coaches.map((group) => ({ label: t_('columns.coach'), value: groupName_(group), url: urlFor_('groups/show', { id: group.id }) })),
+  ]) ?>
+  <? } else { ?>
+  <p class="<?= person.type === 'kid' && person.status === 'active' ? 'message danger' : 'muted' ?>"><?= t_('memberships.none') ?></p>
+  <? } ?>
+  <? if (person.status === 'active') { ?>
+  <div class="row"><a class="button" href="<?= urlFor_('memberships/new', { person: person.id }) ?>"><?= t_(groups.length && !canJoinSeveral_(person) ? 'memberships.move' : 'memberships.add') ?></a></div>
+  <? } ?>
+  <? if (pastGroups.length) { ?>
+  <h3 class="section-label"><?= t_('memberships.past') ?></h3>
+  <?!= details_(pastGroups.map(({ group, role, started_on, ended_on }) => ({ label: groupName_(group), value: `${choiceLabel_('role', role)}, ${display_('date', started_on)} – ${display_('date', ended_on)}`, url: urlFor_('groups/show', { id: group.id }) }))) ?>
+  <? } ?>
+</section>
+<? } ?>
+
 <? if (person.type === 'kid' || guardians.length) { ?>
 <section class="section">
   <h2 class="section-label"><?= t_('guardians.title') ?></h2>

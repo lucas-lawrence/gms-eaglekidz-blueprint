@@ -1,0 +1,102 @@
+<div class="page-header">
+  <h1><?= groupName_(group) ?></h1>
+  <p class="muted"><?= choiceLabel_('class', group.class) ?><? if (!group.active) { ?> · <?= t_('groups.closed') ?><? } ?></p>
+  <div class="page-actions"><a class="button primary" href="<?= urlFor_('groups/edit', { id: group.id }) ?>"><?= t_('common.edit') ?></a></div>
+</div>
+
+<section class="section">
+  <h2 class="section-label"><?= t_('groups.leaders') ?></h2>
+  <? if (group.active && !leaders.length) { ?><p class="message danger"><?= t_('groups.needsLeader') ?></p><? } ?>
+  <? if (group.active && !coach) { ?><p class="message"><?= t_('groups.needsCoach') ?></p><? } ?>
+  <? if (leaders.length || tandem || coach) { ?>
+  <div class="table-card">
+    <table>
+      <thead><tr><th><?= t_('columns.name') ?></th><th><?= t_('columns.membership_role') ?></th><th><span class="visually-hidden"><?= t_('common.actions') ?></span></th></tr></thead>
+      <tbody>
+        <? [...leaders, tandem].filter(Boolean).forEach((membership) => { ?>
+        <tr class="clickable">
+          <td><a class="row-link" href="<?= urlFor_('people/show', { id: membership.person_id }) ?>"><?= membership.person.name ?></a></td>
+          <td><?= choiceLabel_('role', membership.role) ?></td>
+          <td class="number">
+            <a class="icon-button" href="<?= urlFor_('groups/leader', { id: group.id, role: membership.role, replace: membership.id }) ?>" aria-label="<?= t_('groups.replaceNamed', { name: membership.person.name }) ?>" title="<?= t_('groups.replace') ?>"><?!= icon_('pencil') ?></a>
+            <? if (membership.role === 'tandem' || leaders.length > 1) { ?><a class="icon-button" href="<?= urlFor_('memberships/end', { id: membership.id }) ?>" aria-label="<?= t_('memberships.endNamed', { name: membership.person.name }) ?>" title="<?= t_('memberships.end') ?>"><?!= icon_('close') ?></a><? } ?>
+          </td>
+        </tr>
+        <? }); ?>
+        <? if (coach) { ?>
+        <tr class="clickable">
+          <td><a class="row-link" href="<?= urlFor_('people/show', { id: coach.id }) ?>"><?= coach.name ?></a></td>
+          <td><?= t_('columns.coach') ?></td>
+          <td class="number"><a class="icon-button" href="<?= urlFor_('groups/edit', { id: group.id }) ?>" aria-label="<?= t_('groups.replaceNamed', { name: coach.name }) ?>" title="<?= t_('groups.replace') ?>"><?!= icon_('pencil') ?></a></td>
+        </tr>
+        <? } ?>
+      </tbody>
+    </table>
+  </div>
+  <? } ?>
+  <? if (group.active) { ?>
+  <div class="row">
+    <? if (leaders.length < GROUP_ROLE_LIMITS_.leader) { ?><a class="button" href="<?= urlFor_('groups/leader', { id: group.id, role: 'leader' }) ?>"><?!= icon_('plus') ?><?= t_(leaders.length ? 'groups.addLeader' : 'groups.setLeader') ?></a><? } ?>
+    <? if (!tandem) { ?><a class="button" href="<?= urlFor_('groups/leader', { id: group.id, role: 'tandem' }) ?>"><?!= icon_('plus') ?><?= t_('groups.setTandem') ?></a><? } ?>
+  </div>
+  <? } ?>
+</section>
+
+<section class="section">
+  <h2 class="section-label"><?= t_('groups.members', { count: members.length }) ?></h2>
+  <? if (!members.length) { ?>
+  <p class="muted"><?= t_('groups.noMembers') ?></p>
+  <? } else { ?>
+  <div class="table-card">
+    <table>
+      <thead><tr><th><?= t_('columns.name') ?></th><th><?= t_('columns.position') ?></th><th><?= t_('columns.started_on') ?></th><th><span class="visually-hidden"><?= t_('common.actions') ?></span></th></tr></thead>
+      <tbody>
+        <? members.forEach((membership) => { ?>
+        <tr class="clickable">
+          <td><a class="row-link" href="<?= urlFor_('people/show', { id: membership.person_id }) ?>"><?= membership.person.name ?></a></td>
+          <td><?= choiceLabel_('position', membership.person.position) ?></td>
+          <td><?= display_('date', membership.started_on) ?></td>
+          <td class="number"><a class="icon-button" href="<?= urlFor_('memberships/end', { id: membership.id }) ?>" aria-label="<?= t_('memberships.endNamed', { name: membership.person.name }) ?>" title="<?= t_('memberships.end') ?>"><?!= icon_('close') ?></a></td>
+        </tr>
+        <? }); ?>
+      </tbody>
+    </table>
+  </div>
+  <? } ?>
+  <? if (group.active) { ?>
+  <div class="row"><a class="button" href="<?= urlFor_('groups/members', { id: group.id }) ?>"><?!= icon_('plus') ?><?= t_('groups.addMembers') ?></a></div>
+  <? } ?>
+</section>
+
+<section class="section">
+  <h2 class="section-label"><?= t_('groups.meeting') ?></h2>
+  <?!= details_([
+    { label: t_('columns.meeting_day'), value: choiceLabel_('meeting_day', group.meeting_day) },
+    { label: t_('columns.meeting_time'), value: group.meeting_time },
+    { label: t_('columns.place'), value: address ? `${address.name}\n${addressText_(address)}` : '' },
+    { label: t_('columns.notes'), value: group.notes },
+  ]) ?>
+  <? if (address) { ?><div class="row"><a class="button" href="<?= mapUrl_(address) ?>" target="_blank" rel="noopener"><?= t_('addresses.openMap') ?></a></div><? } ?>
+</section>
+
+<? if (past.length) { ?>
+<section class="section">
+  <h2 class="section-label"><?= t_('groups.past') ?></h2>
+  <div class="table-card">
+    <table>
+      <thead><tr><th><?= t_('columns.name') ?></th><th><?= t_('columns.membership_role') ?></th><th><?= t_('columns.started_on') ?></th><th><?= t_('columns.ended_on') ?></th></tr></thead>
+      <tbody>
+        <? past.forEach((membership) => { ?>
+        <tr class="clickable faded">
+          <td><a class="row-link" href="<?= urlFor_('people/show', { id: membership.person_id }) ?>"><?= membership.person.name ?></a></td>
+          <td><?= choiceLabel_('role', membership.role) ?></td>
+          <td><?= display_('date', membership.started_on) ?></td>
+          <td><?= display_('date', membership.ended_on) ?></td>
+        </tr>
+        <? }); ?>
+      </tbody>
+    </table>
+  </div>
+</section>
+<? } ?>
+<div class="row"><a class="button" href="<?= urlFor_('groups') ?>"><?= t_('groups.back') ?></a></div>

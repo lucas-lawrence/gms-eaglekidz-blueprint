@@ -1,0 +1,15 @@
+<div class="page-header">
+  <h1><?= t_('memberships.end') ?></h1>
+  <p class="muted"><?= person.name ?> · <?= groupName_(group) ?> · <?= choiceLabel_('role', membership.role) ?></p>
+</div>
+<form class="card form" data-form="memberships/end">
+  <input type="hidden" name="id" value="<?= membership.id ?>">
+  <p><?= t_('memberships.endHelp') ?></p>
+  <div class="form-grid">
+    <?!= field_({ name: 'ended_on', label: t_('columns.ended_on'), type: 'date', value: today_(), required: true }) ?>
+  </div>
+  <div class="row">
+    <button class="button primary" type="submit"><?= t_('memberships.end') ?></button>
+    <a class="button" href="<?= urlFor_('groups/show', { id: group.id }) ?>"><?= t_('common.cancel') ?></a>
+  </div>
+</form>

@@ -1,6 +1,15 @@
 const AddressesController = {
-  /** A new address always starts from the person who lives there. */
+  /** Places that aren't someone's home, such as the church. Homes are on people's own pages. */
+  index(request) {
+    const places = Address.all().filter(({ place_type }) => place_type !== 'home').sort(byName_);
+    return render_('addresses/index', { title: t_('addresses.places'), places });
+  },
+
+  /** Starts from the person who lives there, or from the list of places. */
   add(request) {
+    if (!request.params.person) {
+      return render_('addresses/form', { title: t_('addresses.addPlace'), record: { place_type: 'church', country: 'singapore' }, person: null, sharedBy: [] });
+    }
     const person = Person.find(request.params.person);
     if (!person) return render_('errors/not_found', { title: t_('errors.notFound') });
     return render_('addresses/form', { title: t_('addresses.add'), record: { place_type: 'home', country: 'singapore' }, person, sharedBy: [] });
@@ -9,21 +18,27 @@ const AddressesController = {
   edit(request) {
     const record = Address.find(request.params.id);
     const people = record ? Person.where({ address_id: record.id }) : [];
-    const person = people.find(({ id }) => id === request.params.person);
-    if (!person) return render_('errors/not_found', { title: t_('errors.notFound') });
-    const sharedBy = people.filter(({ id }) => id !== person.id).map(({ name }) => name);
+    const person = people.find(({ id }) => id === request.params.person) || null;
+    const isPlace = record && record.place_type !== 'home' && !request.params.person;
+    if (!person && !isPlace) return render_('errors/not_found', { title: t_('errors.notFound') });
+    const sharedBy = people.filter((someone) => someone !== person).map(({ name }) => name);
     return render_('addresses/form', { title: t_('addresses.edit'), record, person, sharedBy });
   },
 
   save(request) {
     const { id, person_id } = request.params;
     return withLock_(() => {
-      const person = Person.find(person_id);
-      if (!person) throw namedError_('RecordNotFound', 'Person not found.');
+      const person = person_id ? Person.find(person_id) : null;
+      if (person_id && !person) throw namedError_('RecordNotFound', 'Person not found.');
       const attributes = addressAttributes_(request.params);
-      if (id) Address.update(id, attributes);
-      else Person.update(person.id, { address_id: Address.create(attributes).id });
-      return { message: t_(id ? 'common.changesSaved' : 'addresses.added'), links: [backToPerson_(person)] };
+      // A home has to belong to someone, or nobody could find it again.
+      if (!person && attributes.place_type === 'home') throw validationError_('Address', { place_type: t_('problems.homeNeedsPerson') });
+      const address = id ? Address.update(id, attributes) : Address.create(attributes);
+      if (!id && person) Person.update(person.id, { address_id: address.id });
+      return {
+        message: t_(id ? 'common.changesSaved' : 'addresses.added'),
+        links: person ? [backToPerson_(person)] : [{ label: t_('addresses.backToPlaces'), url: urlFor_('addresses') }, backToGroups_()],
+      };
     });
   },
 };

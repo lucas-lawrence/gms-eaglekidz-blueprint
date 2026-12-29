@@ -1,0 +1,25 @@
+<div class="page-header">
+  <h1><?= t_(role === 'leader' ? 'groups.setLeader' : 'groups.setTandem') ?></h1>
+  <p class="muted"><?= groupName_(group) ?><? if (holder) { ?> · <?= t_('groups.replaces', { name: holder.name }) ?><? } ?></p>
+</div>
+<? if (!people.length) { ?>
+<p class="message"><?= t_(role === 'leader' ? 'groups.noLeaders' : 'groups.noMinisters') ?></p>
+<div class="row"><a class="button" href="<?= urlFor_('groups/show', { id: group.id }) ?>"><?= t_('groups.view', { group: groupName_(group) }) ?></a></div>
+<? } else { ?>
+<form class="card form" data-form="groups/set-leader">
+  <input type="hidden" name="id" value="<?= group.id ?>">
+  <input type="hidden" name="role" value="<?= role ?>">
+  <input type="hidden" name="replace" value="<?= replace ?>">
+  <div class="form-grid">
+    <?!= field_({ name: 'person_id', label: t_(role === 'leader' ? 'columns.leader' : 'columns.tandem'), type: 'select', required: true, options: people, hint: t_(role === 'leader' ? 'groups.leaderHint' : 'groups.tandemHint') }) ?>
+    <?!= field_({ name: 'started_on', label: t_('columns.started_on'), type: 'date', value: today_(), required: true }) ?>
+    <? if (holder) { ?>
+    <?!= field_({ name: 'keep', label: t_('groups.keep', { name: holder.name }), type: 'toggle', value: true, hint: t_('groups.keepHint'), wide: true }) ?>
+    <? } ?>
+  </div>
+  <div class="row">
+    <button class="button primary" type="submit"><?= t_('common.save') ?></button>
+    <a class="button" href="<?= urlFor_('groups/show', { id: group.id }) ?>"><?= t_('common.cancel') ?></a>
+  </div>
+</form>
+<? } ?>

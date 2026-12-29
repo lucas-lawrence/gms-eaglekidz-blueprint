@@ -6,6 +6,10 @@ Each box is a model and a tab in the Sheet. To update this file after changing a
 
 ```mermaid
 erDiagram
+    PERSON |o--o{ CONNECT_GROUP : "coach"
+    ADDRESS |o--o{ CONNECT_GROUP : has
+    PERSON ||--o{ GROUP_MEMBERSHIP : has
+    CONNECT_GROUP ||--o{ GROUP_MEMBERSHIP : "group"
     PERSON ||--o{ GUARDIANSHIP : "kid"
     PERSON ||--o{ GUARDIANSHIP : "guardian"
     ADDRESS |o--o{ PERSON : has
@@ -27,6 +31,29 @@ erDiagram
         number longitude
         boolean location_is_exact
         string notes
+        datetime created_at
+        datetime updated_at
+    }
+    CONNECT_GROUP {
+        string id PK
+        string code UK "required"
+        string class "required"
+        string coach_id FK
+        string address_id FK
+        string meeting_day
+        string meeting_time
+        boolean active
+        string notes
+        datetime created_at
+        datetime updated_at
+    }
+    GROUP_MEMBERSHIP {
+        string id PK
+        string person_id FK "required"
+        string group_id FK "required"
+        string role "required"
+        date started_on "required"
+        date ended_on
         datetime created_at
         datetime updated_at
     }

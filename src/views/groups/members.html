@@ -1,0 +1,30 @@
+<div class="page-header">
+  <h1><?= t_('groups.addMembers') ?></h1>
+  <p class="muted"><?= groupName_(group) ?> · <?= choiceLabel_('class', group.class) ?></p>
+</div>
+<? if (!sections.length) { ?>
+<p class="message"><?= t_('groups.nobodyToAdd', { class: choiceLabel_('class', group.class) }) ?></p>
+<div class="row"><a class="button" href="<?= urlFor_('groups/show', { id: group.id }) ?>"><?= t_('groups.view', { group: groupName_(group) }) ?></a></div>
+<? } else { ?>
+<form class="form-sections" data-form="groups/add-members">
+  <input type="hidden" name="id" value="<?= group.id ?>">
+  <? sections.forEach((section) => { ?>
+  <fieldset class="card form check-list">
+    <legend><?= section.title ?></legend>
+    <? if (section.help) { ?><p class="muted"><?= section.help ?></p><? } ?>
+    <? section.choices.forEach((choice) => { ?>
+    <label class="popup-option"><input class="checkbox" type="checkbox" name="person:<?= choice.person.id ?>"><span><?= choice.person.name ?><? if (choice.groups) { ?> <span class="muted"><?= choice.groups ?></span><? } ?></span></label>
+    <? }); ?>
+  </fieldset>
+  <? }); ?>
+  <section class="card form">
+    <div class="form-grid">
+      <?!= field_({ name: 'started_on', label: t_('columns.started_on'), type: 'date', value: today_(), required: true }) ?>
+    </div>
+  </section>
+  <div class="row">
+    <button class="button primary" type="submit"><?= t_('common.save') ?></button>
+    <a class="button" href="<?= urlFor_('groups/show', { id: group.id }) ?>"><?= t_('common.cancel') ?></a>
+  </div>
+</form>
+<? } ?>

@@ -1,0 +1,24 @@
+<div class="page-header">
+  <h1><?= t_(leaving ? 'memberships.move' : 'memberships.add') ?></h1>
+  <p class="muted"><?= person.name ?><? if (person.class) { ?> · <?= choiceLabel_('class', person.class) ?><? } ?></p>
+</div>
+<? if (!options.length) { ?>
+<p class="message"><?= t_(person.type === 'kid' && !person.class ? 'memberships.noClass' : 'memberships.noGroups') ?></p>
+<div class="row">
+  <a class="button" href="<?= urlFor_('groups/new', person.class ? { class: person.class } : {}) ?>"><?= t_('groups.add') ?></a>
+  <a class="button" href="<?= urlFor_('people/show', { id: person.id }) ?>"><?= t_('people.backTo', { name: person.name }) ?></a>
+</div>
+<? } else { ?>
+<? if (leaving) { ?><p class="message"><?= t_('memberships.leaving', { name: person.name, group: groupName_(leaving) }) ?></p><? } ?>
+<form class="card form" data-form="memberships/create">
+  <input type="hidden" name="person_id" value="<?= person.id ?>">
+  <div class="form-grid">
+    <?!= field_({ name: 'group_id', label: t_('groups.one'), type: 'select', required: true, options }) ?>
+    <?!= field_({ name: 'started_on', label: t_('columns.started_on'), type: 'date', value: today_(), required: true }) ?>
+  </div>
+  <div class="row">
+    <button class="button primary" type="submit"><?= t_('common.save') ?></button>
+    <a class="button" href="<?= urlFor_('people/show', { id: person.id }) ?>"><?= t_('common.cancel') ?></a>
+  </div>
+</form>
+<? } ?>

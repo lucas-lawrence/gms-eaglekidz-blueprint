@@ -1,0 +1,39 @@
+<div class="page-header">
+  <h1><?= t_(record.id ? 'groups.edit' : 'groups.add') ?></h1>
+</div>
+<form class="form-sections" data-form="groups/save">
+  <input type="hidden" name="id" value="<?= record.id || '' ?>">
+  <section class="card form" aria-labelledby="section-group">
+    <h2 id="section-group"><?= t_('groups.one') ?></h2>
+    <div class="form-grid">
+      <?!= field_({ name: 'class', label: t_('columns.class'), type: 'select', value: record.class, required: true, options: choicesFor_(ConnectGroup, 'class') }) ?>
+      <?!= field_({ name: 'code', label: t_('columns.code'), value: record.code, required: Boolean(record.id), hint: t_(record.id ? 'groups.codeHint' : 'groups.newCodeHint') }) ?>
+      <? if (record.id) { ?>
+      <?!= field_({ name: 'active', label: t_('groups.active'), type: 'toggle', value: record.active, hint: t_('groups.activeHint') }) ?>
+      <? } ?>
+    </div>
+  </section>
+  <section class="card form" aria-labelledby="section-leaders">
+    <h2 id="section-leaders"><?= t_('groups.leaders') ?></h2>
+    <div class="form-grid">
+      <? if (!record.id) { ?>
+      <?!= field_({ name: 'leader_id', label: t_('columns.leader'), type: 'select', required: true, options: leaders, hint: t_(leaders.length ? 'groups.leaderHint' : 'groups.noLeaders') }) ?>
+      <?!= field_({ name: 'second_leader_id', label: t_('columns.second_leader'), type: 'select', options: leaders }) ?>
+      <? } ?>
+      <?!= field_({ name: 'coach_id', label: t_('columns.coach'), type: 'select', value: record.coach_id, options: coaches, hint: t_(coaches.length ? 'groups.coachHint' : 'groups.noCoaches') }) ?>
+    </div>
+  </section>
+  <section class="card form" aria-labelledby="section-meeting">
+    <h2 id="section-meeting"><?= t_('groups.meeting') ?></h2>
+    <div class="form-grid">
+      <?!= field_({ name: 'meeting_day', label: t_('columns.meeting_day'), type: 'select', value: record.meeting_day, options: choicesFor_(ConnectGroup, 'meeting_day') }) ?>
+      <?!= field_({ name: 'meeting_time', label: t_('columns.meeting_time'), type: 'time', value: record.meeting_time }) ?>
+      <?!= field_({ name: 'address_id', label: t_('columns.place'), type: 'select', value: record.address_id, options: places, hint: t_('groups.placeHint'), wide: true }) ?>
+      <?!= field_({ name: 'notes', label: t_('columns.notes'), type: 'textarea', value: record.notes, wide: true }) ?>
+    </div>
+  </section>
+  <div class="row">
+    <button class="button primary" type="submit"><?= t_('common.save') ?></button>
+    <a class="button" href="<?= record.id ? urlFor_('groups/show', { id: record.id }) : urlFor_('groups') ?>"><?= t_('common.cancel') ?></a>
+  </div>
+</form>

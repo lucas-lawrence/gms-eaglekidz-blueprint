@@ -1,22 +1,22 @@
 <div class="page-header">
-  <h1><?= t_(record.id ? 'addresses.edit' : 'addresses.add') ?></h1>
-  <p class="muted"><?= t_('addresses.forPerson', { name: person.name }) ?> <?= t_('addresses.areaIsEnough') ?></p>
+  <h1><?= t_(record.id ? 'addresses.edit' : person ? 'addresses.add' : 'addresses.addPlace') ?></h1>
+  <? if (person) { ?><p class="muted"><?= t_('addresses.forPerson', { name: person.name }) ?> <?= t_('addresses.areaIsEnough') ?></p><? } ?>
 </div>
 <? if (sharedBy.length) { ?>
 <p class="message"><?= t_('addresses.shared', { names: sharedBy.join(', ') }) ?></p>
 <? } ?>
 <form class="card form" data-form="addresses/save">
   <input type="hidden" name="id" value="<?= record.id || '' ?>">
-  <input type="hidden" name="person_id" value="<?= person.id ?>">
+  <input type="hidden" name="person_id" value="<?= person ? person.id : '' ?>">
   <div class="form-grid">
-    <?!= field_({ name: 'name', label: t_('addresses.name'), value: record.name || t_('addresses.home', { name: person.name }), required: true, hint: t_('addresses.nameHint'), wide: true }) ?>
-    <?!= field_({ name: 'place_type', label: t_('columns.place_type'), type: 'select', value: record.place_type, required: true, options: choicesFor_(Address, 'place_type') }) ?>
+    <?!= field_({ name: 'name', label: t_('addresses.name'), value: record.name || (person ? t_('addresses.home', { name: person.name }) : ''), required: true, hint: t_(person ? 'addresses.nameHint' : 'addresses.placeNameHint'), wide: true }) ?>
+    <?!= field_({ name: 'place_type', label: t_('columns.place_type'), type: 'select', value: record.place_type, required: true, options: choicesFor_(Address, 'place_type').filter(({ value }) => person || value !== 'home') }) ?>
     <?!= renderTemplate_('addresses/fields', { record }) ?>
     <?!= field_({ name: 'point', label: t_('addresses.point'), value: record.location_is_exact ? `${record.latitude}, ${record.longitude}` : '', hint: t_('addresses.pointHint') }) ?>
     <?!= field_({ name: 'notes', label: t_('columns.notes'), type: 'textarea', value: record.notes, wide: true }) ?>
   </div>
   <div class="row">
     <button class="button primary" type="submit"><?= t_('common.save') ?></button>
-    <a class="button" href="<?= urlFor_('people/show', { id: person.id }) ?>"><?= t_('common.cancel') ?></a>
+    <a class="button" href="<?= person ? urlFor_('people/show', { id: person.id }) : urlFor_('addresses') ?>"><?= t_('common.cancel') ?></a>
   </div>
 </form>

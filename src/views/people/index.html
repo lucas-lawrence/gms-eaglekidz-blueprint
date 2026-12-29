@@ -19,7 +19,7 @@
   <div class="table-card">
     <table>
       <thead>
-        <tr><th data-sort><?= t_('columns.name') ?></th><th data-sort data-filterable data-optional><?= t_('columns.type') ?></th><th data-sort data-filterable data-optional><?= t_('columns.class') ?></th><th data-sort data-filterable data-optional><?= t_('columns.position') ?></th><th data-sort data-optional><?= t_('columns.main_guardian') ?></th><th data-optional><?= t_('columns.whatsapp') ?></th><th data-sort data-filterable data-optional><?= t_('columns.area') ?></th><th data-sort data-filterable data-optional><?= t_('columns.region') ?></th><th data-sort data-filterable data-optional><?= t_('columns.status') ?></th></tr>
+        <tr><th data-sort><?= t_('columns.name') ?></th><th data-sort data-filterable data-optional><?= t_('columns.type') ?></th><th data-sort data-filterable data-optional><?= t_('columns.class') ?></th><th data-sort data-filterable data-optional><?= t_('columns.position') ?></th><th data-sort data-filterable data-optional><?= t_('groups.short') ?></th><th data-sort data-optional><?= t_('columns.main_guardian') ?></th><th data-optional><?= t_('columns.whatsapp') ?></th><th data-sort data-filterable data-optional><?= t_('columns.area') ?></th><th data-sort data-filterable data-optional><?= t_('columns.region') ?></th><th data-sort data-filterable data-optional><?= t_('columns.status') ?></th></tr>
       </thead>
       <tbody>
         <? people.forEach((person) => { ?>
@@ -28,6 +28,7 @@
           <td><?= choiceLabel_('type', person.type) ?></td>
           <td data-value="<?= Person.columns.class.choices.indexOf(person.class) ?>"><?= choiceLabel_('class', person.class) ?></td>
           <td data-value="<?= POSITIONS_.indexOf(person.position) ?>"><?= choiceLabel_('position', person.position) ?></td>
+          <td><? if (person.groups) { ?><?= person.groups ?><? } else if (person.type === 'kid' && person.status === 'active') { ?><span class="badge danger"><?= t_('groups.missing') ?></span><? } ?></td>
           <td><? if (person.guardian) { ?><?= person.guardian ?><? } else if (person.type === 'kid') { ?><span class="badge danger"><?= t_('guardians.missing') ?></span><? } ?></td>
           <td class="phone-number"><?= display_('phone', person.whatsapp) ?></td>
           <td><?= person.area || '' ?></td>

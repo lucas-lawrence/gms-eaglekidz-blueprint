@@ -45,6 +45,8 @@ const Person = defineModel_('Person', {
       errors.whatsapp = t_('problems.mainNeedsPhone');
     }
 
+    if (previous) Object.assign(errors, { ...groupProblems_(person, previous), ...errors });
+
     // Following up: the leader is a Sponsor or above, and higher than the person.
     const rank = (someone) => POSITIONS_.indexOf(someone.position);
     const canFollowUp = (leader, follower) => rank(leader) >= POSITIONS_.indexOf('sponsor') && rank(leader) > rank(follower);
@@ -60,6 +62,38 @@ const Person = defineModel_('Person', {
     return errors;
   },
 });
+
+/** Whether someone has this position or a higher one. */
+function hasPosition_(person, position) {
+  return POSITIONS_.indexOf(person.position) >= POSITIONS_.indexOf(position);
+}
+
+/** Changes that don't fit with the CGs someone is in now. */
+function groupProblems_(person, previous) {
+  const changed = ['type', 'class', 'position', 'status'].some((column) => previous[column] !== person[column]);
+  if (!changed) return {};
+
+  const errors = {};
+  const groups = Object.fromEntries(ConnectGroup.all().map((group) => [group.id, group]));
+  const coached = Object.values(groups).find(({ coach_id, active }) => active && coach_id === person.id);
+  if (coached && !hasPosition_(person, 'coach')) errors.position = t_('problems.stillCoaches', { group: groupName_(coached) });
+  if (coached && person.status !== 'active') errors.status = t_('problems.stillCoaches', { group: groupName_(coached) });
+
+  const current = GroupMembership.where({ person_id: person.id }).filter((membership) => isCurrent_(membership) && groups[membership.group_id]);
+  current.forEach(({ role, group_id }) => {
+    const group = groupName_(groups[group_id]);
+    if (person.status !== 'active') errors.status = t_('problems.stillInGroup', { group });
+    if (role === 'member' && person.type === 'kid' && person.class !== groups[group_id].class) errors.class = t_('problems.stillInGroup', { group });
+    if (role === 'leader' && !hasPosition_(person, 'cg_leader')) errors.position = t_('problems.stillLeads', { group });
+    // A tandem has to be a minister, and only ministers and Coaches can be in several CGs.
+    if (role === 'tandem' && person.type !== 'minister') errors.name = t_('problems.stillTandem', { group });
+  });
+  if (person.type === 'adult' && (coached || current.length)) {
+    errors.name = t_('problems.stillInGroup', { group: groupName_(coached || groups[current[0].group_id]) });
+  }
+  if (current.length > 1 && !canJoinSeveral_(person)) errors.position = t_('problems.inSeveralGroups');
+  return errors;
+}
 
 /** The usual class for each grade. Only a suggestion for a new kid. */
 function usualClass_(grade) {

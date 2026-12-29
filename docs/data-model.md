@@ -1,6 +1,6 @@
 # Planned data model
 
-> **`Person`, `Guardianship` and `Address` are built. The rest is a proposal.** The [database diagram](erd.md) shows what exists now. Read [How Eaglekidz is organised](ministry.md) first for the terms.
+> **`Person`, `Guardianship`, `Address`, `ConnectGroup` and `GroupMembership` are built. The rest is a proposal.** The [database diagram](erd.md) shows what exists now. Read [How Eaglekidz is organised](ministry.md) first for the terms.
 
 ```mermaid
 erDiagram
@@ -29,7 +29,7 @@ erDiagram
 | `Person` | A kid, a minister or another adult, such as a parent | See the next table |
 | `Guardianship` | One guardian of one kid | kid, guardian, relationship, main guardian (yes or no) |
 | `Address` | A place: a home, the church, the church office or another place | See below |
-| `ConnectGroup` | A CG | name, class, coach, usual meeting place, meeting day and time, active |
+| `ConnectGroup` | A CG | code, class, coach, usual meeting place, meeting day and time, active, notes |
 | `GroupMembership` | One person's time in one CG | person, CG, role (member, leader or tandem), start date, end date |
 | `Meeting` | One CG meeting | CG, date, address if it wasn't the usual place |
 | `Attendance` | One person who came to a meeting | meeting, person |
@@ -65,7 +65,7 @@ erDiagram
 - **Areas are written one way.** The app knows Singapore's areas, such as Toa Payoh, and fills in the region: North, North-East, East, West or Central.
 - **Floor and unit** have their own columns and are shown as `#05-123`.
 - **Latitude and longitude** are saved for a future map. They are the middle of the area, or an exact point if someone pastes one. They come from Singapore's open data, because Google only allows its own coordinates to be kept for 30 days.
-- Church addresses don't belong to a person, so they get their own page together with Connect Groups.
+- Church addresses don't belong to a person, so they are under "Church places" on the Connect Groups page.
 
 **Worked out, not stored:** age, current CG, and number of CG meetings attended. They are always up to date this way.
 
@@ -87,7 +87,7 @@ erDiagram
 For guardians: a kid has exactly one main guardian, can't be their own guardian, and can't have the same guardian twice. Other adults have no class, position, CG or courses.
 
 1. A kid below Coach has only one current CG. A kid without one is allowed for a short time, but shown in a list to follow up.
-2. A CG has one current leader and at most one current tandem. The tandem is a minister.
+2. An open CG has one or two current leaders and at most one current tandem. The tandem is a minister.
 3. A Sponsor-to-be or Sponsor has a current CG.
 4. The person who follows someone up is a Sponsor or above, and has a higher position than they do.
 5. The person who coaches a CG is a Coach or above.
@@ -143,7 +143,7 @@ For a shared account, the app can't tell who made a change. Each one should have
 1. Sign-in with an emailed code (done in v0.1.0)
 2. Switching between English and Bahasa Indonesia (built)
 3. `Address`, `Person` and `Guardianship` (built, for admins only; the exceptions with a reason come with step 6)
-4. `ConnectGroup` and `GroupMembership`, with moving a kid, changing a leader and the Graduate button
+4. `ConnectGroup` and `GroupMembership`, with moving a kid and changing a leader (built, for admins only), then the Graduate button
 5. Limits on who sees what, tested before any real records are added
 6. `CourseRecord`, `Meeting` and `Attendance`, then the position rules that depend on them
 7. `Ministry` and `MinistryMembership`

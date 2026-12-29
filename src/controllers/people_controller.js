@@ -13,11 +13,16 @@ const PeopleController = {
     const mainGuardians = {};
     Guardianship.all().filter(({ main }) => main).forEach((link) => { mainGuardians[link.kid_id] = names[link.guardian_id]; });
     const addresses = Object.fromEntries(Address.all().map((address) => [address.id, address]));
+    const codes = Object.fromEntries(ConnectGroup.all().map((group) => [group.id, groupName_(group)]));
+    const groups = {};
+    GroupMembership.all().filter(isCurrent_).forEach(({ person_id, group_id }) => {
+      groups[person_id] = [groups[person_id], codes[group_id]].filter(Boolean).join(', ');
+    });
     const people = everyone
       .filter(({ type }) => type !== 'adult')
       .map((person) => {
         const { area = '', region = '' } = addresses[person.address_id] || {};
-        return { ...person, guardian: mainGuardians[person.id] || '', area, region };
+        return { ...person, guardian: mainGuardians[person.id] || '', groups: groups[person.id] || '', area, region };
       })
       .sort(byName_);
     return render_('people/index', { title: t_('people.title'), people });
@@ -49,10 +54,18 @@ const PeopleController = {
       const age = { label: t_('columns.age'), value: String(yearsBetween_(person.born_on, today_())) };
       rows.splice(columns.indexOf('born_on') + 1, 0, age);
     }
+    const allGroups = Object.fromEntries(ConnectGroup.all().map((group) => [group.id, group]));
+    const memberships = GroupMembership.where({ person_id: person.id })
+      .filter(({ group_id }) => allGroups[group_id])
+      .map((membership) => ({ ...membership, group: allGroups[membership.group_id] }))
+      .sort((a, b) => b.started_on.localeCompare(a.started_on));
     return render_('people/show', {
       title: person.name,
       person,
       rows,
+      groups: memberships.filter(isCurrent_),
+      pastGroups: memberships.filter((membership) => !isCurrent_(membership)),
+      coaches: Object.values(allGroups).filter(({ coach_id, active }) => active && coach_id === person.id),
       address: person.address_id ? Address.find(person.address_id) : null,
       guardians: links.filter((link) => link.kid_id === person.id && byId[link.guardian_id])
         .map((link) => ({ ...link, person: byId[link.guardian_id] }))
@@ -102,6 +115,7 @@ const PeopleController = {
     const back = { label: t_('people.back'), url: urlFor_(person.type === 'adult' ? 'people/adults' : 'people') };
     if (previous) return { message: t_('common.changesSaved'), links: [view, back] };
     const next = person.type === 'kid' ? [{ label: t_('guardians.add'), url: urlFor_('guardians/new', { kid: person.id }) }] : [];
+    if (person.type !== 'adult') next.push({ label: t_('memberships.add'), url: urlFor_('memberships/new', { person: person.id }) });
     return {
       message: t_('people.added', { name: person.name }),
       links: [...next, view, back, { label: t_('common.addAnother'), url: urlFor_('people/new', { type: person.type }) }],
