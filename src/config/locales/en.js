@@ -302,7 +302,7 @@ const TEXT_EN = {
       father: 'Father',
       grandparent: 'Grandparent',
       aunt_or_uncle: 'Aunt or uncle',
-      sibling: 'Older sibling',
+      sibling: 'Sibling',
       legal_guardian: 'Legal guardian',
       other: 'Other',
     },

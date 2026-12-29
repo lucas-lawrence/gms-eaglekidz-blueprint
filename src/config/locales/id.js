@@ -297,7 +297,7 @@ const TEXT_ID = {
       father: 'Ayah',
       grandparent: 'Kakek atau nenek',
       aunt_or_uncle: 'Paman atau bibi',
-      sibling: 'Kakak kandung',
+      sibling: 'Saudara kandung',
       legal_guardian: 'Wali resmi',
       other: 'Lainnya',
     },
