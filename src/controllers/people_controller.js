@@ -1,7 +1,10 @@
+// Shown in their own section, not with the other details.
+const LDP_COLUMNS_ = ['msj_1', 'msj_2', 'msj_3', 'msj_4', 'cgt_1', 'cgt_2', 'cgt_3'];
+
 /** The columns that apply to each type of person, in the order they are shown. */
 const PERSON_COLUMNS_ = {
-  kid: ['name', 'born_on', 'gender', 'whatsapp', 'address_id', 'school_id', 'grade', 'class', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', 'status', 'notes'],
-  minister: ['name', 'born_on', 'gender', 'whatsapp', 'address_id', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', 'status', 'notes'],
+  kid: ['name', 'born_on', 'gender', 'whatsapp', 'address_id', 'school_id', 'grade', 'class', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', ...LDP_COLUMNS_, 'status', 'notes'],
+  minister: ['name', 'born_on', 'gender', 'whatsapp', 'address_id', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', ...LDP_COLUMNS_, 'status', 'notes'],
   adult: ['name', 'gender', 'whatsapp', 'address_id', 'notes'],
 };
 
@@ -19,6 +22,7 @@ const PeopleController = {
     const addresses = Object.fromEntries(Address.all().map((address) => [address.id, address]));
     const schools = Object.fromEntries(School.all().map(({ id, name }) => [id, name]));
     const labels = groupLabels_();
+    const ministries = ministryNames_();
     const people = everyone
       .filter(({ id }) => canSeePerson_(id))
       .map((person) => {
@@ -33,6 +37,8 @@ const PeopleController = {
           kids: (!isBrief && kids[person.id]) || [],
           groups: labels[person.id] || [],
           school: schools[person.school_id] || '',
+          courses: isBrief ? [] : [...passedCourses_(person, COURSES_.msj), ...passedCourses_(person, COURSES_.cgt)],
+          ministries: (!isBrief && ministries[person.id]) || [],
           area,
           region,
           views: [
@@ -62,7 +68,7 @@ const PeopleController = {
     if (!person) return render_('errors/not_found', { title: t_('errors.notFound') });
 
     const links = Guardianship.all();
-    const hidden = isFull ? ['name', 'address_id'] : ['name', 'address_id', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', 'notes'];
+    const hidden = isFull ? ['name', 'address_id', ...LDP_COLUMNS_] : ['name', 'address_id', ...LDP_COLUMNS_, 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', 'notes'];
     const columns = PERSON_COLUMNS_[person.type].filter((column) => !hidden.includes(column));
     if (person.status_on) columns.splice(columns.indexOf('status') + 1, 0, 'status_on');
     const rows = recordRows_(Person, person, columns);
@@ -80,6 +86,7 @@ const PeopleController = {
       person,
       rows,
       isFull,
+      ministries: (isFull && ministryNames_()[person.id]) || [],
       canEdit: canEditPerson_(person.id),
       groups: memberships.filter(isCurrent_),
       pastGroups: memberships.filter((membership) => !isCurrent_(membership)),
@@ -141,7 +148,7 @@ const PeopleController = {
     // A school is typed by name. It is found or added when the person is saved.
     attributes.school_id = null;
     const schoolName = type === 'kid' ? tidyName_(request.params.school) : '';
-    const person = savePerson_(previous, attributes, newAddress_(request.params, previous), schoolName, group);
+    const person = savePerson_(previous, attributes, newAddress_(request.params, previous), schoolName, group, request.params);
     refreshAccess_();
     const view = { label: t_('people.view'), url: urlFor_('people/show', { id: person.id }) };
     const back = { label: t_('people.back'), url: peopleUrl_(person.type) };
@@ -165,10 +172,10 @@ function newAddress_(params, previous) {
 }
 
 /**
- * Saves a person, with their new address and school if there are any. All of
- * them are checked first, so none is saved without the others.
+ * Saves a person, with their new address and school if there are any, and their
+ * ministries. All of them are checked first, so none is saved without the others.
  */
-function savePerson_(previous, attributes, address, schoolName, group) {
+function savePerson_(previous, attributes, address, schoolName, group, params) {
   return withLock_(() => {
     const errors = {};
     const collect = (check, rename = {}) => {
@@ -194,8 +201,24 @@ function savePerson_(previous, attributes, address, schoolName, group) {
     if (address) values.address_id = Address.create(address).id;
     const person = previous ? Person.update(previous.id, values) : Person.create(values);
     if (group) GroupMembership.create({ person_id: person.id, group_id: group.id, role: 'member', started_on: today_() });
+    saveMinistries_(person, params);
     return person;
   });
+}
+
+/**
+ * Adds and removes someone's ministries, from the fields named `ministry:<id>`.
+ * One that isn't in the form stays as it was. One that their type can't be in is removed.
+ */
+function saveMinistries_(person, params) {
+  const current = MinistryMembership.where({ person_id: person.id });
+  const currentIds = current.map(({ ministry_id }) => ministry_id);
+  const wanted = ministriesFor_(person.type, currentIds).map(({ id }) => id).filter((id) => {
+    const field = `ministry:${id}`;
+    return hasOwn_(params, field) ? String(params[field]) === 'true' : currentIds.includes(id);
+  });
+  current.filter(({ ministry_id }) => !wanted.includes(ministry_id)).forEach(({ id }) => MinistryMembership.delete(id));
+  MinistryMembership.createAll(wanted.filter((id) => !currentIds.includes(id)).map((id) => ({ person_id: person.id, ministry_id: id })));
 }
 
 /** Parents are added from their kid's page, so only an admin can start with one. */
@@ -249,11 +272,13 @@ function showPersonForm_(record, type) {
     .sort(byName_)
     .map((person) => ({ value: person.id, label: `${person.name} (${choiceLabel_('position', person.position)})` }));
   const schools = School.all().sort(byName_);
+  const ministryIds = record.id ? MinistryMembership.where({ person_id: record.id }).map(({ ministry_id }) => ministry_id) : [];
   return render_('people/form', {
     title: t_(record.id ? 'people.edit' : 'people.add'),
     record,
     type,
     leaders,
+    ministries: ministriesFor_(type, ministryIds).map(({ id, name }) => ({ id, name, isIn: ministryIds.includes(id) })),
     schools: schools.map(({ name }) => name),
     school: (schools.find(({ id }) => id === record.school_id) || { name: '' }).name,
     positions: choicesFor_(Person, 'position').filter(({ value }) => value === record.position || canGivePosition_(value)),

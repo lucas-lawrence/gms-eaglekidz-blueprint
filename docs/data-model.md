@@ -1,6 +1,6 @@
 # Planned data model
 
-> **`Person`, `Guardianship`, `Address`, `ConnectGroup`, `GroupMembership`, `Graduation` and `School` are built. The rest is a proposal.** The [database diagram](erd.md) shows what exists now. Read [How Eaglekidz is organised](ministry.md) first for the terms.
+> **`Person`, `Guardianship`, `Address`, `ConnectGroup`, `GroupMembership`, `Graduation`, `School`, `Ministry` and `MinistryMembership` are built. The rest is a proposal.** The [database diagram](erd.md) shows what exists now. Read [How Eaglekidz is organised](ministry.md) first for the terms.
 
 ```mermaid
 erDiagram
@@ -16,7 +16,6 @@ erDiagram
     CONNECT_GROUP ||--o{ MEETING : holds
     MEETING ||--o{ ATTENDANCE : has
     PERSON ||--o{ ATTENDANCE : has
-    PERSON ||--o{ COURSE_RECORD : takes
     PERSON ||--o{ GRADUATION : has
     PERSON ||--o{ MINISTRY_MEMBERSHIP : has
     MINISTRY ||--o{ MINISTRY_MEMBERSHIP : has
@@ -35,10 +34,9 @@ erDiagram
 | `GroupMembership` | One person's time in one CG | person, CG, role (member, leader or tandem), start date, end date |
 | `Meeting` | One CG meeting | CG, date, address if it wasn't the usual place |
 | `Attendance` | One person who came to a meeting | meeting, person |
-| `CourseRecord` | One person's MSJ or CGT course | person, course, status (joined or passed), date |
 | `Graduation` | One move to the next class | person, old class, new class or AOG, date, who recorded it |
-| `Ministry` | A ministry people can join | name, active |
-| `MinistryMembership` | One person's time in a ministry | person, ministry, start date, end date |
+| `Ministry` | A ministry people can join | name, ministers only (yes or no), active |
+| `MinistryMembership` | One person in one ministry | person, ministry |
 | `User` | Someone who can sign in | the person they are, which decides what they see |
 
 ### Person
@@ -57,6 +55,7 @@ erDiagram
 | NIJ | Text, can't repeat, and empty until they receive it |
 | Water baptised, and the date | The date is optional |
 | Holy Spirit baptised | Yes or no |
+| MSJ 1 to 4, CGT 1 to 3 | Yes or no for each course |
 | Followed up by | Points to another `Person`. For a Coach or Team Leader, this is who leads them. Not used for a CG Leader, whose CG already has a coach. |
 | Status | Active, graduated to AOG, or left, with the date it changed |
 | Notes | |
@@ -83,7 +82,8 @@ erDiagram
 - **A position is saved, not worked out from the CGs.** A Coach without a CG is still a Coach. The CGs only show whose groups they are.
 - **Above that, following up is the chain of leaders.** A Coach can be followed up by a Team Leader or straight by the Pastor, so no layer is required.
 - **Following up can differ from leading.** A Member can be followed up by a Sponsor instead of their CG leader.
-- **Courses have their own rows.** There is no need for a column per course, and each one keeps its date.
+- **Each course is a yes or no on the person.** Nobody needs the dates, and leaders can turn them on in one form.
+- **Ministries are a list, not a column.** Each local church can change its own, and one person can be in several. Leaving a ministry removes the row, so past ones are not kept.
 - **The app suggests, a leader decides.** When someone meets every requirement, the app shows that they are ready for the next position. It never changes the position by itself.
 
 ## Rules the app must check
@@ -103,7 +103,7 @@ For guardians: a kid has exactly one main guardian, can't be their own guardian,
 11. Water baptism needs the person to be at least 12 on the date, or today if there is no date.
 12. A kid's class matches the class of the CG they are a member of. A kid who leads a CG can be in a different class.
 
-**Exceptions:** an admin can go past rules 6 to 11 by writing a reason. Without this, people who already hold a position but have incomplete old records could not be added.
+**Rules 6 to 11 are not checked for now.** The form only mentions what MSJ 1, CGT 1 and ministries usually need. Otherwise, people who already hold a position but have incomplete old records could not be added.
 
 ## The Graduate button
 
@@ -125,7 +125,7 @@ To graduate several kids at once, tick them in the list. Kids whose grade is usu
 
 | Signed in as | Sees | Changes |
 |---|---|---|
-| CG Leader or tandem | Their own CG and where the kids live, without guardians, NIJs and notes | Nothing |
+| CG Leader or tandem | Their own CG and where the kids live, without guardians, NIJs, LDP and notes | Nothing |
 | Coach | The CGs they coach, the people in them and their parents | The same, for people in a lower position |
 | Team Leader or Pastor | The CGs of every Coach under them, and those Coaches | The same, for people in a lower position |
 | Anyone with the `admin` role | Everyone | Everything |
@@ -134,7 +134,7 @@ An admin links each account to a person. What that person leads or coaches now d
 
 - **Nobody can raise themselves.** People change only those in a lower position, and can only give a position below their own.
 - **A new kid needs a CG,** unless an admin adds them. Otherwise the Coach could not see the kid they just added.
-- **Kids without a CG** are visible to every Coach and above, without guardians, NIJ and notes. A Coach can only add them to a CG they coach, and sees the rest once the kid has joined.
+- **Kids without a CG** are visible to every Coach and above, without guardians, NIJ, LDP and notes. A Coach can only add them to a CG they coach, and sees the rest once the kid has joined.
 - **A kid who moves to another Coach's CG** disappears from the first Coach's list.
 
 ## Languages
@@ -157,11 +157,11 @@ For a shared account, the app can't tell who made a change. Each one should have
 
 1. Sign-in with an emailed code (done in v0.1.0)
 2. Switching between English and Bahasa Indonesia (built)
-3. `Address`, `Person` and `Guardianship` (built, for admins only; the exceptions with a reason come with step 6)
-4. `ConnectGroup` and `GroupMembership`, with moving a kid and changing a leader (built, for admins only), then the Graduate button, for one kid or several (built, for admins only)
+3. `Address`, `Person` and `Guardianship` (built)
+4. `ConnectGroup` and `GroupMembership`, with moving a kid and changing a leader (built), then the Graduate button, for one kid or several (built)
 5. Limits on who sees what (built)
-6. `CourseRecord`, then the position rules that depend on it. `Meeting` and `Attendance` are not needed for now, so the rule of 8 CG meetings waits for them.
-7. `Ministry` and `MinistryMembership`
+6. The LDP section, with the MSJ and CGT courses and `Ministry` (built)
+7. Later, if needed: the position rules. `Meeting` and `Attendance` are not needed for now, so the rule of 8 CG meetings waits for them.
 8. A dashboard that shows how each CG is doing, with a filter by Coach ("Coach Kim") or Team Leader ("TL Kim"). A Team Leader's filter shows the CGs of every Coach they follow up. These titles are only used here, not on the People pages. What counts as a healthy CG is still to be decided.
 9. Later: moving every kid's grade up each school year, and position history
 

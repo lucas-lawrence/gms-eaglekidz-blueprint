@@ -6,18 +6,13 @@ const School = defineModel_('School', {
   },
 
   validate(school) {
-    if (!schoolKey_(school.name)) return { name: t_('problems.invalid') };
+    if (!nameKey_(school.name)) return { name: t_('problems.invalid') };
     const same = findSchool_(school.name);
     return same && same.id !== school.id ? { name: t_('problems.taken') } : {};
   },
 });
 
-/** What makes two names the same school: "St. Hilda's" and "st hildas" are one. */
-function schoolKey_(name) {
-  return String(name || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-}
-
 function findSchool_(name) {
-  const key = schoolKey_(name);
-  return (key && School.all().find((school) => schoolKey_(school.name) === key)) || null;
+  const key = nameKey_(name);
+  return (key && School.all().find((school) => nameKey_(school.name) === key)) || null;
 }

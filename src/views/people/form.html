@@ -65,6 +65,28 @@
     </div>
   </section>
   <? } ?>
+  <? if (type !== 'adult') { ?>
+  <section class="card form" aria-labelledby="section-ldp">
+    <h2 id="section-ldp"><?= t_('ldp.title') ?></h2>
+    <p class="muted"><?= t_('ldp.help') ?></p>
+    <? Object.entries(COURSES_).forEach(([group, courses]) => { ?>
+    <div role="group" aria-labelledby="ldp-<?= group ?>">
+      <h3 class="section-label" id="ldp-<?= group ?>"><?= t_(`ldp.${group}`) ?></h3>
+      <div class="toggle-grid">
+        <? courses.forEach((course) => { ?><?!= field_({ name: course, label: columnLabel_(course), type: 'toggle', value: record[course] }) ?><? }); ?>
+      </div>
+    </div>
+    <? }); ?>
+    <? if (ministries.length) { ?>
+    <div role="group" aria-labelledby="ldp-ministries">
+      <h3 class="section-label" id="ldp-ministries"><?= t_('ministries.title') ?></h3>
+      <div class="toggle-grid">
+        <? ministries.forEach(({ id, name, isIn }) => { ?><?!= field_({ name: `ministry:${id}`, label: name, type: 'toggle', value: isIn }) ?><? }); ?>
+      </div>
+    </div>
+    <? } ?>
+  </section>
+  <? } ?>
   <section class="card form" aria-labelledby="section-notes">
     <h2 id="section-notes"><?= t_('people.sections.notes') ?></h2>
     <div class="form-grid">

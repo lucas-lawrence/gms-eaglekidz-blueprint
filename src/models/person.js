@@ -1,6 +1,12 @@
 /** From lowest to highest. docs/ministry.md explains what each one needs. */
 const POSITIONS_ = ['simpatisan', 'member', 'sponsor_to_be', 'sponsor', 'cg_leader', 'coach', 'team_leader', 'pastor'];
 
+/** The courses of the Leadership Development Program (LDP). Each one is a yes or no column. */
+const COURSES_ = {
+  msj: ['msj_1', 'msj_2', 'msj_3', 'msj_4'],
+  cgt: ['cgt_1', 'cgt_2', 'cgt_3'],
+};
+
 /**
  * Everyone the ministry keeps a record of: kids, ministers and other adults,
  * such as parents. A guardian is any person linked to a kid by a Guardianship.
@@ -23,6 +29,13 @@ const Person = defineModel_('Person', {
     water_baptised: { type: 'boolean' },
     water_baptised_on: { type: 'date' },
     holy_spirit_baptised: { type: 'boolean' },
+    msj_1: { type: 'boolean' },
+    msj_2: { type: 'boolean' },
+    msj_3: { type: 'boolean' },
+    msj_4: { type: 'boolean' },
+    cgt_1: { type: 'boolean' },
+    cgt_2: { type: 'boolean' },
+    cgt_3: { type: 'boolean' },
     status: { type: 'string', required: true, default: 'active', choices: ['active', 'graduated', 'left'] },
     status_on: { type: 'date' },
     notes: { type: 'string' },
@@ -66,6 +79,11 @@ const Person = defineModel_('Person', {
 /** Whether someone has this position or a higher one. */
 function hasPosition_(person, position) {
   return POSITIONS_.indexOf(person.position) >= POSITIONS_.indexOf(position);
+}
+
+/** The names of the courses someone has passed, from COURSES_.msj or COURSES_.cgt. */
+function passedCourses_(person, courses) {
+  return courses.filter((course) => person[course]).map(columnLabel_);
 }
 
 /** Changes that don't fit with the CGs someone is in now. */

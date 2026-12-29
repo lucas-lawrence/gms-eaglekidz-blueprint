@@ -14,6 +14,8 @@ erDiagram
     CONNECT_GROUP ||--o{ GROUP_MEMBERSHIP : "group"
     PERSON ||--o{ GUARDIANSHIP : "kid"
     PERSON ||--o{ GUARDIANSHIP : "guardian"
+    PERSON ||--o{ MINISTRY_MEMBERSHIP : has
+    MINISTRY ||--o{ MINISTRY_MEMBERSHIP : has
     ADDRESS |o--o{ PERSON : has
     SCHOOL |o--o{ PERSON : has
     PERSON |o--o{ PERSON : "followed up by"
@@ -80,6 +82,21 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
+    MINISTRY_MEMBERSHIP {
+        string id PK
+        string person_id FK "required"
+        string ministry_id FK "required"
+        datetime created_at
+        datetime updated_at
+    }
+    MINISTRY {
+        string id PK
+        string name UK "required"
+        boolean ministers_only
+        boolean active "required"
+        datetime created_at
+        datetime updated_at
+    }
     PERSON {
         string id PK
         string name "required"
@@ -97,6 +114,13 @@ erDiagram
         boolean water_baptised
         date water_baptised_on
         boolean holy_spirit_baptised
+        boolean msj_1
+        boolean msj_2
+        boolean msj_3
+        boolean msj_4
+        boolean cgt_1
+        boolean cgt_2
+        boolean cgt_3
         string status "required"
         date status_on
         string notes

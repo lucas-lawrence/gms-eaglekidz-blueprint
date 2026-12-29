@@ -78,6 +78,16 @@
   <?!= details_(rows) ?>
 </section>
 
+<? if (isFull && person.type !== 'adult') { ?>
+<section class="section">
+  <h2 class="section-label"><?= t_('ldp.title') ?></h2>
+  <?!= details_([
+    ...Object.entries(COURSES_).map(([group, courses]) => ({ label: t_(`ldp.${group}`), value: passedCourses_(person, courses).join(', ') || t_('ldp.none') })),
+    { label: t_('ministries.title'), value: ministries.join(', ') || t_('ldp.none') },
+  ]) ?>
+</section>
+<? } ?>
+
 <? if (hasHome) { ?>
 <section class="section">
   <h2 class="section-label"><?= t_('columns.address') ?></h2>

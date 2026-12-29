@@ -13,3 +13,8 @@ function namedError_(name, message) {
 function today_() {
   return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
 }
+
+/** What makes two names the same: "St. Hilda's" and "st hildas" are one. */
+function nameKey_(name) {
+  return String(name || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+}

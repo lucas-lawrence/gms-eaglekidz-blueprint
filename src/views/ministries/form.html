@@ -1,0 +1,15 @@
+<div class="page-header">
+  <h1><?= t_(record.id ? 'ministries.edit' : 'ministries.add') ?></h1>
+</div>
+<form class="card form" data-form="ministries/save">
+  <input type="hidden" name="id" value="<?= record.id || '' ?>">
+  <div class="form-grid">
+    <?!= field_({ name: 'name', label: t_('columns.name'), value: record.name, required: true, wide: true }) ?>
+    <?!= field_({ name: 'ministers_only', label: t_('ministries.ministers'), type: 'toggle', value: record.ministers_only, hint: t_('ministries.ministersHint') }) ?>
+    <?!= field_({ name: 'active', label: t_('columns.active'), type: 'toggle', value: record.active, hint: t_('ministries.activeHint') }) ?>
+  </div>
+  <div class="row">
+    <button class="button primary" type="submit"><?= t_('common.save') ?></button>
+    <a class="button" href="<?= record.id ? urlFor_('ministries/show', { id: record.id }) : urlFor_('ministries') ?>"><?= t_('common.cancel') ?></a>
+  </div>
+</form>

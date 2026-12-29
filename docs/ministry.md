@@ -21,7 +21,9 @@ Each position also needs everything above it in the table. The same rules apply 
 - A kid can reach any position up to at least Coach. Being a kid or a minister is separate from the position.
 - A smaller church can skip a layer. For example, the Pastor can lead the Coaches directly, with no Team Leader.
 
-## Courses and baptism
+## Leadership Development Program (LDP) and baptism
+
+LDP is the MSJ and CGT courses, and serving in a ministry.
 
 | Step | Who can take it |
 |---|---|
@@ -34,6 +36,12 @@ Each position also needs everything above it in the table. The same rules apply 
 | Holy Spirit baptism | No rule given yet |
 
 Because Member needs MSJ 1, a kid younger than 10 and a half is always a Simpatisan.
+
+### Ministries
+
+- The app starts with Singer, Host, Multi Media, Service Production, Dance, Usher and Musician, for kids and ministers, and **Preacher**, for ministers only.
+- Each local church can add its own, rename them, or turn off the ones it doesn't have.
+- One person can be in several.
 
 ## Discipleship
 
@@ -89,13 +97,14 @@ The app will be in both languages. These names are agreed so far:
 | Sponsor-to-be | Calon Sponsor (also called Caspon) |
 | People (kids and ministers) | Jemaat |
 | Minister | Kakak |
+| Ministry, such as Usher | Pelayanan |
 | Church membership ID | NIJ (Nomor Induk Jemaat) |
 
 ## Who can use the app
 
 - Only leaders get access, one by one, when they need it. Some accounts are shared.
 - A Coach sees only their own CGs. They can change those CGs and the people in them, and can start a new one.
-- A Coach also sees kids without a CG, without their guardians, NIJ and notes, and can add them to their own CGs.
+- A Coach also sees kids without a CG, without their guardians, NIJ, LDP and notes, and can add them to their own CGs.
 - A Team Leader or Pastor has the CGs of every Coach under them.
-- A CG Leader or tandem sees their own CG, with the kids' addresses, but not guardians, NIJs or notes. They can't change anything.
+- A CG Leader or tandem sees their own CG, with the kids' addresses, but not guardians, NIJs, LDP or notes. They can't change anything.
 - Anyone with the `admin` role sees everyone, whatever their position.

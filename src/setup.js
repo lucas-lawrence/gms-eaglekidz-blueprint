@@ -20,6 +20,7 @@ function setupDatabase() {
       .filter((model) => APP.requireUser !== false || !ACCESS_MODELS_.includes(model.name));
     models.forEach(ensureTab_);
     if (APP.requireUser !== false) setupAccess_(email);
+    if (!Ministry.all().length) Ministry.createAll(FIRST_MINISTRIES);
     models.forEach((model) => trimTab_(model.table));
   });
   console.log('Database is ready.');

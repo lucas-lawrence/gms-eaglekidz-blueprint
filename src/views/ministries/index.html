@@ -1,0 +1,28 @@
+<div class="page-header">
+  <h1><?= t_('ministries.title') ?></h1>
+  <p class="muted"><?= t_('ministries.intro') ?></p>
+  <div class="page-actions"><a class="button primary" href="<?= urlFor_('ministries/new') ?>"><?= t_('ministries.add') ?></a></div>
+</div>
+<? if (!ministries.length) { ?>
+<p class="message"><?= t_('ministries.none') ?></p>
+<? } else { ?>
+<div class="data-table" data-table>
+  <?!= tableTools_({ search: t_('ministries.search') }) ?>
+  <div class="table-card">
+    <table>
+      <thead><tr><th data-sort><?= t_('columns.name') ?></th><th data-sort><?= t_('columns.people') ?></th><th data-sort data-filterable><?= t_('ministries.who') ?></th><th data-sort data-filterable><?= t_('columns.status') ?></th></tr></thead>
+      <tbody>
+        <? ministries.forEach((ministry) => { ?>
+        <tr class="clickable <?= ministry.active ? '' : 'faded' ?>">
+          <td><a class="row-link" href="<?= urlFor_('ministries/show', { id: ministry.id }) ?>"><?= ministry.name ?></a></td>
+          <td><?= ministry.people ?></td>
+          <td><?= t_(ministry.ministers_only ? 'ministries.ministers' : 'ministries.everyone') ?></td>
+          <td><span class="badge <?= ministry.active ? 'success dot' : 'dot-open' ?>"><?= t_(ministry.active ? 'users.active' : 'users.inactive') ?></span></td>
+        </tr>
+        <? }); ?>
+      </tbody>
+    </table>
+  </div>
+</div>
+<? } ?>
+<div class="row"><a class="button" href="<?= urlFor_('people') ?>"><?= t_('people.back') ?></a></div>
