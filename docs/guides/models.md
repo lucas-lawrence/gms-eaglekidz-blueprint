@@ -95,6 +95,8 @@ const Task = defineModel_('Task', {
 | `User.update(id, { name })` | Checks and changes only those columns |
 | `User.delete(id)` | Removes the row, unless another record still points to it |
 
+A page reads each tab only once and remembers it until something is saved there. Calls such as `find` are therefore quick after the first one, but the app still goes through every row, so look records up in an object inside a long loop.
+
 If a value is invalid, `create` and `update` save nothing and throw a `ValidationError`. Its `errors` property lists the problem for each column.
 
 The [database diagram](../erd.md) shows every model and how they connect. After you change a model, update it with [Node.js](https://nodejs.org):

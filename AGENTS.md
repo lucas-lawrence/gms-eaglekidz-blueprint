@@ -54,7 +54,7 @@ Do only the steps the task needs:
 - **All `.js` files share one global scope.** There is no `import`, `export` or `require`. Two files can't declare the same top-level name.
 - **A `date` is text**, such as `2026-12-29`. A `datetime` is a JavaScript `Date`. Use `display_()` to show either one.
 - **Find records by `id`, never by row number.** Ids are random UUIDs.
-- **Reading a model reads its whole tab.** Don't call `find` or `where` inside a loop. Read once with `all()` and look records up in an object, as `UsersController.index` does with `namesById_()`.
+- **Reading a model reads its whole tab**, once per request. Don't call `find` or `where` inside a loop. Read once with `all()` and look records up in an object, as `UsersController.index` does with `namesById_()`.
 - **Use `withLock_()`** when a change reads something first and then writes based on it. Single `create`, `update` and `delete` calls already lock.
 - **Validation messages follow the field's label**, so write "is required", not "Email is required".
 - **After saving, return a message and links.** Browsers can block a page change that doesn't come straight from a click.
@@ -64,6 +64,7 @@ Do only the steps the task needs:
 
 - Use the theme's variables in CSS. Never write a fixed colour or font outside `src/views/themes/`.
 - Every page must work in light mode, in dark mode and at phone width.
+- Split a form with more than about 8 fields into cards. See "Long forms" in the [pages and forms guide](docs/guides/pages-and-forms.md).
 - Every control needs a label, a visible focus outline and keyboard support.
 - When you add a shared component, add it to `src/views/styleguide/index.html` and to the matching guide.
 - In `<script>` blocks inside views, write comments as `/* */`.

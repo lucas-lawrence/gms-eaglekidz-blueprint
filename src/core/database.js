@@ -7,6 +7,7 @@ function withLock_(callback) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000); // Throws if another write takes longer than 10 seconds.
   lockHeld_ = true;
+  forgetTables_(); // Someone else may have saved while this waited.
   try {
     return callback();
   } finally {
@@ -28,8 +29,28 @@ function findTab_(table) {
   }
 }
 
-/** Reads a model's whole tab in one call. Rows without an id are skipped. */
+/**
+ * Reads a model's whole tab. A request reads each tab once and remembers it until
+ * something is saved there, because every read from Google takes time.
+ */
 function readTable_(model) {
+  const remembered = currentRequest_ && (currentRequest_.tables = currentRequest_.tables || {});
+  if (!remembered) return readTableNow_(model);
+  if (!hasOwn_(remembered, model.table)) remembered[model.table] = readTableNow_(model);
+  const { sheet, headers, rows } = remembered[model.table];
+  // Copies, so that changing a record in the code can't change what is remembered.
+  return { sheet, headers, rows: rows.map(({ rowNumber, record }) => ({ rowNumber, record: { ...record } })) };
+}
+
+/** Makes the next read go to the Sheet again, for one tab or for all of them. */
+function forgetTables_(table = null) {
+  if (!currentRequest_ || !currentRequest_.tables) return;
+  if (table) delete currentRequest_.tables[table];
+  else currentRequest_.tables = {};
+}
+
+/** Reads a tab in one call. Rows without an id are skipped. */
+function readTableNow_(model) {
   const sheet = findTab_(model.table);
   if (!sheet) throw namedError_('SetupError', `Tab "${model.table}" is missing. Run setupDatabase.`);
 

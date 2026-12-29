@@ -95,6 +95,7 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
         const cells = headers.map((header) => (
           hasOwn_(model.columns, header) ? toCell_(model.columns[header].type, record[header]) : ''
         ));
+        forgetTables_(table);
         sheet.getRange(rowNumber, 1, 1, headers.length).setValues([cells]);
         return record;
       });
@@ -107,6 +108,7 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
         const row = findRow_(model, rows, id);
         const record = validate_(model, row.record, attributes, rows, row.record);
         record.updated_at = new Date();
+        forgetTables_(table);
 
         [...Object.keys(attributes), 'updated_at'].forEach((column) => {
           sheet.getRange(row.rowNumber, headers.indexOf(column) + 1)
@@ -132,6 +134,7 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
           });
         });
 
+        forgetTables_(table);
         // Sheets refuses to delete the last row below the header.
         if (sheet.getMaxRows() <= 2) sheet.insertRowAfter(sheet.getMaxRows());
         sheet.deleteRow(row.rowNumber);

@@ -72,7 +72,7 @@ In the calendar, click `December 2026` to choose a month, then `2026` to choose 
 
 ### Long forms
 
-Split a long form into cards. Put `class="form-sections"` on the form, and one `<section class="card form">` with a heading and its own `form-grid` for each part. The buttons go after the last card. See `src/views/people/form.html`.
+Split a form with more than about 8 fields into cards, one for each subject, such as "Personal details" and "Address". Keep one Save button. Put `class="form-sections"` on the form, and one `<section class="card form">` with a heading and its own `form-grid` for each part. The buttons go after the last card. See `src/views/people/form.html`.
 
 ### Phone numbers
 
