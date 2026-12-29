@@ -1,9 +1,33 @@
 # GMS Eaglekidz Blueprint
 
-A web app on Google Apps Script, with a Google Sheet as the database. It was made from [appscript-webapp-template](https://github.com/lucas-lawrence/appscript-webapp-template).
+The database app for Eaglekidz, the children's ministry of GMS Church. It keeps the records of the ministry's people, both kids and ministers: who they are, which Connect Group they belong to and who leads them.
+
+> **Status:** the data models are being planned. The app has sign-in, users and roles so far. Use made-up people until access to the records is settled.
+
+## How the ministry is organised
+
+```text
+Pastor → Team Leader → Coach → CG Leader → Connect Group → kids
+```
+
+- **Connect Groups (CGs):** every kid belongs to one. A kid or a minister leads it, sometimes with a minister as tandem.
+- **Positions:** Simpatisan, Member, Sponsor-to-be, Sponsor, CG Leader, Coach, Team Leader and Pastor. Some need courses, attendance or a membership ID (NIJ). Smaller churches can skip a layer.
+- **Classes:** Little Eagle, Allstars, Super Trooper and Voltage, usually by school grade.
+
+Read [How Eaglekidz is organised](docs/ministry.md) for the full rules, and the [planned data model](docs/data-model.md) for how the app will store them.
+
+## One copy for each local GMS
+
+This project is the blueprint for other local GMS churches. Each one gets its own Google Sheet and its own Apps Script project, so their records stay separate. If one Sheet ever holds too much data, a church can be split further, by Team Leader or Coach.
+
+## Built with
+
+Google Apps Script, with a Google Sheet as the database. It was made from [appscript-webapp-template](https://github.com/lucas-lawrence/appscript-webapp-template).
 
 ## Contents
 
+- [How the ministry is organised](#how-the-ministry-is-organised)
+- [One copy for each local GMS](#one-copy-for-each-local-gms)
 - [How it works](#how-it-works)
 - [Prerequisites](#prerequisites)
 - [Set up your own copy](#set-up-your-own-copy)
@@ -166,6 +190,8 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 ├── docs/
 │   ├── guides/              # How to do each task
 │   ├── themes/              # Theme gallery and screenshots
+│   ├── ministry.md          # How Eaglekidz is organised
+│   ├── data-model.md        # Planned models and rules
 │   └── erd.md               # Database diagram, made by a script
 ├── scripts/                 # Generators that run on your computer
 ├── .claude/skills/          # Guided tasks for Claude Code

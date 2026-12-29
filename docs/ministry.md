@@ -1,0 +1,91 @@
+# How Eaglekidz is organised
+
+The words and rules of the ministry that the app has to follow. The [data model](data-model.md) shows how they are stored.
+
+## Positions
+
+Each position also needs everything above it in the table. The same rules apply to kids and ministers.
+
+| Order | Position | What it needs |
+|---|---|---|
+| 1 | Simpatisan | |
+| 2 | Member | Passed MSJ 1, attended CG at least 8 times, then received a NIJ |
+| 3 | Sponsor-to-be | Unofficial |
+| 4 | Sponsor | Passed CGT 1 |
+| 5 | CG Leader (CGL) | Passed CGT 2 |
+| 6 | Coach | Should pass CGT 3, but some Coaches haven't taken it yet. Can lead several CG Leaders. |
+| 7 | Team Leader (TL) | Can lead several Coaches |
+| 8 | Pastor | Leads the Team Leaders, or the Coaches directly |
+
+- **NIJ** (Nomor Induk Jemaat) is the church membership ID.
+- A kid can reach any position up to at least Coach. Being a kid or a minister is separate from the position.
+- A smaller church can skip a layer. For example, the Pastor can lead the Coaches directly, with no Team Leader.
+
+## Courses and baptism
+
+| Step | Who can take it |
+|---|---|
+| MSJ 1 (My Spiritual Journey) | Anyone aged 10 and a half or older |
+| MSJ 2, MSJ 3, MSJ 4 | No rule given yet |
+| CGT 1 (CG Training) | People who have a NIJ |
+| CGT 2, CGT 3 | No rule given yet |
+| Joining a ministry | People who passed MSJ 1 |
+| Water baptism | Anyone aged 12 or older. The date is optional. |
+| Holy Spirit baptism | No rule given yet |
+
+Because Member needs MSJ 1, a kid younger than 10 and a half is always a Simpatisan.
+
+## Discipleship
+
+| Position | Follows up |
+|---|---|
+| Sponsor | Simpatisan and Members |
+| CG Leader | Simpatisan, Members and Sponsors |
+| Coach | Their CG Leaders |
+
+Following the same pattern, a Team Leader follows up their Coaches, and the Pastor follows up the Team Leaders, or the Coaches directly.
+
+## Connect Groups
+
+- Every kid belongs to one **Connect Group (CG)**, and can move to another one.
+- Nobody can be in more than one CG, except ministers and anyone who is a Coach or above.
+- A CG has one leader, who can be a kid or a minister. The leader can change.
+- A kid who leads a CG only attends their own CG.
+- A minister can support the leader as the **tandem**. This is optional.
+- A CG usually meets at the same place, which can be a kid's home.
+- Each CG is for one class, such as Voltage.
+
+## Kids' classes
+
+A kid's class normally follows their school grade, or their age before school. There are exceptions, so a class **never changes by itself**. A leader moves the kid up when they are ready.
+
+| Class | Usually for |
+|---|---|
+| Little Eagle | Pre-school, or age 1 to 3 |
+| Allstars | Kindergarten |
+| Super Trooper | Grade 1 to 3 |
+| Voltage | Grade 4 to 7 |
+
+Classes and positions are separate. A kid in Voltage can be a Simpatisan or a CG Leader.
+
+### Graduating
+
+- A Coach or above graduates a kid to the next class: Little Eagle, Allstars, Super Trooper, then Voltage.
+- After Voltage, a kid graduates to the youth group, **AOG** (Army of God). A kid who stays after Grade 7 remains in Voltage until then.
+- Graduating takes the kid out of their current CG, because that CG belongs to their old class.
+
+## Words in English and Bahasa Indonesia
+
+The app will be in both languages. These names are agreed so far:
+
+| English | Bahasa Indonesia |
+|---|---|
+| Simpatisan (not translated for now) | Simpatisan |
+| Sponsor-to-be | Calon Sponsor (also called Caspon) |
+| Church membership ID | NIJ (Nomor Induk Jemaat) |
+
+## Who can use the app
+
+- Only leaders get access, one by one, when they need it. Some accounts are shared.
+- A Coach sees only their own CGs.
+- Anyone with the `admin` role sees everyone, whatever their position.
