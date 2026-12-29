@@ -125,7 +125,7 @@ To graduate several kids at once, tick them in the list. Kids whose grade is usu
 
 | Signed in as | Sees | Changes |
 |---|---|---|
-| CG Leader or tandem | Their own CG, without addresses, guardians, NIJs and notes | Nothing |
+| CG Leader or tandem | Their own CG and where the kids live, without guardians, NIJs and notes | Nothing |
 | Coach | The CGs they coach, the people in them and their parents | The same, for people in a lower position |
 | Team Leader or Pastor | The CGs of every Coach under them, and those Coaches | The same, for people in a lower position |
 | Anyone with the `admin` role | Everyone | Everything |
@@ -134,7 +134,7 @@ An admin links each account to a person. What that person leads or coaches now d
 
 - **Nobody can raise themselves.** People change only those in a lower position, and can only give a position below their own.
 - **A new kid needs a CG,** unless an admin adds them. Otherwise the Coach could not see the kid they just added.
-- **Kids without a CG** are only visible to admins, who put them in one.
+- **Kids without a CG** are visible to every Coach and above, without guardians, NIJ and notes. A Coach can only add them to a CG they coach, and sees the rest once the kid has joined.
 - **A kid who moves to another Coach's CG** disappears from the first Coach's list.
 
 ## Languages
@@ -160,7 +160,7 @@ For a shared account, the app can't tell who made a change. Each one should have
 3. `Address`, `Person` and `Guardianship` (built, for admins only; the exceptions with a reason come with step 6)
 4. `ConnectGroup` and `GroupMembership`, with moving a kid and changing a leader (built, for admins only), then the Graduate button, for one kid or several (built, for admins only)
 5. Limits on who sees what (built)
-6. `CourseRecord`, `Meeting` and `Attendance`, then the position rules that depend on them
+6. `CourseRecord`, then the position rules that depend on it. `Meeting` and `Attendance` are not needed for now, so the rule of 8 CG meetings waits for them.
 7. `Ministry` and `MinistryMembership`
 8. A dashboard that shows how each CG is doing, with a filter by Coach ("Coach Kim") or Team Leader ("TL Kim"). A Team Leader's filter shows the CGs of every Coach they follow up. These titles are only used here, not on the People pages. What counts as a healthy CG is still to be decided.
 9. Later: moving every kid's grade up each school year, and position history

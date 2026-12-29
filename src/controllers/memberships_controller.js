@@ -8,6 +8,7 @@ const MembershipsController = {
     const options = groups
       .filter((group) => group.active && !own.some(({ group_id }) => group_id === group.id))
       .filter((group) => person.type === 'minister' || group.class === person.class)
+      .filter((group) => canMoveInto_(person.id, group.id))
       .sort((a, b) => a.code.localeCompare(b.code))
       .map((group) => ({ value: group.id, label: `${groupName_(group)} (${choiceLabel_('class', group.class)})` }));
     const leaving = canJoinSeveral_(person) ? null : groups.find((group) => own.some(({ group_id }) => group_id === group.id));
@@ -24,6 +25,7 @@ const MembershipsController = {
       const errors = {};
       if (!group) errors.group_id = t_('problems.required');
       if (!started_on) errors.started_on = t_('problems.required');
+      if (group && !canMoveInto_(person_id, group_id)) errors.group_id = t_('problems.noMatch');
       if (Object.keys(errors).length) throw validationError_('GroupMembership', errors);
 
       savePlan_(planJoin_({ person, group, role: 'member', date: started_on, everyone, memberships: GroupMembership.all() }), started_on);

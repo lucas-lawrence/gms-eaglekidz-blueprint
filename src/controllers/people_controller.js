@@ -22,15 +22,15 @@ const PeopleController = {
     const people = everyone
       .filter(({ id }) => canSeePerson_(id))
       .map((person) => {
-        // A CG Leader sees who is in their CG, but not their family or where they live.
-        if (!canSeeDetails_(person.id)) {
-          return { ...person, guardian: '', kids: [], groups: labels[person.id] || [], school: schools[person.school_id] || '', area: '', region: '', views: [person.type, person.class].filter(Boolean).join(' '), isBrief: true };
-        }
-        const { area = '', region = '' } = addresses[person.address_id] || {};
+        // Some people are only seen in short, without their family.
+        const isBrief = !canSeeDetails_(person.id);
+        const { area = '', region = '' } = (canSeeHome_(person.id) && addresses[person.address_id]) || {};
+        const isUnplaced = person.type === 'kid' && person.status === 'active' && !labels[person.id];
         return {
           ...person,
-          guardian: mainGuardians[person.id] || '',
-          kids: kids[person.id] || [],
+          isBrief,
+          guardian: (!isBrief && mainGuardians[person.id]) || '',
+          kids: (!isBrief && kids[person.id]) || [],
           groups: labels[person.id] || [],
           school: schools[person.school_id] || '',
           area,
@@ -38,7 +38,8 @@ const PeopleController = {
           views: [
             person.type === 'adult' ? null : person.type,
             person.class,
-            person.type === 'adult' || kids[person.id] ? 'guardian' : null,
+            !isBrief && (person.type === 'adult' || kids[person.id]) ? 'guardian' : null,
+            isUnplaced ? 'unplaced' : null,
           ].filter(Boolean).join(' '),
         };
       })
@@ -48,6 +49,7 @@ const PeopleController = {
       ...choicesFor_(Person, 'class'),
       { value: 'minister', label: t_('people.ministers') },
       { value: 'guardian', label: t_('people.guardians') },
+      { value: 'unplaced', label: t_('groups.kidsWithout') },
     ];
     return render_('people/index', { title: t_('people.title'), people, views, view: request.params.view || '' });
   },
@@ -85,7 +87,8 @@ const PeopleController = {
       canGraduate: canGraduate_(person) && canEditPerson_(person.id),
       graduations: Graduation.where({ person_id: person.id }).sort((a, b) => b.graduated_on.localeCompare(a.graduated_on)),
       coaches: Object.values(allGroups).filter(({ coach_id, active }) => active && coach_id === person.id),
-      address: isFull && person.address_id ? Address.find(person.address_id) : null,
+      hasHome: canSeeHome_(person.id),
+      address: canSeeHome_(person.id) && person.address_id ? Address.find(person.address_id) : null,
       guardians: !isFull ? [] : links.filter((link) => link.kid_id === person.id && byId[link.guardian_id])
         .map((link) => ({ ...link, person: byId[link.guardian_id] }))
         .sort((a, b) => Number(b.main) - Number(a.main)),

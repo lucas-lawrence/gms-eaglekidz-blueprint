@@ -47,7 +47,7 @@ const TEXT_EN = {
     welcomeName: 'Welcome, {name}',
     intro: 'The Eaglekidz database',
     nextTitle: 'Coming next',
-    next: 'CG meetings, attendance, and the MSJ and CGT courses.',
+    next: 'A dashboard for the CGs, and the MSJ and CGT courses.',
   },
   accounts: {
     switchTo: 'Switch to {email}',
@@ -121,6 +121,7 @@ const TEXT_EN = {
   },
   people: {
     ownIntro: 'The people in your CGs.',
+    coachIntro: 'The people in your CGs, and kids who don\'t have a CG yet.',
     groupHint: 'They join as a member, starting today.',
     noGroups: 'There is no active CG yet. Add one first, under Connect Groups.',
     sections: {

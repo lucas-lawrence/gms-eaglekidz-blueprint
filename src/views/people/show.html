@@ -78,11 +78,11 @@
   <?!= details_(rows) ?>
 </section>
 
-<? if (isFull) { ?>
+<? if (hasHome) { ?>
 <section class="section">
   <h2 class="section-label"><?= t_('columns.address') ?></h2>
   <? if (address) { ?>
-  <?!= details_([{ label: address.name, value: addressText_(address) }, { label: t_('columns.notes'), value: address.notes }].filter((row) => row.value)) ?>
+  <?!= details_([{ label: address.name, value: addressText_(address) }, { label: t_('columns.notes'), value: isFull ? address.notes : '' }].filter((row) => row.value)) ?>
   <div class="row">
     <a class="button" href="<?= mapUrl_(address) ?>" target="_blank" rel="noopener"><?= t_('addresses.openMap') ?></a>
     <? if (canEdit && canChangeAddress_(address)) { ?><a class="button" href="<?= urlFor_('addresses/edit', { id: address.id, person: person.id }) ?>"><?= t_('addresses.edit') ?></a><? } ?>

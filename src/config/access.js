@@ -6,6 +6,7 @@
  *
  * - A Coach or above sees and changes the CGs they coach, and the people in them.
  * - A Team Leader or Pastor also has the CGs of every Coach under them.
+ *   They also see kids without a CG, with fewer details, to add them to their own.
  * - A CG Leader or tandem sees their own CG, with fewer details and no changes.
  *
  * Every page and form has to ask one of the functions below. Hiding a link is not enough.
@@ -37,6 +38,9 @@ function workOutAccess_(user) {
   const coached = new Set(groups.filter(({ coach_id }) => coaches.has(coach_id)).map(({ id }) => id));
   const led = new Set(current
     .filter(({ person_id, role }) => person_id === me.id && role !== 'member').map(({ group_id }) => group_id));
+  const inGroup = new Set(current.map(({ person_id }) => person_id));
+  const unplaced = everyone.filter((person) => isCoach && person.type === 'kid' && person.status === 'active'
+    && !inGroup.has(person.id) && !hasPosition_(person, 'coach') && person.id !== me.id).map(({ id }) => id);
   const peopleIn = (ids) => current.filter(({ group_id }) => ids.has(group_id)).map(({ person_id }) => person_id);
 
   const mine = new Set([me.id, ...coaches, ...peopleIn(coached)]);
@@ -44,7 +48,9 @@ function workOutAccess_(user) {
   const editable = new Set([...mine].filter((id) => id !== me.id && byId.has(id) && isBelowMe(byId.get(id))));
   // Their own page is the short version, because its notes may be about them.
   const full = new Set([...mine].filter((id) => id !== me.id));
-  const brief = new Set([me.id, ...peopleIn(led), ...groups.filter(({ id }) => led.has(id)).map(({ coach_id }) => coach_id)]);
+  const brief = new Set([me.id, ...unplaced, ...peopleIn(led), ...groups.filter(({ id }) => led.has(id)).map(({ coach_id }) => coach_id)]);
+  // Homes shown on the short version: the kids' and their own, but not the Coach's or a tandem's.
+  const homes = new Set([me.id, ...[...unplaced, ...peopleIn(led)].filter((id) => byId.has(id) && byId.get(id).type === 'kid')]);
   // Parents come with their kid. A guardian who is a minister has a record of their own to protect.
   Guardianship.all().filter(({ kid_id }) => full.has(kid_id)).forEach(({ kid_id, guardian_id }) => {
     const guardian = byId.get(guardian_id);
@@ -56,7 +62,7 @@ function workOutAccess_(user) {
     full.add(guardian_id);
     if (editable.has(kid_id)) editable.add(guardian_id);
   });
-  return { ...nothing, isCoach, isLeader: isCoach || led.size > 0, person: me, coaches, coached, led, mine, editable, full, brief };
+  return { ...nothing, isCoach, isLeader: isCoach || led.size > 0, person: me, coaches, coached, led, mine, unplaced: new Set(unplaced), editable, full, brief, homes };
 }
 
 /** A Coach, and every Coach or above who follows them, or follows someone who does. Returns their ids. */
@@ -87,10 +93,16 @@ function canSeePerson_(id) {
   return isAdmin || Boolean(full && (full.has(id) || brief.has(id)));
 }
 
-/** Whether they see everything on someone's page. If not, it leaves out the address, guardians, NIJ and notes. */
+/** Whether they see everything on someone's page. If not, it leaves out the guardians, NIJ and notes. */
 function canSeeDetails_(id) {
   const { isAdmin, full } = access_();
   return isAdmin || Boolean(full && full.has(id));
+}
+
+/** Whether they see where someone lives. */
+function canSeeHome_(id) {
+  const { homes } = access_();
+  return canSeeDetails_(id) || Boolean(homes && homes.has(id));
 }
 
 /** People in a lower position only, so nobody can raise themselves or change their own leader. */
@@ -101,8 +113,14 @@ function canEditPerson_(id) {
 
 /** Whether they may put someone in a CG or make them its leader, themselves included. */
 function canPlacePerson_(id) {
+  const { isAdmin, mine, unplaced } = access_();
+  return isAdmin || Boolean(mine && (mine.has(id) || unplaced.has(id)));
+}
+
+/** A kid without a CG can only be added to a CG they coach. Their own people can also move to another Coach. */
+function canMoveInto_(personId, groupId) {
   const { isAdmin, mine } = access_();
-  return isAdmin || Boolean(mine && mine.has(id));
+  return isAdmin || Boolean(mine && mine.has(personId)) || (canPlacePerson_(personId) && canEditGroup_(groupId));
 }
 
 /** Whether they may make someone the coach of a CG: themselves or a Coach under them. */

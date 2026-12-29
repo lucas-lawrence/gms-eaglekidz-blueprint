@@ -95,6 +95,7 @@ The app will be in both languages. These names are agreed so far:
 
 - Only leaders get access, one by one, when they need it. Some accounts are shared.
 - A Coach sees only their own CGs. They can change those CGs and the people in them, and can start a new one.
+- A Coach also sees kids without a CG, without their guardians, NIJ and notes, and can add them to their own CGs.
 - A Team Leader or Pastor has the CGs of every Coach under them.
-- A CG Leader or tandem sees their own CG, but not addresses, guardians, NIJs or notes, and can't change anything.
+- A CG Leader or tandem sees their own CG, with the kids' addresses, but not guardians, NIJs or notes. They can't change anything.
 - Anyone with the `admin` role sees everyone, whatever their position.

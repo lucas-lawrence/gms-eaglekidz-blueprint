@@ -42,7 +42,7 @@ const TEXT_ID = {
     welcomeName: 'Selamat datang, {name}',
     intro: 'Database Eaglekidz',
     nextTitle: 'Segera hadir',
-    next: 'Pertemuan CG, kehadiran, serta kursus MSJ dan CGT.',
+    next: 'Dasbor untuk CG, serta kursus MSJ dan CGT.',
   },
   accounts: {
     switchTo: 'Ganti ke {email}',
@@ -116,6 +116,7 @@ const TEXT_ID = {
   },
   people: {
     ownIntro: 'Orang-orang di CG Anda.',
+    coachIntro: 'Orang-orang di CG Anda, dan anak yang belum punya CG.',
     groupHint: 'Orang ini masuk sebagai anggota, mulai hari ini.',
     noGroups: 'Belum ada CG aktif. Tambahkan dulu di Connect Group.',
     sections: {
