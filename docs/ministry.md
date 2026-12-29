@@ -57,6 +57,7 @@ Following the same pattern, a Team Leader follows up their Coaches, and the Past
 - Each CG has a code. In Singapore, Voltage Kids 01 is `KV01`, and people call it **CG KV01**. Allstars uses `KA` and Super Trooper uses `KS`.
 - Each local church decides its own codes, such as `KV C01`, and can change them at any time. The first code of each class is set in `src/config/groups.js`. After that, new numbers follow the newest CG in the class.
 - The leader has to be a CG Leader or above, and the coach a Coach or above.
+- When no one else is available, a Coach can lead a CG too, even one they coach.
 
 ## Kids' classes
 
