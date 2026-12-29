@@ -15,6 +15,10 @@ function setupDatabase() {
     throw new Error('Run setupDatabase from the script editor.');
   }
 
+  if (!hasOwn_(COUNTRIES, APP.country)) {
+    throw new Error(`Set country in src/config/app.js to one of these: ${Object.keys(COUNTRIES).join(', ')}.`);
+  }
+
   withLock_(() => {
     const models = Object.values(MODELS_)
       .filter((model) => APP.requireUser !== false || !ACCESS_MODELS_.includes(model.name));

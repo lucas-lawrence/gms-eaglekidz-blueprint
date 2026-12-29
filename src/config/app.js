@@ -3,6 +3,13 @@ const APP = {
   name: 'GMS Eaglekidz Blueprint',
 
   /**
+   * The country your church is in: 'singapore', 'indonesia' or 'other'. New
+   * addresses start with it, and it decides which areas and schools are suggested.
+   * See docs/guides/countries.md. Set the time zone in src/appsscript.json too.
+   */
+  country: 'singapore',
+
+  /**
    * Languages people can choose under their avatar, from src/config/languages.js.
    * The first is used until someone chooses. List only one to hide the choice.
    */

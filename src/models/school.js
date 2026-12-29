@@ -12,6 +12,25 @@ const School = defineModel_('School', {
   },
 });
 
+/** The official school names in the church's country, if the app has a list. */
+function officialSchools_() {
+  const { schools } = COUNTRIES[APP.country];
+  return schools ? schools() : [];
+}
+
+/** The official spelling of a school: 'st hildas primary school' -> "St. Hilda's Primary School". Other names stay as typed. */
+function officialSchoolName_(name) {
+  const key = nameKey_(name);
+  return officialSchools_().find((school) => nameKey_(school) === key) || name;
+}
+
+/** Names to suggest: the schools in the app, then the official ones that aren't in it yet. */
+function schoolSuggestions_() {
+  const names = School.all().map(({ name }) => name);
+  const keys = new Set(names.map(nameKey_));
+  return [...names, ...officialSchools_().filter((name) => !keys.has(nameKey_(name)))].sort((a, b) => a.localeCompare(b));
+}
+
 function findSchool_(name) {
   const key = nameKey_(name);
   return (key && School.all().find((school) => nameKey_(school.name) === key)) || null;

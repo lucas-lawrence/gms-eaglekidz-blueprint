@@ -1,7 +1,9 @@
 <!-- The parts of an address, for its own form and for a person's form. -->
 <?!= field_({ name: 'country', label: t_('columns.country'), type: 'select', value: record.country, required: true, options: choicesFor_(Address, 'country') }) ?>
-<?!= field_({ name: 'area', label: t_('columns.area'), value: record.area, suggestions: Object.values(SINGAPORE_AREAS).flatMap(Object.keys).sort(), hint: t_('addresses.areaHint') }) ?>
+<?!= field_({ name: 'area', label: t_('columns.area'), value: record.area, suggestions: areaSuggestions_(), hint: t_(hasRegions_(APP.country) ? 'addresses.areaHint' : 'addresses.areaHintAnywhere') }) ?>
+<? if (hasRegions_(APP.country) || hasRegions_(record.country)) { ?>
 <?!= field_({ name: 'region', label: t_('columns.region'), type: 'select', value: record.region, options: choicesFor_(Address, 'region'), hint: t_('addresses.regionHint') }) ?>
+<? } ?>
 <?!= field_({ name: 'postal_code', label: t_('columns.postal_code'), value: record.postal_code, inputmode: 'numeric' }) ?>
 <?!= field_({ name: 'street', label: t_('columns.street'), value: record.street, hint: t_('addresses.streetHint'), wide: true }) ?>
 <?!= field_({ name: 'floor', label: t_('columns.floor'), value: record.floor, hint: t_('addresses.floorHint') }) ?>

@@ -1,6 +1,3 @@
-/** How many digits a postal code has in each country. */
-const POSTAL_CODE_DIGITS_ = { singapore: 6, indonesia: 5 };
-
 /**
  * A place, such as a kid's home or the church office. Siblings share one, so it
  * is corrected in one place. Not everyone shares their full address, so knowing
@@ -10,7 +7,7 @@ const Address = defineModel_('Address', {
   columns: {
     name: { type: 'string', required: true },
     place_type: { type: 'string', required: true, default: 'home', choices: ['home', 'church', 'church_office', 'other'] },
-    country: { type: 'string', required: true, choices: ['singapore', 'indonesia', 'other'] },
+    country: { type: 'string', required: true, choices: Object.keys(COUNTRIES) },
     area: { type: 'string' },
     region: { type: 'string', choices: ['north', 'north_east', 'east', 'west', 'central'] },
     street: { type: 'string' },
@@ -26,9 +23,9 @@ const Address = defineModel_('Address', {
   },
 
   validate(address) {
-    if (!['area', 'region', 'street', 'postal_code'].some((column) => address[column])) return { area: t_('problems.areaNeeded') };
-    if (address.region && address.country !== 'singapore') return { region: t_('problems.singaporeOnly') };
-    const digits = POSTAL_CODE_DIGITS_[address.country];
+    if (!['area', 'region', 'street', 'postal_code'].some((column) => address[column])) return { area: t_(hasRegions_(address.country) ? 'problems.areaNeeded' : 'problems.areaOrStreet') };
+    if (address.region && !hasRegions_(address.country)) return { region: t_('problems.singaporeOnly') };
+    const digits = COUNTRIES[address.country].postalCodeDigits;
     if (digits && address.postal_code && !new RegExp(`^\\d{${digits}}$`).test(address.postal_code)) {
       return { postal_code: t_('problems.postalCode', { digits }) };
     }
@@ -36,14 +33,30 @@ const Address = defineModel_('Address', {
   },
 });
 
-/** Finds one of Singapore's areas however it was typed: 'toa payoh' -> { area: 'Toa Payoh', region: 'central', middle: [1.3367, 103.861] }. */
-function knownArea_(text) {
-  const simple = (name) => String(name || '').toLowerCase().replace(/[^a-z]/g, '');
-  for (const [region, areas] of Object.entries(SINGAPORE_AREAS)) {
-    const area = Object.keys(areas).find((name) => simple(name) === simple(text));
-    if (area) return { area, region, middle: areas[area] };
-  }
-  return null;
+/** The regions, from North to Central, are Singapore's. */
+function hasRegions_(country) {
+  return country === 'singapore';
+}
+
+/** The areas the app knows in a country, or {}. */
+function knownAreas_(country) {
+  const { areas } = (hasOwn_(COUNTRIES, country) && COUNTRIES[country]) || {};
+  return areas ? areas() : {};
+}
+
+/** Finds a known area however it was typed: 'toa payoh' -> { area: 'Toa Payoh', region: 'central', middle: [1.3367, 103.861] }. */
+function knownArea_(country, text) {
+  const areas = knownAreas_(country);
+  const key = nameKey_(text);
+  const area = Object.keys(areas).find((name) => nameKey_(name) === key);
+  return area ? { area, ...areas[area] } : null;
+}
+
+/** Areas to suggest in a form: the known ones in the church's country, or else the ones typed before. */
+function areaSuggestions_() {
+  const known = Object.keys(knownAreas_(APP.country));
+  const names = known.length ? known : Address.all().map(({ area }) => area).filter(Boolean);
+  return Array.from(new Map(names.map((name) => [nameKey_(name), name])).values()).sort((a, b) => a.localeCompare(b));
 }
 
 /** Gives a floor or unit one format: '#5' -> '05', '12a' -> '12A'. */
@@ -81,5 +94,10 @@ function mapUrl_(address) {
   const place = address.location_is_exact
     ? `${address.latitude},${address.longitude}`
     : addressText_({ ...address, floor: '', unit: '' });
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+  return mapSearchUrl_(place);
+}
+
+/** Searches Google Maps for any text. This needs no Google account or key. */
+function mapSearchUrl_(text) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(text)}`;
 }

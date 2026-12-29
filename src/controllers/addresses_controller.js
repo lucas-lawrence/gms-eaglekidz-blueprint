@@ -9,11 +9,11 @@ const AddressesController = {
   add(request) {
     if (!request.params.person) {
       if (!canOpenPage_('addresses')) return render_('errors/not_found', { title: t_('errors.notFound') });
-      return render_('addresses/form', { title: t_('addresses.addPlace'), record: { place_type: 'church', country: 'singapore' }, person: null, sharedBy: [] });
+      return render_('addresses/form', { title: t_('addresses.addPlace'), record: { place_type: 'church', country: APP.country }, person: null, sharedBy: [] });
     }
     const person = Person.find(request.params.person);
     if (!person || !canEditPerson_(person.id)) return render_('errors/not_found', { title: t_('errors.notFound') });
-    return render_('addresses/form', { title: t_('addresses.add'), record: { place_type: 'home', country: 'singapore' }, person, sharedBy: [] });
+    return render_('addresses/form', { title: t_('addresses.add'), record: { place_type: 'home', country: APP.country }, person, sharedBy: [] });
   },
 
   edit(request) {
@@ -55,16 +55,15 @@ function canChangeAddress_(address) {
 
 /** Tidies the parts of an address from a form, and finds its region and point on the map. */
 function addressAttributes_({ name, place_type, country, street, building, floor, unit, area, region, postal_code, point, notes }) {
-  const inSingapore = country === 'singapore';
-  const known = inSingapore ? knownArea_(area) : null;
+  const known = knownArea_(country, area);
   const exact = point ? readPoint_(point) : null;
   if (point && !exact) throw validationError_('Address', { point: t_('problems.point') });
   const [latitude, longitude] = exact || (known ? known.middle : [null, null]);
   return {
     name, place_type, country, street, building, notes, latitude, longitude,
     location_is_exact: Boolean(exact),
-    area: known ? known.area : area,
-    region: known ? known.region : (inSingapore ? region : ''),
+    area: known ? known.area : tidyName_(area),
+    region: hasRegions_(country) ? (known ? known.region : region) : '',
     floor: floorOrUnit_(floor, true),
     unit: floorOrUnit_(unit, false),
     postal_code: String(postal_code || '').replace(/\s/g, ''),

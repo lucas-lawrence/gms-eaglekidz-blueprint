@@ -2,7 +2,7 @@
 
 This is GMS Eaglekidz Blueprint, a private web app on Google Apps Script, with a Google Sheet as the database. It was made from the public [appscript-webapp-template](https://github.com/lucas-lawrence/appscript-webapp-template). It is organised like Rails: models, views, controllers and routes. The code runs on Google's servers, so there is no build step, no `package.json` and no npm packages in the app.
 
-Read the guide for the task in [docs/guides/](docs/guides/) before you start: [models](docs/guides/models.md), [pages and forms](docs/guides/pages-and-forms.md), [tables](docs/guides/tables.md), [users and access](docs/guides/users-and-access.md), [languages](docs/guides/languages.md) or [releasing](docs/guides/releasing.md). This file does not repeat them.
+Read the guide for the task in [docs/guides/](docs/guides/) before you start: [models](docs/guides/models.md), [pages and forms](docs/guides/pages-and-forms.md), [tables](docs/guides/tables.md), [users and access](docs/guides/users-and-access.md), [languages](docs/guides/languages.md), [countries](docs/guides/countries.md) or [releasing](docs/guides/releasing.md). This file does not repeat them.
 
 Step-by-step instructions for bigger tasks are in `.claude/skills/`: [add a feature](.claude/skills/add-feature/SKILL.md), [add a theme](.claude/skills/add-theme/SKILL.md) and [contribute back to the template](.claude/skills/contribute-back/SKILL.md). Follow them even if your tool doesn't load skills by itself.
 
@@ -26,6 +26,7 @@ Step-by-step instructions for bigger tasks are in `.claude/skills/`: [add a feat
 | What a page looks like | `src/views/<names>/` |
 | Pages, forms and who can use them | `src/config/routes.js` |
 | Menu links and icons | `src/config/navigation.js`, `src/config/icons.js` |
+| The church's country, and lists for one country | `src/config/app.js`, `src/config/countries.js`, `src/config/countries/` |
 | Colours, fonts and shapes | `src/views/themes/<theme>.html` |
 | Shared styles | `src/views/layouts/components.html` |
 | Shared parts, such as fields and tables | `src/views/components/` |
@@ -47,6 +48,15 @@ Do only the steps the task needs:
 5. Add a menu link if people need one.
 6. Run `node scripts/generate-erd.js` to update the database diagram.
 7. Tell the user to run `clasp push`, and then `setupDatabase` in the script editor if a model changed.
+
+## Churches in other countries
+
+Local churches in any country copy this app, so don't build in one country's rules or examples.
+
+- **Setting up a copy for a church?** Ask for its country and time zone first, then follow [Settings for your church](README.md#settings-for-your-church).
+- **Read the country from `APP.country`.** Never write `'singapore'` in a controller or view.
+- **Put a country's lists in `src/config/countries/`**, and point to them from `src/config/countries.js`. Everything must still work without one.
+- **Test a change to addresses or schools** with `country` set to `'singapore'` and to `'other'`.
 
 ## Things that are easy to get wrong
 

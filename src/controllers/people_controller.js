@@ -147,7 +147,7 @@ const PeopleController = {
 
     // A school is typed by name. It is found or added when the person is saved.
     attributes.school_id = null;
-    const schoolName = type === 'kid' ? tidyName_(request.params.school) : '';
+    const schoolName = type === 'kid' ? officialSchoolName_(tidyName_(request.params.school)) : '';
     const person = savePerson_(previous, attributes, newAddress_(request.params, previous), schoolName, group, request.params);
     refreshAccess_();
     const view = { label: t_('people.view'), url: urlFor_('people/show', { id: person.id }) };
@@ -271,7 +271,6 @@ function showPersonForm_(record, type) {
     .filter((person) => person.id !== record.id && POSITIONS_.indexOf(person.position) >= lowest && person.status !== 'left')
     .sort(byName_)
     .map((person) => ({ value: person.id, label: `${person.name} (${choiceLabel_('position', person.position)})` }));
-  const schools = School.all().sort(byName_);
   const ministryIds = record.id ? MinistryMembership.where({ person_id: record.id }).map(({ ministry_id }) => ministry_id) : [];
   return render_('people/form', {
     title: t_(record.id ? 'people.edit' : 'people.add'),
@@ -279,8 +278,8 @@ function showPersonForm_(record, type) {
     type,
     leaders,
     ministries: ministriesFor_(type, ministryIds).map(({ id, name }) => ({ id, name, isIn: ministryIds.includes(id) })),
-    schools: schools.map(({ name }) => name),
-    school: (schools.find(({ id }) => id === record.school_id) || { name: '' }).name,
+    schools: type === 'kid' ? schoolSuggestions_() : [],
+    school: (School.find(record.school_id) || { name: '' }).name,
     positions: choicesFor_(Person, 'position').filter(({ value }) => value === record.position || canGivePosition_(value)),
     groups: record.id || type === 'adult' ? null : ConnectGroup.all().filter(({ id, active }) => active && canEditGroup_(id))
       .sort((a, b) => a.code.localeCompare(b.code, 'en', { numeric: true }))

@@ -2,7 +2,7 @@
 
 The database app for Eaglekidz, the children's ministry of GMS Church. It keeps the records of the ministry's people, both kids and ministers: who they are, which Connect Group they belong to and who leads them.
 
-> **Status:** the data models are being planned. The app has sign-in, users and roles so far. Use made-up people until the limits on who sees what are built and tested.
+> **Status:** people, Connect Groups, schools, graduation, ministries and the limits on who sees what are built, and are being tested. Use made-up people until that is done.
 
 ## How the ministry is organised
 
@@ -19,6 +19,19 @@ Read [How Eaglekidz is organised](docs/ministry.md) for the full rules, and the 
 ## One copy for each local GMS
 
 This project is the blueprint for other local GMS churches. Each one gets its own Google Sheet and its own Apps Script project, so their records stay separate. If one Sheet ever holds too much data, a church can be split further, by Team Leader or Coach.
+
+### Settings for your church
+
+Change these in your copy before the first `clasp push`. The blueprint is set up for Singapore.
+
+| Setting | Where |
+|---|---|
+| **Country** | `country` in `src/config/app.js`: `'singapore'`, `'indonesia'` or `'other'`. Outside Singapore, its schools, areas and regions are not suggested. See [Countries](docs/guides/countries.md). |
+| **Time zone** | `timeZone` in `src/appsscript.json`, such as `Asia/Jakarta` |
+| App name | `name` in `src/config/app.js` |
+| Languages | `languages` in `src/config/app.js`. The first is used until someone chooses. |
+| First CG codes | `src/config/groups.js` |
+| Ministries | `src/config/ministries.js` before the first setup, or in the app at any time |
 
 ## Built with
 
@@ -118,9 +131,10 @@ Do this once on each computer. To work on the existing Sheet and script, ask for
    ```
 2. Create a Google Sheet at <https://sheets.new>, then open **Extensions → Apps Script** in it. The **Script ID** is under **Project Settings**. The **Sheet ID** is in the Sheet's URL, between `/d/` and `/edit`.
 3. Run `cp .clasp.json.example .clasp.json` and put both IDs in the new file. Git ignores it.
-4. Run `clasp push`. The first push asks whether to overwrite the manifest (`appsscript.json`). Answer yes.
-5. Reload the script editor, open `setup.gs`, select `setupDatabase` and click **Run**. Approve the permissions Google asks for. It creates the tabs and makes you the first admin.
-6. Choose **Deploy → Test deployments** and open the web app URL. Only people who can edit the script can open this one. Everyone else needs a [release](docs/guides/releasing.md).
+4. Fill in the [settings for your church](#settings-for-your-church).
+5. Run `clasp push`. The first push asks whether to overwrite the manifest (`appsscript.json`). Answer yes.
+6. Reload the script editor, open `setup.gs`, select `setupDatabase` and click **Run**. Approve the permissions Google asks for. It creates the tabs and makes you the first admin.
+7. Choose **Deploy → Test deployments** and open the web app URL. Only people who can edit the script can open this one. Everyone else needs a [release](docs/guides/releasing.md).
 
 ## Daily workflow
 
@@ -160,6 +174,7 @@ If several people are developing at once, give each person their own Sheet and s
 | Add search, filters and sorting to a list | [Tables](docs/guides/tables.md) |
 | Choose who can sign in, and add users | [Users and access](docs/guides/users-and-access.md) |
 | Change text, or add a language | [Languages](docs/guides/languages.md) |
+| Set your country, or add one | [Countries](docs/guides/countries.md) |
 | Publish the app or an update | [Release a new version](docs/guides/releasing.md) |
 | Add a theme | [Add a theme](CONTRIBUTING.md#add-a-theme) |
 | Share an improvement from your app | [Bring a change back](CONTRIBUTING.md#bring-a-change-back-from-your-app) |
@@ -183,7 +198,7 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 │   ├── appsscript.json      # Time zone and who can open the app
 │   ├── main.js              # Entry points for pages and forms
 │   ├── setup.js             # setupDatabase: creates tabs, roles and the first admin
-│   ├── config/              # App name, routes, menu, icons and text in each language
+│   ├── config/              # App name, country, routes, menu, icons and text in each language
 │   ├── core/                # Shared framework code; apps rarely change this
 │   ├── models/              # One file per model, one Sheet tab per model
 │   ├── controllers/         # What each page and form does

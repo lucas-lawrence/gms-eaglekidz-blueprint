@@ -14,7 +14,7 @@ const SchoolsController = {
     const kids = Person.where({ school_id: school.id })
       .map((person) => ({ ...person, groups: labels[person.id] || [] }))
       .sort(byName_);
-    return render_('schools/show', { title: school.name, school, kids });
+    return render_('schools/show', { title: school.name, school, kids, mapUrl: schoolMapUrl_(school) });
   },
 
   add() {
@@ -51,6 +51,11 @@ const SchoolsController = {
     });
   },
 };
+
+/** Searches Google Maps for the school, in the church's country. */
+function schoolMapUrl_({ name }) {
+  return mapSearchUrl_([name, APP.country === 'other' ? '' : choiceLabel_('country', APP.country)].filter(Boolean).join(', '));
+}
 
 /** Removes extra spaces from a typed name. */
 function tidyName_(name) {

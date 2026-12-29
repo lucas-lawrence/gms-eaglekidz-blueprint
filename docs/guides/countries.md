@@ -1,0 +1,41 @@
+# Countries
+
+The app is for churches in any country. Each copy sets its own, and lists for one country, such as Singapore's schools, stay out of the way everywhere else.
+
+## Set your church's country
+
+1. Set `country` in `src/config/app.js` to `'singapore'`, `'indonesia'` or `'other'`.
+2. Set `timeZone` in `src/appsscript.json`, such as `Asia/Jakarta`. The app uses it to know what day it is.
+
+| | `'singapore'` | `'indonesia'` | `'other'` |
+|---|---|---|---|
+| New addresses start with | Singapore | Indonesia | Other |
+| Area suggestions | Singapore's areas, such as Toa Payoh | Areas typed before | Areas typed before |
+| Region (North, East...) | Shown, and filled in from the area | Hidden | Hidden |
+| School suggestions | Preschools to junior colleges, and international schools | Schools already in the app | Schools already in the app |
+
+An address can still be in another country. A region is shown wherever an address in Singapore has one.
+
+**Suggestions are never saved by themselves.** They are in the code, not in the Sheet. A school is added to the Sheet only when someone chooses or types it for a kid, and any other name can be typed.
+
+## Update Singapore's schools
+
+Run this about once a year. It downloads the official names from data.gov.sg:
+
+```bash
+node scripts/update-singapore-schools.js
+```
+
+International schools are not in the official lists. Edit those in `src/config/countries/singapore_international_schools.js`.
+
+## Add a country
+
+For example, Malaysia:
+
+1. Add it to `src/config/countries.js`: `malaysia: { postalCodeDigits: 5 },`
+2. Add its name under `choices.country` in every file in `src/config/locales/`.
+3. Run `node scripts/check-text.js` and `node scripts/generate-erd.js`.
+
+Lists of schools and areas are optional. Put each one in its own file in `src/config/countries/`, and point to it from `countries.js` as Singapore does. An area needs `middle`, its latitude and longitude, but no `region`, because the regions in the app are Singapore's.
+
+Only use a list you may keep and share. Official open data is usually fine. Google Maps doesn't allow its names and addresses to be saved.

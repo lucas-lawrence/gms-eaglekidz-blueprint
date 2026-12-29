@@ -34,7 +34,7 @@
       <?!= field_({ name: 'address_id', label: t_('people.existingAddress'), type: 'select', value: record.address_id, options: addresses, hint: t_(record.address_id ? 'people.addressEditHint' : 'people.addressHint'), wide: true }) ?>
       <? } ?>
       <? if (!record.address_id) { ?>
-      <?!= renderTemplate_('addresses/fields', { record: { country: 'singapore' } }) ?>
+      <?!= renderTemplate_('addresses/fields', { record: { country: APP.country } }) ?>
       <? } ?>
     </div>
   </section>

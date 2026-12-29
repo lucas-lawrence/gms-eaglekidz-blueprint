@@ -63,7 +63,7 @@ erDiagram
 ### Address
 
 - **The area is enough.** Not everyone shares their full address, so the app only needs the area, region, street or postal code.
-- **Areas are written one way.** The app knows Singapore's areas, such as Toa Payoh, and fills in the region: North, North-East, East, West or Central.
+- **Areas are written one way.** For Singapore, the app knows the areas, such as Toa Payoh, and fills in the region: North, North-East, East, West or Central.
 - **Floor and unit** have their own columns and are shown as `#05-123`.
 - **Latitude and longitude** are saved for a future map. They are the middle of the area, or an exact point if someone pastes one. They come from Singapore's open data, because Google only allows its own coordinates to be kept for 30 days.
 - Church addresses don't belong to a person, so they are under "Church places" on the Connect Groups page.
@@ -76,7 +76,7 @@ erDiagram
 - **A guardian is a person linked to a kid.** The relationship is on the link, because someone can be one kid's mother and another kid's aunt. A parent who isn't a minister only needs a name and a WhatsApp number.
 - **Lists show kids and ministers first.** Other adults come last in the People list, and never count as members. The list can show one class, ministers, or parents and guardians. A minister who is a parent is in both.
 - **Memberships have dates.** When a kid moves or a leader changes, the app ends the old row and starts a new one. Nothing is overwritten, so past groups and leaders stay visible.
-- **A school is typed by name.** The app finds the one that is already there, even with other capitals or punctuation, and adds it if it is new. Two entries for the same school can be merged.
+- **A school is typed by name.** The app finds the one that is already there, even with other capitals or punctuation, and adds it if it is new. In Singapore it suggests the official names. See [Countries](guides/countries.md). Two entries for the same school can be merged.
 - **Guardians and addresses are shared.** Siblings link to the same ones. A CG that meets at a kid's home points to the same address, so it is corrected in one place.
 - **The coach is set on the CG.** The CG stays with its Coach when its leader changes. In a small church, this can be a Team Leader or the Pastor.
 - **A position is saved, not worked out from the CGs.** A Coach without a CG is still a Coach. The CGs only show whose groups they are.
