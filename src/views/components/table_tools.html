@@ -5,7 +5,7 @@
     <select class="control" data-table-view aria-label="<?= t_('tables.view') ?>">
       <option value=""><?= t_('tables.all') ?></option>
       <? views.forEach((view) => { ?>
-      <option value="<?= view.value ?>"><?= view.label ?></option>
+      <option value="<?= view.value ?>" <? if (view.value === selected) { ?>selected<? } ?>><?= view.label ?></option>
       <? }); ?>
     </select>
     <?!= icon_('chevronDown') ?>

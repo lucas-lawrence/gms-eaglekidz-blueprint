@@ -52,7 +52,7 @@
         const wanted = view ? view.value : '';
         rows.forEach((row) => {
           const text = row.textContent.toLowerCase();
-          row.hidden = Boolean(wanted && row.dataset.view !== wanted)
+          row.hidden = Boolean(wanted && !(row.dataset.view || '').split(' ').includes(wanted))
             || !words.every((word) => text.includes(word))
             || Boolean(filters && !filters.matches(row));
           /* Never leave a row selected where nobody can see it. */

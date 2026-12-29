@@ -82,14 +82,16 @@ function field_(options) {
  *   tableTools_({
  *     search: 'Search tasks',
  *     views: [{ value: 'open', label: 'Open' }],    // a dropdown that starts on "All"
+ *     selected: 'open',                             // starts on this view instead
  *     columns: true,                                // lets people hide columns marked data-optional
  *   })
  *
- * A view shows the rows whose data-view equals its value. Headings marked
+ * A view shows the rows whose data-view has its value. A row can be in several
+ * views, with a space between them: data-view="open mine". Headings marked
  * data-filterable can be filtered from the search box.
  */
-function tableTools_({ search = t_('tables.search'), views = [], columns = false } = {}) {
-  return renderTemplate_('components/table_tools', { search, views, columns });
+function tableTools_({ search = t_('tables.search'), views = [], selected = '', columns = false } = {}) {
+  return renderTemplate_('components/table_tools', { search, views, selected, columns });
 }
 
 /**

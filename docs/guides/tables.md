@@ -30,7 +30,7 @@ Use only the parts you need:
 | Part | How to add it |
 |---|---|
 | Search | `tableTools_({ search: 'Search tasks' })` |
-| Views | Add `views` to `tableTools_`, and `data-view` with the matching value to each row. They appear in a dropdown that starts on "All". |
+| Views | Add `views` to `tableTools_`, and `data-view` with the matching value to each row. A row can be in several views: `data-view="open mine"`. They appear in a dropdown that starts on "All", or on the view you give as `selected`. |
 | Filters | `data-filterable` on the heading. Clicking the search box then offers that column, with the values found in it and "Is" or "Is not". Best for columns with a few repeated values, such as a status or an owner. If a cell has more than one value, add `data-filter="Red\|Blue"` to it. |
 | Sorting | `data-sort` on the heading. Add `data-value` to a cell to sort by something other than its text, such as a date. |
 | Column picker | `columns: true` in `tableTools_`, and `data-optional` on each heading people may hide. Their choice is not remembered. |
