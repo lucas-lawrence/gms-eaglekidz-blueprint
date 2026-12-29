@@ -242,6 +242,7 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 | "This app isn't allowed to send emails yet" | The owner has not approved every permission. Run `setupDatabase` in the script editor again and tick **all** the boxes Google shows. |
 | "Your Google account can't change this data" | The app isn't running as the Sheet's owner. Check `executeAs` in [Settings](docs/guides/users-and-access.md#settings), then release the app again from the owner's account. |
 | "Setup needed" | Run `setupDatabase` in the script editor. |
+| A change typed into the Sheet doesn't show | Wait 5 minutes, or run `setupDatabase`. The app keeps a [copy of each tab](docs/guides/models.md#copies-of-the-tabs) to be faster. |
 | `defineModel_ is not defined` | Files loaded in the wrong order. Run `clasp push` again; it uploads `core/` before `models/`. |
 | `clasp push` uploads nothing | Check that `rootDir` in `.clasp.json` is `src`, then run `clasp show-file-status`. |
 | Changes appear at `/dev` but not `/exec` | `/exec` only changes when you [release](docs/guides/releasing.md). |

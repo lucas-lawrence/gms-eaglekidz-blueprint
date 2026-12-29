@@ -9,9 +9,27 @@ function namedError_(name, message) {
   return error;
 }
 
+/**
+ * Remembers an answer for the rest of this request: once_('today', () => ...).
+ * Every call to one of Google's services takes time, even a small one.
+ */
+function once_(name, work) {
+  if (!currentRequest_) return work();
+  const answers = currentRequest_.answers = currentRequest_.answers || {};
+  if (!hasOwn_(answers, name)) answers[name] = work();
+  return answers[name];
+}
+
+/** Makes once_ ask again, for one answer or for all of them. */
+function askAgain_(name = null) {
+  if (!currentRequest_ || !currentRequest_.answers) return;
+  if (name) delete currentRequest_.answers[name];
+  else currentRequest_.answers = {};
+}
+
 /** Today in the app's time zone, as '2026-12-29'. */
 function today_() {
-  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  return once_('today', () => Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'));
 }
 
 /** What makes two names the same: "St. Hilda's" and "st hildas" are one. */

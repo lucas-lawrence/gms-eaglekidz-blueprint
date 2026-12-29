@@ -1,4 +1,6 @@
 let lockHeld_ = false;
+/** The tabs that were changed while the lock is held. */
+let changedTables_ = new Set();
 
 /** Runs a change while no other request can write. Calls can be nested. */
 function withLock_(callback) {
@@ -7,7 +9,9 @@ function withLock_(callback) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000); // Throws if another write takes longer than 10 seconds.
   lockHeld_ = true;
+  changedTables_ = new Set();
   forgetTables_(); // Someone else may have saved while this waited.
+  askAgain_();
   try {
     return callback();
   } finally {
@@ -15,7 +19,11 @@ function withLock_(callback) {
     try {
       SpreadsheetApp.flush(); // Save everything before the next writer starts.
     } finally {
-      lock.releaseLock();
+      try {
+        dropTableCopies_(changedTables_); // Only after the save, or someone could copy the old rows again.
+      } finally {
+        lock.releaseLock();
+      }
     }
   }
 }
@@ -36,7 +44,7 @@ function findTab_(table) {
 function readTable_(model) {
   const remembered = currentRequest_ && (currentRequest_.tables = currentRequest_.tables || {});
   if (!remembered) return readTableNow_(model);
-  if (!hasOwn_(remembered, model.table)) remembered[model.table] = readTableNow_(model);
+  if (!hasOwn_(remembered, model.table)) remembered[model.table] = readTableOrCopy_(model);
   const { sheet, headers, rows } = remembered[model.table];
   // Copies, so that changing a record in the code can't change what is remembered.
   return { sheet, headers, rows: rows.map(({ rowNumber, record }) => ({ rowNumber, record: { ...record } })) };
@@ -44,6 +52,8 @@ function readTable_(model) {
 
 /** Makes the next read go to the Sheet again, for one tab or for all of them. */
 function forgetTables_(table = null) {
+  if (table && lockHeld_) changedTables_.add(table);
+  askAgain_('table copies');
   if (!currentRequest_ || !currentRequest_.tables) return;
   if (table) delete currentRequest_.tables[table];
   else currentRequest_.tables = {};
@@ -51,6 +61,7 @@ function forgetTables_(table = null) {
 
 /** Reads a tab in one call. Rows without an id are skipped. */
 function readTableNow_(model) {
+  if (currentRequest_) currentRequest_.sheetReads = (currentRequest_.sheetReads || 0) + 1;
   const sheet = findTab_(model.table);
   if (!sheet) throw namedError_('SetupError', `Tab "${model.table}" is missing. Run setupDatabase.`);
 
@@ -98,7 +109,8 @@ function fromCell_(type, cell) {
   if (type === 'number') return Number.isFinite(Number(cell)) ? Number(cell) : null;
   if (type === 'date' && typeof cell.getTime === 'function') {
     // Sheets stores a day as midnight in the Sheet's own time zone.
-    return Utilities.formatDate(cell, SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+    const timeZone = once_('sheet time zone', () => SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone());
+    return once_(`day:${cell.getTime()}`, () => Utilities.formatDate(cell, timeZone, 'yyyy-MM-dd'));
   }
   if (type === 'phone') return phoneFromCell_(cell);
   if (type === 'datetime') {

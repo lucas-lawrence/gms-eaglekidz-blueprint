@@ -26,6 +26,7 @@ function setupDatabase() {
     if (APP.requireUser !== false) setupAccess_(email);
     if (!Ministry.all().length) Ministry.createAll(FIRST_MINISTRIES);
     models.forEach((model) => trimTab_(model.table));
+    models.forEach((model) => forgetTables_(model.table)); // Rows typed by hand may have changed.
   });
   console.log('Database is ready.');
 }

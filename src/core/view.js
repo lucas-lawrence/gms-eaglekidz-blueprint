@@ -7,7 +7,8 @@
  */
 function render_(view, data = {}) {
   const title = data.title ? `${data.title} | ${APP.name}` : APP.name;
-  const content = renderTemplate_(view, data);
+  currentRequest_.fields = [];
+  const content = placeFields_(renderTemplate_(view, data));
   const { page, user } = currentRequest_;
   const html = renderTemplate_('layouts/application', {
     content,
@@ -16,11 +17,19 @@ function render_(view, data = {}) {
     newLanguage: currentRequest_.newLanguage,
     mainMenu: menuFor_(NAVIGATION.main, user),
     footerMenu: menuFor_(NAVIGATION.footer, user),
+    loadTime: loadTimeText_(),
   });
 
   return HtmlService.createHtmlOutput(html)
     .setTitle(title)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/** How long the page took, for admins and only on the test link that ends in /dev. */
+function loadTimeText_() {
+  const { user, startedAt, sheetReads = 0 } = currentRequest_;
+  if (!startedAt || !user || user.role !== 'admin' || !appUrl_().endsWith('/dev')) return '';
+  return t_('footer.loadTime', { seconds: ((Date.now() - startedAt) / 1000).toFixed(1), tabs: sheetReads });
 }
 
 /** Renders one view file to an HTML string, without the layout. */
@@ -72,7 +81,30 @@ function field_(options) {
   if (typeof settings.value.getTime === 'function') {
     settings.value = Utilities.formatDate(settings.value, Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm");
   }
-  return renderTemplate_('components/field', { ...settings, id: `field-${settings.name}` });
+  const field = { ...settings, id: options.id || `field-${settings.name}` };
+  const fields = currentRequest_ && currentRequest_.fields;
+  if (!fields) return renderTemplate_('components/fields', { fields: [field], mark: '' });
+  fields.push(field);
+  return `${fieldMark_()}${fields.length - 1};`;
+}
+
+/** Text that stands for a field until placeFields_ runs. Nobody can guess it, so nobody can type one. */
+function fieldMark_() {
+  return once_('field mark', () => `field-${Utilities.getUuid()}-`);
+}
+
+/** Makes all the fields that a view printed, and puts each one in its place. */
+function placeFields_(content) {
+  const { fields } = currentRequest_;
+  currentRequest_.fields = null;
+  if (!fields.length) return content;
+  const mark = fieldMark_();
+  const made = renderTemplate_('components/fields', { fields, mark }).split(mark);
+  return content.split(mark).map((part, index) => {
+    if (!index) return part;
+    const end = part.indexOf(';');
+    return made[Number(part.slice(0, end))] + part.slice(end + 1);
+  }).join('');
 }
 
 /**

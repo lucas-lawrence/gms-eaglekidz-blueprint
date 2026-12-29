@@ -1,4 +1,5 @@
-<!-- One form field. Print it with field_() from src/core/view.js. -->
+<!-- Form fields. Print one with field_() from src/core/view.js. All the fields of a page are made here in one go, because opening this file for each one is slow. -->
+<? fields.forEach(({ id, type, name, label, value, hint, error, required, wide, options, suggestions, autocomplete, inputmode }) => { ?>
 <? const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' '); ?>
 <? const isDate = type === 'date' || type === 'datetime'; ?>
 <div class="field <?= wide ? 'wide' : '' ?>" data-field="<?= name ?>" data-label="<?= label ?>">
@@ -46,3 +47,4 @@
   <? if (hint) { ?><span class="hint" id="<?= id ?>-hint"><?= hint ?></span><? } ?>
   <? if (error) { ?><span class="field-error" id="<?= id ?>-error"><?= error ?></span><? } ?>
 </div>
+<?= mark ?><? }); ?>

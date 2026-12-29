@@ -7,7 +7,7 @@ function handleRequest_(event) {
   const page = params.page || DEFAULT_PAGE;
   // Set only when the page was opened from a language link.
   const newLanguage = isLanguage_(params.lang) ? params.lang : '';
-  currentRequest_ = { page, params, user: null, language: newLanguage, newLanguage };
+  currentRequest_ = { page, params, user: null, language: newLanguage, newLanguage, startedAt: Date.now() };
 
   try {
     // Anything except an explicit false keeps the check on.
@@ -35,6 +35,8 @@ function handleRequest_(event) {
       return render_('errors/setup_needed', { title: t_('errors.setup') });
     }
     return render_('errors/server_error', { title: t_('errors.server') });
+  } finally {
+    saveTableCopies_();
   }
 }
 
@@ -85,5 +87,9 @@ function urlFor_(page, params = {}) {
   const query = Object.entries({ page, ...lang, ...params })
     .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
     .join('&');
-  return `${ScriptApp.getService().getUrl()}?${query}`;
+  return `${appUrl_()}?${query}`;
+}
+
+function appUrl_() {
+  return once_('app url', () => ScriptApp.getService().getUrl());
 }

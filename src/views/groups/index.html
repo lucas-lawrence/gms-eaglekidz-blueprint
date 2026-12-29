@@ -28,7 +28,7 @@
           <td data-value="<?= group.started_on || '' ?>"><?= display_('date', group.started_on) ?></td>
           <td data-value="<?= group.health.multipliedOn || '' ?>"><?= display_('date', group.health.multipliedOn) ?></td>
           <td class="number"><?= group.health.months === null ? '' : group.health.months ?></td>
-          <td data-filter="<?= group.active ? healthFilter_(group) : '' ?>"><? if (group.active) { ?><?!= renderTemplate_('groups/health', { health: group.health, ready: group.ready }) ?><? } ?></td>
+          <td data-filter="<?= group.active ? healthFilter_(group) : '' ?>"><? if (group.active) { ?><span class="badge <?= { healthy: 'success', due: 'danger' }[group.health.status] || '' ?>"><?= t_(`groups.health.${group.health.status}`) ?></span> <? if (group.ready) { ?><span class="badge"><?= t_('groups.ready.short') ?></span><? } ?><? } ?></td>
           <td><span class="badge <?= group.active ? 'success dot' : 'dot-open' ?>"><?= t_(group.active ? 'groups.active' : 'groups.closed') ?></span></td>
         </tr>
         <? }); ?>

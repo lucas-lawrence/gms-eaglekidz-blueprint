@@ -100,6 +100,10 @@ const Task = defineModel_('Task', {
 
 A page reads each tab only once and remembers it until something is saved there. Calls such as `find` are therefore quick after the first one, but the app still goes through every row, so look records up in an object inside a long loop.
 
+### Copies of the tabs
+
+Reading the Sheet is the slowest part of a page, so the app keeps a copy of each tab in Google's script cache for 5 minutes (`src/core/table_copies.js`). Saving in the app replaces the copy at once. Something typed straight into the Sheet can take up to 5 minutes to show, or run `setupDatabase` to see it now. The `users` tab is never copied, so taking away someone's access there works at once. Only this app's own script can read the copies.
+
 Use `createAll`, `updateAll` and `deleteAll` instead of saving inside a loop. The app then reads the tab once, not once for every record.
 
 If a value is invalid, `create` and `update` save nothing and throw a `ValidationError`. Its `errors` property lists the problem for each column.

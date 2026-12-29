@@ -58,7 +58,7 @@
     </header>
     <main><?!= content ?></main>
     <footer>
-      <span><?= APP.name ?></span>
+      <span><?= APP.name ?><? if (loadTime) { ?> · <?= loadTime ?><? } ?></span>
       <? if (footerMenu.length) { ?>
       <nav aria-label="<?= t_('menu.footer') ?>">
         <? footerMenu.forEach((item) => { ?>
@@ -73,12 +73,12 @@
         return text.replace(/\{(\w+)\}/g, (match, name) => (name in values ? values[name] : match));
       }
     </script>
-    <?!= renderTemplate_('components/select') ?>
-    <?!= renderTemplate_('components/date_picker') ?>
+    <? /* Only the scripts this page needs. The date picker also uses the dropdown. */ ?>
+    <?!= /<select|data-date-picker/.test(content) ? renderTemplate_('components/select') : '' ?>
+    <?!= content.includes('data-date-picker') ? renderTemplate_('components/date_picker') : '' ?>
     <?!= content.includes('data-phone') ? renderTemplate_('components/phone') : '' ?>
     <?!= renderTemplate_('components/form') ?>
-    <?!= renderTemplate_('components/table_filters') ?>
-    <?!= renderTemplate_('components/table') ?>
+    <?!= content.includes('<table') ? renderTemplate_('components/table_filters') + renderTemplate_('components/table') : '' ?>
     <script>
       <? if (newLanguage) { ?>
       /* Remember the language this page was opened in. Links then no longer need to carry it. */
@@ -110,6 +110,19 @@
         }));
         device.addEventListener('change', showCurrent);
         showCurrent();
+      })();
+
+      /* A line at the top while the next page loads, because Google takes a moment. */
+      (function () {
+        const root = document.documentElement;
+        document.addEventListener('click', (event) => {
+          const link = event.target.closest('a[href]');
+          const isNewTab = event.ctrlKey || event.metaKey || event.shiftKey || (link && link.target === '_blank');
+          if (!link || isNewTab || event.defaultPrevented || link.getAttribute('href').startsWith('#')) return;
+          root.classList.add('loading');
+          setTimeout(() => root.classList.remove('loading'), 15000); /* In case the visitor stops it. */
+        });
+        window.addEventListener('pageshow', () => root.classList.remove('loading'));
       })();
 
       /* Menu button on phones. */

@@ -177,12 +177,13 @@ function removeOldSignIns_() {
 
 /** A visitor's accounts that have not expired, and which one they are using. */
 function signIns_(visitor) {
-  const saved = readJson_(PropertiesService.getScriptProperties().getProperty(`sign-in:${visitor}`)) || {};
+  const saved = readJson_(once_(`sign-in:${visitor}`, () => PropertiesService.getScriptProperties().getProperty(`sign-in:${visitor}`))) || {};
   const accounts = (saved.accounts || []).filter((account) => account.expires > Date.now());
   return { current: saved.current || null, accounts };
 }
 
 function saveSignIns_(visitor, signIns) {
+  askAgain_(`sign-in:${visitor}`);
   const store = PropertiesService.getScriptProperties();
   if (signIns.accounts.length) store.setProperty(`sign-in:${visitor}`, JSON.stringify(signIns));
   else store.deleteProperty(`sign-in:${visitor}`);
@@ -221,7 +222,7 @@ function visitorKey_() {
   const key = Session.getTemporaryActiveUserKey();
   // Without a key, every such visitor would share one sign-in.
   if (!key) throw refusal_(t_('signIn.noGoogleAccount'));
-  return digest_(key);
+  return once_(`visitor:${key}`, () => digest_(key));
 }
 
 /** Six digits from Google's secure random ids. Math.random can be predicted. */
