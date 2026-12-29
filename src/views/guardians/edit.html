@@ -1,0 +1,23 @@
+<div class="page-header">
+  <h1><?= guardianName ?></h1>
+  <p class="muted"><?= t_('guardians.forKid', { name: kidName }) ?></p>
+</div>
+<form class="card form" data-form="guardians/save">
+  <input type="hidden" name="id" value="<?= link.id ?>">
+  <div class="form-grid">
+    <?!= field_({ name: 'relationship', label: t_('columns.relationship'), type: 'select', value: link.relationship, required: true, options: choicesFor_(Guardianship, 'relationship'), hint: t_('guardians.relationshipHint', { name: kidName }) }) ?>
+    <? if (!link.main) { ?>
+    <?!= field_({ name: 'main', label: t_('guardians.main'), type: 'toggle', hint: t_('guardians.mainHint') }) ?>
+    <? } ?>
+  </div>
+  <? if (link.main) { ?><p class="muted"><?= t_('guardians.isMain') ?></p><? } ?>
+  <div class="row">
+    <button class="button primary" type="submit"><?= t_('common.save') ?></button>
+    <a class="button" href="<?= urlFor_('people/show', { id: link.kid_id }) ?>"><?= t_('common.cancel') ?></a>
+  </div>
+</form>
+<form class="card form" data-form="guardians/remove">
+  <input type="hidden" name="id" value="<?= link.id ?>">
+  <p><?= t_('guardians.removeHelp', { guardian: guardianName, kid: kidName }) ?></p>
+  <div class="row"><button class="button danger" type="submit"><?= t_('guardians.remove') ?></button></div>
+</form>

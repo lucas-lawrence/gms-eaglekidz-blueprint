@@ -1,0 +1,22 @@
+<div class="page-header">
+  <h1><?= t_('guardians.add') ?></h1>
+  <p class="muted"><?= t_('guardians.forKid', { name: kid.name }) ?></p>
+</div>
+<form class="card form" data-form="guardians/create">
+  <input type="hidden" name="kid_id" value="<?= kid.id ?>">
+  <div class="form-grid">
+    <? if (people.length) { ?>
+    <?!= field_({ name: 'guardian_id', label: t_('guardians.existing'), type: 'select', options: people, hint: t_('guardians.existingHint'), wide: true }) ?>
+    <? } ?>
+    <?!= field_({ name: 'name', label: t_('guardians.newName'), required: !people.length }) ?>
+    <?!= field_({ name: 'whatsapp', label: t_('columns.whatsapp'), type: 'phone', required: !people.length && isFirst }) ?>
+    <?!= field_({ name: 'relationship', label: t_('columns.relationship'), type: 'select', required: true, options: choicesFor_(Guardianship, 'relationship'), hint: t_('guardians.relationshipHint', { name: kid.name }) }) ?>
+    <? if (!isFirst) { ?>
+    <?!= field_({ name: 'main', label: t_('guardians.main'), type: 'toggle', hint: t_('guardians.mainHint') }) ?>
+    <? } ?>
+  </div>
+  <div class="row">
+    <button class="button primary" type="submit"><?= t_('common.save') ?></button>
+    <a class="button" href="<?= urlFor_('people/show', { id: kid.id }) ?>"><?= t_('common.cancel') ?></a>
+  </div>
+</form>

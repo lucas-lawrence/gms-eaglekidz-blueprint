@@ -1,6 +1,6 @@
 # Planned data model
 
-> **This is a proposal. Nothing here has been built yet.** The [database diagram](erd.md) shows what exists now. Read [How Eaglekidz is organised](ministry.md) first for the terms.
+> **`Person`, `Guardianship` and `Address` are built. The rest is a proposal.** The [database diagram](erd.md) shows what exists now. Read [How Eaglekidz is organised](ministry.md) first for the terms.
 
 ```mermaid
 erDiagram
@@ -28,7 +28,7 @@ erDiagram
 |---|---|---|
 | `Person` | A kid, a minister or another adult, such as a parent | See the next table |
 | `Guardianship` | One guardian of one kid | kid, guardian, relationship, main guardian (yes or no) |
-| `Address` | A place | label, street, unit, area, postal code, map link, notes |
+| `Address` | A place: a home, the church, the church office or another place | See below |
 | `ConnectGroup` | A CG | name, class, coach, usual meeting place, meeting day and time, active |
 | `GroupMembership` | One person's time in one CG | person, CG, role (member, leader or tandem), start date, end date |
 | `Meeting` | One CG meeting | CG, date, address if it wasn't the usual place |
@@ -58,6 +58,14 @@ erDiagram
 | Followed up by | Points to another `Person`. For a Coach or Team Leader, this is who leads them. Not used for a CG Leader, whose CG already has a coach. |
 | Status | Active, graduated to AOG, or left, with the date it changed |
 | Notes | |
+
+### Address
+
+- **The area is enough.** Not everyone shares their full address, so the app only needs the area, region, street or postal code.
+- **Areas are written one way.** The app knows Singapore's areas, such as Toa Payoh, and fills in the region: North, North-East, East, West or Central.
+- **Floor and unit** have their own columns and are shown as `#05-123`.
+- **Latitude and longitude** are saved for a future map. They are the middle of the area, or an exact point if someone pastes one. They come from Singapore's open data, because Google only allows its own coordinates to be kept for 30 days.
+- Church addresses don't belong to a person, so they get their own page together with Connect Groups.
 
 **Worked out, not stored:** age, current CG, and number of CG meetings attended. They are always up to date this way.
 
@@ -134,7 +142,7 @@ For a shared account, the app can't tell who made a change. Each one should have
 
 1. Sign-in with an emailed code (done in v0.1.0)
 2. Switching between English and Bahasa Indonesia (built)
-3. `Address`, `Person` and `Guardianship`
+3. `Address`, `Person` and `Guardianship` (built, for admins only; the exceptions with a reason come with step 6)
 4. `ConnectGroup` and `GroupMembership`, with moving a kid, changing a leader and the Graduate button
 5. Limits on who sees what, tested before any real records are added
 6. `CourseRecord`, `Meeting` and `Attendance`, then the position rules that depend on them

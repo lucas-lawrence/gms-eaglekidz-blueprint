@@ -12,6 +12,15 @@
 const ROUTES = {
   'home': (request) => HomeController.index(request),
   'sign-in': (request) => SignInController.index(request),
+  'people': { roles: ['admin'], action: (request) => PeopleController.index(request) },
+  'people/adults': { roles: ['admin'], action: (request) => PeopleController.adults(request) },
+  'people/show': { roles: ['admin'], action: (request) => PeopleController.show(request) },
+  'people/new': { roles: ['admin'], action: (request) => PeopleController.add(request) },
+  'people/edit': { roles: ['admin'], action: (request) => PeopleController.edit(request) },
+  'guardians/new': { roles: ['admin'], action: (request) => GuardiansController.add(request) },
+  'guardians/edit': { roles: ['admin'], action: (request) => GuardiansController.edit(request) },
+  'addresses/new': { roles: ['admin'], action: (request) => AddressesController.add(request) },
+  'addresses/edit': { roles: ['admin'], action: (request) => AddressesController.edit(request) },
   'users': { roles: ['admin'], action: (request) => UsersController.index(request) },
   'users/show': { roles: ['admin'], action: (request) => UsersController.show(request) },
   'users/new': { roles: ['admin'], action: (request) => UsersController.add(request) },
@@ -33,6 +42,11 @@ const FORMS = {
   'sign-in/check': { signedOut: true, action: (request) => SignInController.check(request) },
   'sign-in/switch': { signedOut: true, action: (request) => SignInController.switchTo(request) },
   'sign-in/out': { signedOut: true, action: (request) => SignInController.signOut(request) },
+  'people/save': { roles: ['admin'], action: (request) => PeopleController.save(request) },
+  'guardians/create': { roles: ['admin'], action: (request) => GuardiansController.create(request) },
+  'guardians/save': { roles: ['admin'], action: (request) => GuardiansController.save(request) },
+  'guardians/remove': { roles: ['admin'], action: (request) => GuardiansController.remove(request) },
+  'addresses/save': { roles: ['admin'], action: (request) => AddressesController.save(request) },
   'users/save': { roles: ['admin'], action: (request) => UsersController.save(request) },
 };
 

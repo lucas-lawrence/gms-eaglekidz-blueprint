@@ -6,7 +6,62 @@ Each box is a model and a tab in the Sheet. To update this file after changing a
 
 ```mermaid
 erDiagram
+    PERSON ||--o{ GUARDIANSHIP : "kid"
+    PERSON ||--o{ GUARDIANSHIP : "guardian"
+    ADDRESS |o--o{ PERSON : has
+    PERSON |o--o{ PERSON : "followed up by"
     ROLE ||--o{ USER : has
+    ADDRESS {
+        string id PK
+        string name "required"
+        string place_type "required"
+        string country "required"
+        string area
+        string region
+        string street
+        string building
+        string floor
+        string unit
+        string postal_code
+        number latitude
+        number longitude
+        boolean location_is_exact
+        string notes
+        datetime created_at
+        datetime updated_at
+    }
+    GUARDIANSHIP {
+        string id PK
+        string kid_id FK "required"
+        string guardian_id FK "required"
+        string relationship "required"
+        boolean main
+        datetime created_at
+        datetime updated_at
+    }
+    PERSON {
+        string id PK
+        string name "required"
+        string type "required"
+        date born_on
+        string gender
+        phone whatsapp
+        string address_id FK
+        string school
+        string grade
+        string class
+        string position
+        string followed_up_by_id FK
+        string nij UK
+        boolean water_baptised
+        date water_baptised_on
+        boolean holy_spirit_baptised
+        string status "required"
+        date status_on
+        string notes
+        datetime created_at
+        datetime updated_at
+    }
     ROLE {
         string id PK
         string name UK "required"

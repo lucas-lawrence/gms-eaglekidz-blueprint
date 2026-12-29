@@ -5,6 +5,7 @@
 const NAVIGATION = {
   main: [
     { page: 'home', label: 'menu.home', icon: 'home' },
+    { page: 'people', label: 'menu.people', icon: 'smile' },
     { page: 'users', label: 'menu.users', icon: 'users' },
   ],
   footer: [

@@ -1,0 +1,63 @@
+<div class="page-header">
+  <h1><?= person.name ?></h1>
+  <p class="muted"><?= [['type', person.type], ['class', person.class], ['position', person.position]].map(([column, value]) => choiceLabel_(column, value)).filter(Boolean).join(' · ') ?></p>
+  <div class="page-actions"><a class="button primary" href="<?= urlFor_('people/edit', { id: person.id }) ?>"><?= t_('common.edit') ?></a></div>
+</div>
+
+<? if (person.type === 'kid' || guardians.length) { ?>
+<section class="section">
+  <h2 class="section-label"><?= t_('guardians.title') ?></h2>
+  <? if (!guardians.length) { ?>
+  <p class="message danger"><?= t_('guardians.none') ?></p>
+  <? } else { ?>
+  <div class="table-card">
+    <table>
+      <thead><tr><th><?= t_('columns.name') ?></th><th><?= t_('columns.relationship') ?></th><th><?= t_('columns.whatsapp') ?></th><th><span class="visually-hidden"><?= t_('common.actions') ?></span></th></tr></thead>
+      <tbody>
+        <? guardians.forEach((link) => { ?>
+        <tr class="clickable">
+          <td><a class="row-link" href="<?= urlFor_('people/show', { id: link.person.id }) ?>"><?= link.person.name ?></a> <? if (link.main) { ?><span class="badge success"><?= t_('guardians.main') ?></span><? } ?></td>
+          <td><?= choiceLabel_('relationship', link.relationship) ?></td>
+          <td class="phone-number"><?= display_('phone', link.person.whatsapp) ?></td>
+          <td class="number"><a class="icon-button" href="<?= urlFor_('guardians/edit', { id: link.id }) ?>" aria-label="<?= t_('guardians.editNamed', { name: link.person.name }) ?>" title="<?= t_('common.edit') ?>"><?!= icon_('pencil') ?></a></td>
+        </tr>
+        <? }); ?>
+      </tbody>
+    </table>
+  </div>
+  <? } ?>
+  <? if (person.type === 'kid') { ?>
+  <div class="row"><a class="button" href="<?= urlFor_('guardians/new', { kid: person.id }) ?>"><?!= icon_('plus') ?><?= t_('guardians.add') ?></a></div>
+  <? } ?>
+</section>
+<? } ?>
+
+<? if (kids.length) { ?>
+<section class="section">
+  <h2 class="section-label"><?= t_('guardians.of') ?></h2>
+  <?!= details_(kids.map((link) => ({ label: choiceLabel_('relationship', link.relationship), value: link.person.name, url: urlFor_('people/show', { id: link.person.id }) }))) ?>
+</section>
+<? } ?>
+
+<section class="section">
+  <h2 class="section-label"><?= t_('people.details') ?></h2>
+  <?!= details_(rows) ?>
+</section>
+
+<section class="section">
+  <h2 class="section-label"><?= t_('columns.address') ?></h2>
+  <? if (address) { ?>
+  <?!= details_([{ label: address.name, value: addressText_(address) }, { label: t_('columns.notes'), value: address.notes }].filter((row) => row.value)) ?>
+  <div class="row">
+    <a class="button" href="<?= mapUrl_(address) ?>" target="_blank" rel="noopener"><?= t_('addresses.openMap') ?></a>
+    <a class="button" href="<?= urlFor_('addresses/edit', { id: address.id, person: person.id }) ?>"><?= t_('addresses.edit') ?></a>
+  </div>
+  <? } else { ?>
+  <p class="muted"><?= t_('addresses.none') ?></p>
+  <div class="row"><a class="button" href="<?= urlFor_('addresses/new', { person: person.id }) ?>"><?!= icon_('plus') ?><?= t_('addresses.add') ?></a></div>
+  <? } ?>
+</section>
+
+<div class="row">
+  <a class="button" href="<?= urlFor_(person.type === 'adult' ? 'people/adults' : 'people') ?>"><?= t_('people.back') ?></a>
+</div>

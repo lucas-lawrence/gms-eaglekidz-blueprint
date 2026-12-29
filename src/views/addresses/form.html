@@ -1,0 +1,29 @@
+<div class="page-header">
+  <h1><?= t_(record.id ? 'addresses.edit' : 'addresses.add') ?></h1>
+  <p class="muted"><?= t_('addresses.forPerson', { name: person.name }) ?> <?= t_('addresses.areaIsEnough') ?></p>
+</div>
+<? if (sharedBy.length) { ?>
+<p class="message"><?= t_('addresses.shared', { names: sharedBy.join(', ') }) ?></p>
+<? } ?>
+<form class="card form" data-form="addresses/save">
+  <input type="hidden" name="id" value="<?= record.id || '' ?>">
+  <input type="hidden" name="person_id" value="<?= person.id ?>">
+  <div class="form-grid">
+    <?!= field_({ name: 'name', label: t_('addresses.name'), value: record.name || t_('addresses.home', { name: person.name }), required: true, hint: t_('addresses.nameHint'), wide: true }) ?>
+    <?!= field_({ name: 'place_type', label: t_('columns.place_type'), type: 'select', value: record.place_type, required: true, options: choicesFor_(Address, 'place_type') }) ?>
+    <?!= field_({ name: 'country', label: t_('columns.country'), type: 'select', value: record.country, required: true, options: choicesFor_(Address, 'country') }) ?>
+    <?!= field_({ name: 'area', label: t_('columns.area'), value: record.area, suggestions: Object.values(SINGAPORE_AREAS).flatMap(Object.keys).sort(), hint: t_('addresses.areaHint') }) ?>
+    <?!= field_({ name: 'region', label: t_('columns.region'), type: 'select', value: record.region, options: choicesFor_(Address, 'region'), hint: t_('addresses.regionHint') }) ?>
+    <?!= field_({ name: 'street', label: t_('columns.street'), value: record.street, hint: t_('addresses.streetHint'), wide: true }) ?>
+    <?!= field_({ name: 'floor', label: t_('columns.floor'), value: record.floor, hint: t_('addresses.floorHint') }) ?>
+    <?!= field_({ name: 'unit', label: t_('columns.unit'), value: record.unit, hint: t_('addresses.unitHint') }) ?>
+    <?!= field_({ name: 'building', label: t_('columns.building'), value: record.building }) ?>
+    <?!= field_({ name: 'postal_code', label: t_('columns.postal_code'), value: record.postal_code, inputmode: 'numeric' }) ?>
+    <?!= field_({ name: 'point', label: t_('addresses.point'), value: record.location_is_exact ? `${record.latitude}, ${record.longitude}` : '', hint: t_('addresses.pointHint') }) ?>
+    <?!= field_({ name: 'notes', label: t_('columns.notes'), type: 'textarea', value: record.notes, wide: true }) ?>
+  </div>
+  <div class="row">
+    <button class="button primary" type="submit"><?= t_('common.save') ?></button>
+    <a class="button" href="<?= urlFor_('people/show', { id: person.id }) ?>"><?= t_('common.cancel') ?></a>
+  </div>
+</form>
