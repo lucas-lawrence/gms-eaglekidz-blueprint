@@ -31,12 +31,17 @@ function cleanEmail_(email) {
   return String(email || '').trim().toLowerCase();
 }
 
+/** Whether this link doesn't have a page at all: see `demo` and `devOnly` in src/config/routes.js. */
+function isLeftOut_(route) {
+  return (APP.demo === true && route.demo === false) || (route.devOnly === true && !isDevLink_());
+}
+
 /**
  * Checks who may open a page or form. `roles` lists the roles that always may.
  * `allow` is a function that decides for everyone else who is signed in.
  */
 function canOpen_(route, user) {
-  if (isClosedInDemo_(route)) return false;
+  if (isLeftOut_(route)) return false;
   const { roles, allow } = route;
   if (!roles && !allow) return true;
   if (!user) return false;

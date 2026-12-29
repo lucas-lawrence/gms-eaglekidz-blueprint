@@ -22,7 +22,7 @@ function handleRequest_(event) {
     }
 
     // Own keys only, so ?page=constructor is a 404 and not a built-in property.
-    if (!hasOwn_(ROUTES, page) || isClosedInDemo_(ROUTES[page])) {
+    if (!hasOwn_(ROUTES, page) || isLeftOut_(ROUTES[page])) {
       return render_('errors/not_found', { title: t_('errors.notFound') });
     }
 
@@ -98,4 +98,9 @@ function urlFor_(page, params = {}) {
 
 function appUrl_() {
   return once_('app url', () => ScriptApp.getService().getUrl());
+}
+
+/** Whether this is the test link, which only people who can edit the script can open. */
+function isDevLink_() {
+  return appUrl_().endsWith('/dev');
 }

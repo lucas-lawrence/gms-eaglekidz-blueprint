@@ -7,7 +7,7 @@ The link at the top of the [README](../../README.md) opens a public demo. Anyone
 | Sign-in | None. No Google account is needed. |
 | What people see | What an admin sees, but only the example records. |
 | Forms | They open, but every one is refused by the server, so nothing is saved. |
-| Users, Example data and sign-in pages | They don't exist: "Page not found". |
+| Users, Example data, sign-in and style guide pages | They don't exist: "Page not found". |
 | Language | People can switch it. The choice isn't remembered. |
 
 **Real records never show, even if they are in the same Sheet.** Only records added with **Users → Example data** are shown. Links from them to real records are left empty. Without example data, the demo is empty.

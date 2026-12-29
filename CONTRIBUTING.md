@@ -36,7 +36,7 @@ A theme is one file of colours, fonts and shapes. The layout and components are 
 1. Copy `src/views/themes/floating-pill.html` to `src/views/themes/<your-theme>.html`.
 2. Change the values, but keep every variable name. Colours are written as `light-dark(light value, dark value)`. Update the comment at the top to describe the look. Then run `node scripts/check-theme.js <your-theme>`, which finds missing variables and colours that are hard to read.
 3. Set `theme: '<your-theme>'` in `src/config/app.js` and run `clasp push`.
-4. Open the app with `?page=styleguide` at the end of the URL. It shows every component.
+4. Open the test link, which ends in `/dev`, with `?page=styleguide` after it. It shows every component.
 5. Take a screenshot of the style guide in light mode and in dark mode, using the switch in the header. Save them as `docs/themes/<your-theme>-light.png` and `docs/themes/<your-theme>-dark.png`. Hide or replace any real names and emails.
 6. Add your theme to the [theme gallery](docs/themes/README.md), using the same headings as the others.
 7. Set `theme` back to `'floating-pill'` and open a pull request.

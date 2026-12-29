@@ -11,11 +11,6 @@ function demoVisitor_() {
   return { id: 'demo', name: '', email: '', person_id: null, role: 'admin', active: true };
 }
 
-/** Whether a page is left out of the demo, with `demo: false` in src/config/routes.js. */
-function isClosedInDemo_(route) {
-  return APP.demo === true && route.demo === false;
-}
-
 /**
  * Leaves out every row that isn't an example record. A row that links records, such
  * as a membership, needs all of its records to be examples. Users never are.

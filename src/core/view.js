@@ -28,7 +28,7 @@ function render_(view, data = {}) {
 /** How long the page took, for admins and only on the test link that ends in /dev. */
 function loadTimeText_() {
   const { user, startedAt, sheetReads = 0 } = currentRequest_;
-  if (!startedAt || !user || user.role !== 'admin' || !appUrl_().endsWith('/dev')) return '';
+  if (!startedAt || !user || user.role !== 'admin' || !isDevLink_()) return '';
   return t_('footer.loadTime', { seconds: ((Date.now() - startedAt) / 1000).toFixed(1), tabs: sheetReads });
 }
 

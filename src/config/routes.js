@@ -13,6 +13,7 @@ const LEADERS_ = { roles: ['admin'], allow: () => access_().isLeader };
  * let others in by a rule, add { allow: (user) => true or false }.
  *
  * `demo: false` leaves a page out of the public demo, because it is about accounts.
+ * `devOnly: true` leaves it out of every released app, so only the test link has it.
  *
  * Keep the `(request) =>` wrapper. Apps Script loads files one after another,
  * so a controller may not exist yet when this file is read.
@@ -54,7 +55,7 @@ const ROUTES = {
   'users/new': { ...ADMINS_, demo: false, action: (request) => UsersController.add(request) },
   'users/edit': { ...ADMINS_, demo: false, action: (request) => UsersController.edit(request) },
   'example-data': { ...ADMINS_, demo: false, action: (request) => ExampleDataController.index(request) },
-  'styleguide': (request) => StyleguideController.index(request),
+  'styleguide': { devOnly: true, action: (request) => StyleguideController.index(request) },
 };
 
 /**

@@ -34,7 +34,7 @@ Fix every problem it lists. It checks colours, not the overall look, so someone 
 ## 4. See it
 
 1. Set `theme` in `src/config/app.js` to the new name.
-2. Ask the person to run `clasp push` and open the style guide page, in light mode, in dark mode and on a phone. Run `clasp push` yourself only if they ask.
+2. Ask the person to run `clasp push` and open the style guide page on the test link (`/dev`), in light mode, in dark mode and on a phone. Run `clasp push` yourself only if they ask.
 3. Adjust it until they are happy.
 
 ## 5. Add it to the gallery

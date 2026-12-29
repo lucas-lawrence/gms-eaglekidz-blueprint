@@ -222,7 +222,7 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 
 - **Choose a theme:** set `theme` in `src/config/app.js` to a file name in `src/views/themes/`, without `.html`.
 - **Change colours, fonts or shapes:** edit the values in the theme's file. Every page updates.
-- **See every component:** open the app with `?page=styleguide` at the end of the URL, then copy the HTML you need from `src/views/styleguide/index.html`. To hide this page in a finished app, remove it from `routes.js` and `navigation.js`.
+- **See every component:** open the test link, which ends in `/dev`, with `?page=styleguide` after it. Then copy the HTML you need from `src/views/styleguide/index.html`. Released apps and the demo don't have this page.
 - **Add your own:** follow [Add a theme](CONTRIBUTING.md#add-a-theme). For a company theme, add the file to your app's private repository.
 
 ## Folder structure
