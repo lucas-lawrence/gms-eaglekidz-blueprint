@@ -2,6 +2,7 @@ const GROUP_COLUMNS_ = ['class', 'coach_id', 'address_id', 'online', 'meeting_da
 
 const GroupsController = {
   index(request) {
+    const people = Object.fromEntries(Person.all().map((person) => [person.id, person]));
     const names = namesById_(Person);
     const addresses = Object.fromEntries(Address.all().map((address) => [address.id, address]));
     const current = GroupMembership.all().filter(isCurrent_);
@@ -14,7 +15,9 @@ const GroupsController = {
         coach: names[group.coach_id] || '',
         place: groupPlace_(group, addresses[group.address_id]),
         health: groupHealth_(group, multiplications),
-        size: members.length,
+        ready: readyToMultiply_(members.filter(({ person_id }) => people[person_id]).map(({ person_id, role }) => ({ person: people[person_id], role }))),
+        // Without the tandem, as on the home page.
+        size: members.filter(({ role }) => role !== 'tandem').length,
       };
     }).sort((a, b) => a.code.localeCompare(b.code));
     return render_('groups/index', { title: t_('groups.title'), groups });
@@ -37,6 +40,7 @@ const GroupsController = {
       group,
       canEdit: canEditGroup_(group.id),
       health: groupHealth_(group, multiplications),
+      ready: readyToMultiply_(current),
       names,
       originId: origin && names[origin.group_id] ? origin.group_id : null,
       multiplications: multiplications.filter(({ group_id }) => group_id === group.id).sort((a, b) => b.multiplied_on.localeCompare(a.multiplied_on)),

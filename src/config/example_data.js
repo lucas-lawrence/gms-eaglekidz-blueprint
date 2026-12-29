@@ -24,7 +24,7 @@ const EXAMPLE_DATA = {
    * first kid leads. Together the CGs show every kind of health.
    */
   groups: [
-    { key: 'a', class: 'voltage', coach: 'coach1', kidLeader: true, tandem: 'tandem', kids: 9, started: 40, day: 'saturday', time: '11:00' },
+    { key: 'a', class: 'voltage', coach: 'coach1', kidLeader: true, tandem: 'tandem', kids: 11, started: 40, day: 'saturday', time: '11:00' },
     { key: 'b', class: 'voltage', coach: 'coach1', kidLeader: true, kids: 7, started: 5, from: 'a', day: 'saturday', time: '14:00' },
     { key: 'c', class: 'voltage', coach: 'coach2', leaders: ['cgl1'], kids: 7, started: 30, online: true, day: 'friday', time: '19:30' },
     { key: 'd', class: 'super_trooper', coach: 'coach2', leaders: ['cgl2'], kids: 6, started: 14, day: 'sunday', time: '12:30' },

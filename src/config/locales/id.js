@@ -56,8 +56,9 @@ const TEXT_ID = {
     ratioHelp: 'Rasio follow up adalah jumlah Member dan Simpatisan untuk setiap Sponsor atau Calon Sponsor.',
     healthy: 'CG sehat',
     health: 'Kesehatan',
-    healthHelp: 'CG sehat jika dimulai atau terakhir multiplikasi kurang dari {months} bulan yang lalu.',
+    healthHelp: 'CG sehat jika dimulai atau terakhir multiplikasi kurang dari {months} bulan yang lalu. Jika sudah {count} orang atau lebih, tanyakan apakah CG siap multiplikasi.',
     toMultiply: 'CG yang perlu multiplikasi',
+    readyToMultiply: 'CG dengan {count} orang atau lebih: siap multiplikasi?',
     noStart: 'CG tanpa tanggal mulai',
     nextSteps: 'LDP: siap untuk langkah berikutnya',
     steps: {
@@ -384,6 +385,12 @@ const TEXT_ID = {
       healthyHelp: 'Sehat. Rencanakan multiplikasi sebelum {date}.',
       dueHelp: 'Waktunya multiplikasi. Sudah {months} bulan atau lebih.',
       unknownHelp: 'Isi tanggal mulai melalui Ubah untuk melihat kapan CG ini perlu multiplikasi.',
+    },
+    ready: {
+      short: 'Siap multiplikasi?',
+      question: 'CG ini sudah {count} orang. Apakah siap multiplikasi?',
+      nextLeaders: 'Bisa memimpin CG baru: {names}.',
+      noNextLeader: 'Belum ada Sponsor yang bisa memimpin CG baru.',
     },
     membersAdded: 'Jumlah orang yang ditambahkan ke {group}: {count}.',
   },

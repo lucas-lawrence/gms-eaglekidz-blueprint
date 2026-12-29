@@ -39,7 +39,7 @@
     <div class="card"><dt><?= choiceLabel_('position', position) ?></dt><dd><?= count[position] ?></dd></div>
     <? }); ?>
   </dl>
-  <p class="muted"><?= t_('home.ratioHelp') ?> <?= t_('home.healthHelp', { months: MULTIPLY_WITHIN_MONTHS }) ?></p>
+  <p class="muted"><?= t_('home.ratioHelp') ?> <?= t_('home.healthHelp', { months: MULTIPLY_WITHIN_MONTHS, count: MULTIPLY_AT_PEOPLE }) ?></p>
 </section>
 
 <? if (nextSteps) { ?>
@@ -112,7 +112,7 @@
           <? rows.forEach((row) => { ?>
           <tr class="clickable" data-view="<?= row.class ?>">
             <td><a class="row-link" href="<?= urlFor_('groups/show', { id: row.id }) ?>"><?= groupName_(row) ?></a></td>
-            <td><span class="badge <?= { healthy: 'success', due: 'danger' }[row.health.status] || '' ?>"><?= t_(`groups.health.${row.health.status}`) ?></span></td>
+            <td data-filter="<?= healthFilter_(row) ?>"><?!= renderTemplate_('groups/health', { health: row.health, ready: row.ready }) ?></td>
             <td class="number"><?= row.health.months === null ? '' : row.health.months ?></td>
             <td class="number"><?= row.count.total ?></td>
             <td class="number" data-value="<?= row.count.ratio === null ? '' : row.count.ratio ?>"><?= ratioText_(row.count.ratio) ?></td>

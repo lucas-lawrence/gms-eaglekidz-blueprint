@@ -11,3 +11,10 @@ const FIRST_GROUP_CODES = {
 
 /** A healthy CG multiplies, so it becomes two, within this many months of starting or of the last time. */
 const MULTIPLY_WITHIN_MONTHS = 24;
+
+/**
+ * With this many people, the app asks a CG's leaders if it is ready to multiply.
+ * That includes the CG Leader, but not the tandem. It is a question and not a
+ * rule, so the CG still counts as healthy.
+ */
+const MULTIPLY_AT_PEOPLE = 10;

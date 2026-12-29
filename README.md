@@ -31,6 +31,7 @@ Change these in your copy before the first `clasp push`. The blueprint is set up
 | App name | `name` in `src/config/app.js` |
 | Languages | `languages` in `src/config/app.js`. The first is used until someone chooses. |
 | First CG codes | `src/config/groups.js` |
+| When a CG should multiply | `MULTIPLY_WITHIN_MONTHS` and `MULTIPLY_AT_PEOPLE` in `src/config/groups.js` |
 | Ministries | `src/config/ministries.js` before the first setup, or in the app at any time |
 
 ## Built with

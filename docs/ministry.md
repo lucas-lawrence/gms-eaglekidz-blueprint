@@ -67,6 +67,7 @@ Following the same pattern, a Team Leader follows up their Coaches, and the Past
 - The leader has to be a CG Leader or above, and the coach a Coach or above.
 - When no one else is available, a Coach can lead a CG too, even one they coach.
 - A healthy CG **multiplies**, so it becomes two, within 2 years. After 2 years without multiplying it counts as unhealthy. The time starts again each time it multiplies.
+- A usual CG has 1 CG Leader, 2 Sponsors and about 4 members. At **10 people**, a Sponsor should be ready to lead, so its CG Leader, Coach and Team Leader are asked if it can multiply. This is not a strict rule: the two CGs can be 5 and 5, 6 and 6 or 7 and 7. The CG still counts as healthy.
 - **Running months** are counted from the last time a CG multiplied, or from its start date if it hasn't yet.
 - A CG can meet online.
 - The **follow-up ratio** is how many Members and Simpatisan there are for each Sponsor or Sponsor-to-be, such as 1 : 3.

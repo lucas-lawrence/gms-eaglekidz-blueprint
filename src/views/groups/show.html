@@ -71,6 +71,9 @@
 <section class="section">
   <h2 class="section-label"><?= t_('multiplications.title') ?></h2>
   <? if (group.active) { ?><p class="message <?= { healthy: 'success', due: 'danger' }[health.status] || '' ?>"><?= t_(`groups.health.${health.status}Help`, { date: display_('date', health.multiplyBy), months: MULTIPLY_WITHIN_MONTHS }) ?></p><? } ?>
+  <? if (group.active && ready) { ?>
+  <p class="message"><strong><?= t_('groups.ready.question', { count: ready.count }) ?></strong> <?= ready.nextLeaders.length ? t_('groups.ready.nextLeaders', { names: ready.nextLeaders.map(({ name }) => name).join(', ') }) : t_('groups.ready.noNextLeader') ?></p>
+  <? } ?>
   <?!= details_([
     { label: t_('columns.started_on'), value: display_('date', group.started_on) },
     ...(originId ? [{ label: t_('columns.multiplied_from'), value: names[originId], url: urlFor_('groups/show', { id: originId }) }] : []),

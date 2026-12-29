@@ -61,8 +61,9 @@ const TEXT_EN = {
     ratioHelp: 'The follow-up ratio is how many Members and Simpatisan there are for each Sponsor or Sponsor-to-be.',
     healthy: 'Healthy CGs',
     health: 'Health',
-    healthHelp: 'A CG is healthy if it started or last multiplied less than {months} months ago.',
+    healthHelp: 'A CG is healthy if it started or last multiplied less than {months} months ago. With {count} people or more, ask if it is ready to multiply.',
     toMultiply: 'CGs that should multiply',
+    readyToMultiply: 'CGs with {count} people or more: ready to multiply?',
     noStart: 'CGs without a start date',
     nextSteps: 'LDP: ready for the next step',
     steps: {
@@ -389,6 +390,12 @@ const TEXT_EN = {
       healthyHelp: 'Healthy. Plan to multiply before {date}.',
       dueHelp: 'Time to multiply. It has been {months} months or more.',
       unknownHelp: 'Add a start date under Edit to see when this CG should multiply.',
+    },
+    ready: {
+      short: 'Ready to multiply?',
+      question: 'This CG has {count} people. Is it ready to multiply?',
+      nextLeaders: 'Could lead the new CG: {names}.',
+      noNextLeader: 'It has no Sponsor yet who could lead the new CG.',
     },
     membersAdded: 'People added to {group}: {count}.',
   },

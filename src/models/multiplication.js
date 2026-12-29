@@ -56,3 +56,20 @@ function groupHealth_({ id, started_on }, multiplications) {
   const multiplyBy = addMonths_(since, MULTIPLY_WITHIN_MONTHS);
   return { status: multiplyBy <= today ? 'due' : 'healthy', multipliedOn, months: monthsBetween_(since, today), multiplyBy };
 }
+
+/**
+ * Whether a CG has enough people to ask if it can multiply: { count, nextLeaders },
+ * or null. `places` is everyone in it now: [{ person, role }]. The next leaders
+ * are its Sponsors and above who don't lead it yet.
+ */
+function readyToMultiply_(places) {
+  const people = places.filter(({ role }) => role !== 'tandem');
+  if (people.length < MULTIPLY_AT_PEOPLE) return null;
+  const nextLeaders = people.filter(({ person, role }) => role === 'member' && hasPosition_(person, 'sponsor')).map(({ person }) => person);
+  return { count: people.length, nextLeaders: nextLeaders.sort(byName_) };
+}
+
+/** What filters look for in a health cell, such as 'Healthy|Ready to multiply?'. */
+function healthFilter_({ health, ready }) {
+  return [t_(`groups.health.${health.status}`), ready ? t_('groups.ready.short') : ''].filter(Boolean).join('|');
+}

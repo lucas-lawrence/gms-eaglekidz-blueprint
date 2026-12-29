@@ -1,0 +1,3 @@
+<? /* The badges for a CG's health and size, in tables. */ ?>
+<span class="badge <?= { healthy: 'success', due: 'danger' }[health.status] || '' ?>"><?= t_(`groups.health.${health.status}`) ?></span>
+<? if (ready) { ?><span class="badge"><?= t_('groups.ready.short') ?></span><? } ?>
