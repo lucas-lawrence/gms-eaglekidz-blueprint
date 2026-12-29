@@ -1,0 +1,124 @@
+<!--
+  Saves any <form data-form="..."> through submitForm in src/main.js. The value
+  of data-form is a key in FORMS in src/config/routes.js.
+-->
+<script>
+  (function () {
+    const make = (tag, properties) => Object.assign(document.createElement(tag), properties);
+
+    function setUp(form) {
+      const button = form.querySelector('[type="submit"]');
+      const buttonText = button.textContent;
+      const message = make('p', { className: 'message danger', hidden: true, tabIndex: -1 });
+      message.setAttribute('role', 'alert');
+      form.prepend(message);
+      form.noValidate = true; /* Problems are shown under each field instead. */
+
+      const fieldFor = (name) => (
+        Array.from(form.querySelectorAll('[data-field]')).find((field) => field.dataset.field === name)
+      );
+      /* The part of a field that people use. Dropdowns hide their original select. */
+      const controlIn = (field) => field.querySelector('.control, .toggle input');
+
+      function clearProblems() {
+        message.hidden = true;
+        form.querySelectorAll('.field-error').forEach((error) => {
+          const control = controlIn(error.closest('.field'));
+          const others = (control.getAttribute('aria-describedby') || '').split(' ').filter((id) => id !== error.id);
+          control.setAttribute('aria-describedby', others.join(' '));
+          control.removeAttribute('aria-invalid');
+          delete control.dataset.invalid;
+          error.remove();
+        });
+      }
+
+      /* `errors` maps field names to text that follows the label, such as "is required". */
+      function showProblems(text, errors = {}) {
+        const unmatched = [];
+        let first = null;
+        Object.entries(errors).forEach(([name, problem]) => {
+          const field = fieldFor(name);
+          if (!field) {
+            unmatched.push(`${name} ${problem}.`);
+            return;
+          }
+          const control = controlIn(field);
+          const error = make('span', { className: 'field-error', id: `field-${name}-error`, textContent: `${field.dataset.label} ${problem}` });
+          field.append(error);
+          control.setAttribute('aria-describedby', `${control.getAttribute('aria-describedby') || ''} ${error.id}`.trim());
+          if (control.matches('.date-trigger')) control.dataset.invalid = '';
+          else control.setAttribute('aria-invalid', 'true');
+          if (!first || field.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING) first = field;
+        });
+        message.textContent = [text, ...unmatched].join(' ');
+        message.hidden = false;
+        (first ? controlIn(first) : message).focus();
+      }
+
+      /* Catches simple mistakes at once. The model checks everything again. */
+      function findProblems() {
+        const errors = {};
+        Array.from(form.elements).forEach((element) => {
+          if (!element.name || !fieldFor(element.name)) return;
+          const picker = element.closest('[data-date-picker]');
+          const { valueMissing, typeMismatch, badInput, valid } = element.validity;
+          if (valueMissing || (picker && picker.dataset.required === 'true' && !element.value)) errors[element.name] = 'is required';
+          else if (badInput) errors[element.name] = 'must be a number';
+          else if (typeMismatch) errors[element.name] = 'is not valid';
+          else if (!valid) errors[element.name] = 'is not allowed';
+        });
+        return errors;
+      }
+
+      function readValues() {
+        const values = {};
+        Array.from(form.elements).forEach((element) => {
+          if (element.name) values[element.name] = element.type === 'checkbox' ? element.checked : element.value;
+        });
+        return values;
+      }
+
+      function setSaving(saving) {
+        button.disabled = saving;
+        button.textContent = saving ? 'Saving' : buttonText;
+        form.setAttribute('aria-busy', saving);
+      }
+
+      /* Shows links instead of moving on, because browsers can block an app in a
+         frame from changing the page unless the visitor has just clicked. */
+      function showSaved(result) {
+        const saved = make('p', { className: 'message success', textContent: result.message, tabIndex: -1 });
+        saved.setAttribute('role', 'status');
+        const links = make('div', { className: 'row' });
+        (result.links || []).forEach(({ label, url }) => links.append(make('a', { className: 'button', href: url, textContent: label })));
+        form.replaceChildren(saved, links);
+        saved.focus();
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (button.disabled) return;
+        clearProblems();
+        const errors = findProblems();
+        if (Object.keys(errors).length) {
+          showProblems('Not saved. Check the fields below.', errors);
+          return;
+        }
+        setSaving(true);
+        google.script.run
+          .withSuccessHandler((result) => {
+            setSaving(false);
+            if (result.saved) showSaved(result);
+            else showProblems(result.message, result.errors);
+          })
+          .withFailureHandler(() => {
+            setSaving(false);
+            showProblems('Could not confirm that this was saved. Check your connection, then check the list before trying again.');
+          })
+          .submitForm(form.dataset.form, readValues());
+      });
+    }
+
+    document.querySelectorAll('form[data-form]').forEach(setUp);
+  })();
+</script>

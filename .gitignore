@@ -1,0 +1,17 @@
+# clasp: which script this copy pushes to (copy from .clasp.json.example)
+.clasp.json
+
+# Credentials
+.clasprc.json
+client_secret*.json
+.env
+.env.*
+!.env.example
+
+# Dependencies and logs
+node_modules/
+*.log
+
+# OS and editor
+.DS_Store
+.idea/

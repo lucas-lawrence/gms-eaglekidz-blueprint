@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- Apps Script shows pages in a frame. This makes links open in the full window. -->
+    <base target="_top">
+    <script>
+      /* Apply a saved light or dark choice before the page is drawn. */
+      try {
+        const saved = localStorage.getItem('mode');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.mode = saved;
+      } catch (error) { /* The browser blocks storage, so follow the device. */ }
+    </script>
+    <?!= renderTemplate_('themes/' + APP.theme) ?>
+    <?!= renderTemplate_('layouts/components') ?>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="<?= urlFor_(DEFAULT_PAGE) ?>"><?= APP.name ?></a>
+      <? if (mainMenu.length) { ?>
+      <nav class="menu" aria-label="Main">
+        <? mainMenu.forEach((item) => { ?>
+        <a href="<?= urlFor_(item.page) ?>" <? if (item.page === page || page.startsWith(item.page + '/')) { ?>aria-current="page"<? } ?>><?!= icon_(item.icon) ?><?= item.label ?></a>
+        <? }); ?>
+      </nav>
+      <? } ?>
+      <div class="topbar-end">
+        <div class="mode-switch" role="group" aria-label="Colour mode">
+          <button type="button" data-set-mode="light" aria-label="Light mode" title="Light mode"><?!= icon_('sun') ?></button>
+          <button type="button" data-set-mode="dark" aria-label="Dark mode" title="Dark mode"><?!= icon_('moon') ?></button>
+        </div>
+        <? if (user) { ?>
+        <details class="account" data-popup>
+          <summary class="avatar" aria-label="Your account"><?= initial_(user) ?></summary>
+          <div class="account-details">
+            <? if (user.name) { ?><strong><?= user.name ?></strong><? } ?>
+            <span><?= user.email ?></span>
+            <span class="badge"><?= user.role ?></span>
+          </div>
+        </details>
+        <? } ?>
+      </div>
+    </header>
+    <main><?!= content ?></main>
+    <footer>
+      <span><?= APP.name ?></span>
+      <? if (footerMenu.length) { ?>
+      <nav aria-label="Footer">
+        <? footerMenu.forEach((item) => { ?>
+        <a href="<?= urlFor_(item.page) ?>"><?= item.label ?></a>
+        <? }); ?>
+      </nav>
+      <? } ?>
+    </footer>
+    <?!= renderTemplate_('components/select') ?>
+    <?!= renderTemplate_('components/date_picker') ?>
+    <?!= renderTemplate_('components/form') ?>
+    <?!= renderTemplate_('components/table_filters') ?>
+    <?!= renderTemplate_('components/table') ?>
+    <script>
+      /* Light and dark switch. */
+      (function () {
+        const root = document.documentElement;
+        const device = window.matchMedia('(prefers-color-scheme: dark)');
+        const buttons = document.querySelectorAll('[data-set-mode]');
+        const showCurrent = () => {
+          const mode = root.dataset.mode || (device.matches ? 'dark' : 'light');
+          buttons.forEach((button) => button.setAttribute('aria-pressed', button.dataset.setMode === mode));
+        };
+        buttons.forEach((button) => button.addEventListener('click', () => {
+          root.dataset.mode = button.dataset.setMode;
+          try {
+            localStorage.setItem('mode', root.dataset.mode);
+          } catch (error) { /* Not saved, but still applies to this page. */ }
+          showCurrent();
+        }));
+        device.addEventListener('change', showCurrent);
+        showCurrent();
+      })();
+
+      /* Close open popups, such as the account menu, on an outside click or Escape. */
+      (function () {
+        const openPopups = () => Array.from(document.querySelectorAll('details[data-popup][open]'));
+        document.addEventListener('click', (event) => {
+          openPopups().forEach((popup) => { popup.open = popup.contains(event.target); });
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key !== 'Escape') return;
+          openPopups().forEach((popup) => {
+            popup.open = false;
+            popup.querySelector('summary').focus();
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

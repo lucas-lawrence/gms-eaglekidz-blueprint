@@ -1,0 +1,15 @@
+<!-- Labels and values of one record. Print it with details_() from src/core/view.js. -->
+<dl class="card details">
+  <? rows.forEach((row) => { ?>
+  <div>
+    <dt><?= row.label ?></dt>
+    <? if (!row.value) { ?>
+    <dd class="muted">Not set</dd>
+    <? } else if (row.url) { ?>
+    <dd><a href="<?= row.url ?>"><?= row.value ?></a></dd>
+    <? } else { ?>
+    <dd><?= row.value ?></dd>
+    <? } ?>
+  </div>
+  <? }); ?>
+</dl>

@@ -1,0 +1,36 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Every step runs even if an earlier one fails, so all problems show at once.
+      - name: Code has no syntax errors
+        run: git ls-files -z '*.js' | xargs -0 -n 1 node --check
+
+      - name: Database diagram is up to date
+        if: ${{ !cancelled() }}
+        run: node scripts/generate-erd.js --check
+
+      - name: Theme colours are easy to read
+        if: ${{ !cancelled() }}
+        run: node scripts/check-theme.js
+
+      - name: No private files
+        if: ${{ !cancelled() }}
+        run: |
+          found=$(git ls-files | grep -E '(^|/)(\.clasp\.json|\.clasprc\.json|client_secret[^/]*|\.env(\.[^/]*)?)$' | grep -v '\.env\.example$' || true)
+          if [ -n "$found" ]; then
+            echo "::error::Remove these private files from the repository:" $found
+            exit 1
+          fi

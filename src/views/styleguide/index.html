@@ -1,0 +1,108 @@
+<div class="page-header">
+  <h1>Style guide</h1>
+  <p class="muted">Every shared component in the <?= APP.theme ?> theme. Check it in light and dark mode after changing a theme.</p>
+</div>
+
+<section class="section">
+  <h2 class="section-label">Filters</h2>
+  <div class="row">
+    <a class="chip" href="<?= urlFor_('styleguide') ?>" aria-current="true">All</a>
+    <a class="chip" href="<?= urlFor_('styleguide') ?>">Open</a>
+    <a class="chip" href="<?= urlFor_('styleguide') ?>">Closed</a>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-label">Buttons</h2>
+  <div class="row">
+    <button class="button primary" type="button">Save</button>
+    <button class="button" type="button">Cancel</button>
+    <button class="button danger" type="button">Delete</button>
+    <button class="button primary" type="button" disabled>Saving</button>
+    <button class="icon-button" type="button" aria-label="Edit" title="Edit"><?!= icon_('pencil') ?></button>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-label">Messages and labels</h2>
+  <p class="message">The report updates every morning.</p>
+  <p class="message success">Changes saved.</p>
+  <p class="message danger">Changes were not saved. Check the fields below.</p>
+  <div class="row">
+    <span class="badge">Draft</span>
+    <span class="badge success">Active</span>
+    <span class="badge danger">Overdue</span>
+    <span class="badge success dot">Done</span>
+    <span class="badge dot-open">Not started</span>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-label">Form</h2>
+  <div class="card form">
+    <div class="form-grid">
+      <?!= field_({ name: 'name', label: 'Name', value: 'Sam Example', required: true }) ?>
+      <?!= field_({ name: 'email', label: 'Email', type: 'email', required: true, error: 'Email is required' }) ?>
+      <?!= field_({ name: 'role', label: 'Role', type: 'select', value: 'member', required: true, options: [{ value: 'member', label: 'Member' }, { value: 'admin', label: 'Admin' }] }) ?>
+      <?!= field_({ name: 'hours', label: 'Hours per week', type: 'number', hint: 'Between 1 and 40' }) ?>
+      <?!= field_({ name: 'start', label: 'Start date', type: 'date', value: '2026-12-29', required: true }) ?>
+      <?!= field_({ name: 'meeting', label: 'First meeting', type: 'datetime' }) ?>
+      <?!= field_({ name: 'notes', label: 'Notes', type: 'textarea', wide: true }) ?>
+      <?!= field_({ name: 'active', label: 'Active', type: 'toggle', value: true }) ?>
+    </div>
+    <div class="row">
+      <button class="button primary" type="button">Save</button>
+      <button class="button" type="button">Cancel</button>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-label">Details</h2>
+  <?!= details_([{ label: 'Name', value: 'Sam Example' }, { label: 'Start date', value: '29 Dec 2026' }, { label: 'Notes', value: '' }]) ?>
+</section>
+
+<section class="section">
+  <h2 class="section-label">Table</h2>
+  <?
+    const tasks = [
+      { title: 'Write the guide', owner: 'Sam', due: '2026-12-29', hours: '3.5', done: true },
+      { title: 'Review the theme', owner: 'Kim', due: '2027-01-04', hours: '12.0', done: false },
+      { title: 'Test on a phone', owner: 'Alex', due: '2027-01-02', hours: '1.5', done: false },
+      { title: 'Plan the launch', owner: 'Jo', due: '2027-02-15', hours: '8.0', done: false },
+    ];
+  ?>
+  <div class="data-table" data-table>
+    <?!= tableTools_({
+      search: 'Search and filter tasks',
+      views: [{ value: 'open', label: 'Open' }, { value: 'done', label: 'Done' }],
+      columns: true,
+    }) ?>
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th class="check-cell"><input class="checkbox" type="checkbox" aria-label="Select all"></th>
+            <th data-sort>Task</th>
+            <th data-sort data-filterable data-optional>Owner</th>
+            <th data-sort data-optional>Due</th>
+            <th data-sort data-filterable data-optional>Status</th>
+            <th class="number" data-sort data-optional>Hours</th>
+          </tr>
+        </thead>
+        <tbody>
+          <? tasks.forEach((task) => { ?>
+          <tr class="clickable <?= task.done ? 'faded' : '' ?>" data-view="<?= task.done ? 'done' : 'open' ?>">
+            <td class="check-cell"><input class="checkbox" type="checkbox" aria-label="Select <?= task.title ?>"></td>
+            <td><a class="row-link" href="<?= urlFor_('styleguide') ?>"><?= task.title ?></a></td>
+            <td><?= task.owner ?></td>
+            <td data-value="<?= task.due ?>"><?= display_('date', task.due) ?></td>
+            <td><? if (task.done) { ?><span class="badge success dot">Done</span><? } else { ?><span class="badge dot-open">Open</span><? } ?></td>
+            <td class="number"><?= task.hours ?></td>
+          </tr>
+          <? }); ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,152 @@
+/**
+ * Renders src/views/<view>.html inside the shared layout.
+ * Each key in `data` becomes a variable in the view.
+ *
+ * In views, use <?= value ?> to print data. It escapes HTML.
+ * Only use <?!= value ?> for HTML the app generated itself.
+ */
+function render_(view, data = {}) {
+  const title = data.title ? `${data.title} | ${APP.name}` : APP.name;
+  const content = renderTemplate_(view, data);
+  const { page, user } = currentRequest_;
+  const html = renderTemplate_('layouts/application', {
+    content,
+    page,
+    user,
+    mainMenu: menuFor_(NAVIGATION.main, user),
+    footerMenu: menuFor_(NAVIGATION.footer, user),
+  });
+
+  return HtmlService.createHtmlOutput(html)
+    .setTitle(title)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/** Renders one view file to an HTML string, without the layout. */
+function renderTemplate_(view, data = {}) {
+  const template = HtmlService.createTemplateFromFile(`views/${view}`);
+  Object.assign(template, data);
+  return template.evaluate().getContent();
+}
+
+/** Keeps only the menu items this person can open. */
+function menuFor_(items, user) {
+  if (APP.requireUser !== false && !user) return [];
+  return items.filter((item) => hasOwn_(ROUTES, item.page) && canOpen_(ROUTES[item.page], user));
+}
+
+/** Returns an icon from src/config/icons.js as HTML. Print it with <?!= ?>. */
+function icon_(name) {
+  if (!hasOwn_(ICONS, name)) return '';
+  return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+}
+
+/** First letter of a person's name or email, for their avatar. */
+function initial_(user) {
+  const [letter = '?'] = (user.name || user.email || '').trim();
+  return letter.toUpperCase();
+}
+
+/**
+ * Returns one form field as HTML. Print it with <?!= ?>.
+ *
+ *   field_({ name: 'email', label: 'Email', type: 'email', required: true })
+ *
+ * type: text (default), email, number, textarea, select, toggle, date, datetime
+ * Also: value, hint, error, wide (full width), options ([{ value, label }] for select).
+ * Values from `date` and `datetime` columns can be passed as they are.
+ */
+function field_(options) {
+  const settings = {
+    type: 'text', label: options.name, value: '', hint: '', error: '', required: false, wide: false, options: [], ...options,
+  };
+  if (settings.value === null || settings.value === undefined) settings.value = '';
+  if (typeof settings.value.getTime === 'function') {
+    settings.value = Utilities.formatDate(settings.value, Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm");
+  }
+  return renderTemplate_('components/field', { ...settings, id: `field-${settings.name}` });
+}
+
+/**
+ * Returns the search pill for a table. Print it with <?!= ?> inside a
+ * <div data-table>, above the table.
+ *
+ *   tableTools_({
+ *     search: 'Search tasks',
+ *     views: [{ value: 'open', label: 'Open' }],    // a dropdown that starts on "All"
+ *     columns: true,                                // lets people hide columns marked data-optional
+ *   })
+ *
+ * A view shows the rows whose data-view equals its value. Headings marked
+ * data-filterable can be filtered from the search box.
+ */
+function tableTools_({ search = 'Search', views = [], columns = false } = {}) {
+  return renderTemplate_('components/table_tools', { search, views, columns });
+}
+
+/**
+ * Shows labels and values as HTML. Print it with <?!= ?>.
+ *
+ *   details_(recordRows_(User, user))                   every column of a record
+ *   details_([{ label: 'Total', value: '12', url }])    your own rows; url is optional
+ */
+function details_(rows) {
+  return renderTemplate_('components/details', { rows });
+}
+
+/**
+ * Turns any record into rows for details_. A column that points to another
+ * model shows that record's name, linked if it has a page such as 'roles/show'.
+ */
+function recordRows_(model, record) {
+  const { id, ...others } = model.columns;
+  return Object.entries({ ...others, id }).map(([column, { type, references }]) => {
+    if (!references) return { label: columnLabel_(column), value: display_(type, record[column]) };
+
+    const label = columnLabel_(column.replace(/_id$/, ''));
+    if (!record[column]) return { label, value: '' };
+    const parent = MODELS_[references].find(record[column]);
+    if (!parent) return { label, value: 'Not found' };
+
+    const page = `${MODELS_[references].table}/show`;
+    const canOpen = hasOwn_(ROUTES, page) && canOpen_(ROUTES[page], currentRequest_.user);
+    return {
+      label,
+      value: recordName_(MODELS_[references], parent),
+      url: canOpen ? urlFor_(page, { id: parent.id }) : '',
+    };
+  });
+}
+
+/** What to call a record: its name or title, or else its first text column. */
+function recordName_(model, record) {
+  const isText = ([column, { type, references }]) => type === 'string' && !references && column !== 'id';
+  const [firstText] = Object.entries(model.columns).find(isText) || ['id'];
+  return record.name || record.title || record[firstText] || record.id;
+}
+
+/** Every record's name by id. Use it in lists, so the tab is read only once. */
+function namesById_(model) {
+  return Object.fromEntries(model.all().map((record) => [record.id, recordName_(model, record)]));
+}
+
+/** Every record as choices for a select field. */
+function optionsFor_(model) {
+  return Object.entries(namesById_(model)).map(([value, label]) => ({ value, label }));
+}
+
+/** Converts a column's value to text for people: '29 Dec 2026', 'Yes'. */
+function display_(type, value) {
+  if (value === null || value === undefined || value === '') return '';
+  if (type === 'boolean') return value ? 'Yes' : 'No';
+  if (type === 'date') return Utilities.formatDate(new Date(`${value}T00:00:00Z`), 'UTC', 'd MMM yyyy');
+  if (type === 'datetime') return Utilities.formatDate(value, Session.getScriptTimeZone(), 'd MMM yyyy, HH:mm');
+  return String(value);
+}
+
+/** 'created_at' -> 'Created at' */
+function columnLabel_(column) {
+  if (column === 'id') return 'ID';
+  const text = column.replace(/_/g, ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

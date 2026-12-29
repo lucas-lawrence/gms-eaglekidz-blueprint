@@ -1,0 +1,295 @@
+<!--
+  Calendar for date and date-and-time fields. The hidden input holds the value
+  to save: 2026-12-29, or 2026-12-29T14:30 with a time.
+-->
+<script>
+  (function () {
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+      'August', 'September', 'October', 'November', 'December'];
+    const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const ICONS = {
+      previous: <?!= JSON.stringify(icon_('chevronLeft')) ?>,
+      next: <?!= JSON.stringify(icon_('chevronRight')) ?>,
+      down: <?!= JSON.stringify(icon_('chevronDown')) ?>,
+    };
+    const YEARS_SHOWN = 12;
+    const MINUTE_STEP = 5;
+
+    const pad = (number, length = 2) => String(number).padStart(length, '0');
+    const daysIn = (year, month) => new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    const sameDay = (a, b) => Boolean(a && b) && a.year === b.year && a.month === b.month && a.day === b.day;
+    const today = () => {
+      const now = new Date();
+      return { year: now.getFullYear(), month: now.getMonth(), day: now.getDate() };
+    };
+    /* Dates are plain { year, month, day } values, so time zones cannot shift them. */
+    const addDays = (date, count) => {
+      const moved = new Date(Date.UTC(date.year, date.month, date.day + count));
+      return { year: moved.getUTCFullYear(), month: moved.getUTCMonth(), day: moved.getUTCDate() };
+    };
+    const addMonths = (date, count) => {
+      const total = date.year * 12 + date.month + count;
+      const year = Math.floor(total / 12);
+      const month = total - year * 12;
+      return { year, month, day: Math.min(date.day, daysIn(year, month)) };
+    };
+
+    const make = (tag, properties = {}, attributes = {}) => {
+      const element = Object.assign(document.createElement(tag), properties);
+      Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
+      return element;
+    };
+
+    function setUp(root) {
+      const input = root.querySelector('input[type="hidden"]');
+      const trigger = root.querySelector('.date-trigger');
+      const text = root.querySelector('[data-date-text]');
+      const panel = root.querySelector('.date-panel');
+      const hasTime = root.dataset.time === 'true';
+      const isRequired = root.dataset.required === 'true';
+
+      let selected = null;
+      let time = { hour: 9, minute: 0 };
+      let cursor = today(); /* The date the keyboard is on. */
+      let view = 'days'; /* 'days', 'months' or 'years' */
+
+      const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(input.value);
+      if (match) {
+        const [year, month, day, hour, minute] = match.slice(1).map(Number);
+        selected = { year, month: month - 1, day };
+        if (match[4]) time = { hour, minute };
+      }
+
+      function showValue() {
+        text.classList.toggle('placeholder', !selected);
+        if (!selected) {
+          text.textContent = hasTime ? 'Choose a date and time' : 'Choose a date';
+          return;
+        }
+        const date = `${selected.day} ${MONTHS[selected.month].slice(0, 3)} ${selected.year}`;
+        text.textContent = hasTime ? `${date}, ${pad(time.hour)}:${pad(time.minute)}` : date;
+      }
+
+      function save() {
+        const date = selected && `${pad(selected.year, 4)}-${pad(selected.month + 1)}-${pad(selected.day)}`;
+        input.value = !date ? '' : hasTime ? `${date}T${pad(time.hour)}:${pad(time.minute)}` : date;
+        showValue();
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      function open() {
+        cursor = selected || today();
+        view = 'days';
+        panel.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        draw(true);
+        panel.scrollIntoView({ block: 'nearest' });
+      }
+
+      function close(returnFocus) {
+        if (panel.hidden) return;
+        panel.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        if (returnFocus) trigger.focus();
+      }
+
+      function choose(date) {
+        selected = date;
+        cursor = date;
+        save();
+        if (hasTime) draw(true);
+        else close(true);
+      }
+
+      /* Moves by one page: a month of days, a year of months, or 12 years. */
+      function turnPage(direction) {
+        const months = { days: 1, months: 12, years: 12 * YEARS_SHOWN }[view];
+        moveTo(addMonths(cursor, direction * months));
+      }
+
+      function moveTo(date) {
+        if (date.year >= 1000 && date.year <= 9999) cursor = date;
+      }
+
+      function drawHeader() {
+        const header = make('div', { className: 'date-header' });
+        const pageName = { days: 'month', months: 'year', years: '12 years' }[view];
+        const arrow = (direction, name) => {
+          const button = make('button', { type: 'button', className: 'date-arrow', innerHTML: ICONS[name] },
+            { 'aria-label': `${name === 'next' ? 'Next' : 'Previous'} ${pageName}` });
+          button.addEventListener('click', () => {
+            turnPage(direction);
+            draw();
+            panel.querySelector(`.date-arrow:${direction < 0 ? 'first' : 'last'}-child`).focus();
+          });
+          return button;
+        };
+        header.append(arrow(-1, 'previous'), drawTitle(), arrow(1, 'next'));
+        return header;
+      }
+
+      /* "December 2026" opens the months, then "2026" opens the years. */
+      function drawTitle() {
+        if (view === 'years') {
+          const first = firstYearShown();
+          return make('span', { className: 'date-title', textContent: `${first} \u2013 ${first + YEARS_SHOWN - 1}` });
+        }
+        const label = view === 'days' ? `${MONTHS[cursor.month]} ${cursor.year}` : String(cursor.year);
+        const button = make('button', { type: 'button', className: 'date-title', textContent: label },
+          { 'aria-label': `${label}, choose a ${view === 'days' ? 'month' : 'year'}` });
+        button.addEventListener('click', () => {
+          view = view === 'days' ? 'months' : 'years';
+          draw(true);
+        });
+        return button;
+      }
+
+      function drawCell(label, name, state, onChoose) {
+        const button = make('button', { type: 'button', textContent: label, tabIndex: state.cursor ? 0 : -1 },
+          { 'aria-label': name, 'aria-pressed': Boolean(state.selected) });
+        if (state.current) button.setAttribute('aria-current', 'date');
+        if (state.cursor) button.dataset.cursor = '';
+        button.addEventListener('click', onChoose);
+        return button;
+      }
+
+      function drawDays() {
+        const { year, month } = cursor;
+        const grid = make('div', { className: 'date-grid days' }, { role: 'group', 'aria-label': `${MONTHS[month]} ${year}` });
+        WEEKDAYS.forEach((name) => grid.append(make('span', { textContent: name.slice(0, 2) }, { 'aria-hidden': 'true' })));
+        const firstColumn = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
+        for (let day = 1; day <= daysIn(year, month); day += 1) {
+          const date = { year, month, day };
+          const weekday = WEEKDAYS[(firstColumn + day - 1) % 7];
+          const cell = drawCell(day, `${weekday} ${day} ${MONTHS[month]} ${year}`, {
+            cursor: day === cursor.day, selected: sameDay(date, selected), current: sameDay(date, today()),
+          }, () => choose(date));
+          if (day === 1) cell.style.gridColumnStart = firstColumn + 1;
+          grid.append(cell);
+        }
+        return grid;
+      }
+
+      function drawMonths() {
+        const grid = make('div', { className: 'date-grid' }, { role: 'group', 'aria-label': `Months in ${cursor.year}` });
+        MONTHS.forEach((name, month) => grid.append(drawCell(name.slice(0, 3), `${name} ${cursor.year}`, {
+          cursor: month === cursor.month,
+          selected: selected && selected.year === cursor.year && selected.month === month,
+          current: today().year === cursor.year && today().month === month,
+        }, () => {
+          moveTo(addMonths(cursor, month - cursor.month));
+          view = 'days';
+          draw(true);
+        })));
+        return grid;
+      }
+
+      /* Pages are lined up so the first one shown has this year near the middle. */
+      function firstYearShown() {
+        const start = today().year - 5;
+        return start + Math.floor((cursor.year - start) / YEARS_SHOWN) * YEARS_SHOWN;
+      }
+
+      function drawYears() {
+        const first = firstYearShown();
+        const grid = make('div', { className: 'date-grid' }, { role: 'group', 'aria-label': `Years ${first} to ${first + YEARS_SHOWN - 1}` });
+        for (let year = first; year < first + YEARS_SHOWN; year += 1) {
+          grid.append(drawCell(year, String(year), {
+            cursor: year === cursor.year,
+            selected: selected && selected.year === year,
+            current: today().year === year,
+          }, () => {
+            moveTo(addMonths(cursor, (year - cursor.year) * 12));
+            view = 'months';
+            draw(true);
+          }));
+        }
+        return grid;
+      }
+
+      function drawTime() {
+        const row = make('div', { className: 'date-time' }, { role: 'group', 'aria-label': 'Time' });
+        const picker = (unit, values) => {
+          const wrapper = make('div', { className: 'select' });
+          const select = make('select', { className: 'control' }, { 'aria-label': unit === 'hour' ? 'Hour' : 'Minute' });
+          values.forEach((value) => select.append(make('option', { value, textContent: pad(value), selected: value === time[unit] })));
+          select.addEventListener('change', () => {
+            time = { ...time, [unit]: Number(select.value) };
+            if (selected) save();
+          });
+          wrapper.append(select);
+          wrapper.insertAdjacentHTML('beforeend', ICONS.down);
+          setUpSelect(wrapper);
+          return wrapper;
+        };
+        const hours = Array.from({ length: 24 }, (_, hour) => hour);
+        const minutes = Array.from({ length: 60 / MINUTE_STEP }, (_, index) => index * MINUTE_STEP);
+        if (!minutes.includes(time.minute)) minutes.push(time.minute);
+        minutes.sort((a, b) => a - b);
+        row.append(make('span', { textContent: 'Time' }), picker('hour', hours), make('span', { textContent: ':' }), picker('minute', minutes));
+        return row;
+      }
+
+      function drawFooter() {
+        const footer = make('div', { className: 'date-footer' });
+        const action = (label, onClick) => {
+          const button = make('button', { type: 'button', className: 'chip', textContent: label });
+          button.addEventListener('click', onClick);
+          footer.append(button);
+          return button;
+        };
+        if (!isRequired && selected) {
+          action('Clear', () => {
+            selected = null;
+            save();
+            close(true);
+          });
+        }
+        if (hasTime) action('Done', () => close(true)).classList.add('done');
+        return footer;
+      }
+
+      function draw(focusCursor) {
+        const grid = { days: drawDays, months: drawMonths, years: drawYears }[view]();
+        const parts = [drawHeader(), grid];
+        if (hasTime && view === 'days') parts.push(drawTime());
+        const footer = drawFooter();
+        if (footer.children.length) parts.push(footer);
+        panel.replaceChildren(...parts);
+        if (focusCursor) panel.querySelector('[data-cursor]').focus();
+      }
+
+      trigger.addEventListener('click', () => (panel.hidden ? open() : close(true)));
+
+      root.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !panel.hidden) {
+          event.stopPropagation();
+          close(true);
+          return;
+        }
+        if (!event.target.closest('.date-grid')) return;
+        const across = view === 'days' ? 7 : 3;
+        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -across, ArrowDown: across }[event.key];
+        const page = { PageUp: -1, PageDown: 1 }[event.key];
+        if (!step && !page) return;
+        event.preventDefault();
+        if (page) turnPage(page);
+        else if (view === 'days') moveTo(addDays(cursor, step));
+        else moveTo(addMonths(cursor, view === 'months' ? step : step * 12));
+        draw(true);
+      });
+
+      /* composedPath still includes the panel when a click has just redrawn it. */
+      document.addEventListener('click', (event) => {
+        if (!event.composedPath().includes(root)) close(false);
+      });
+      root.addEventListener('focusout', (event) => {
+        if (event.relatedTarget && !root.contains(event.relatedTarget)) close(false);
+      });
+
+      showValue();
+    }
+
+    document.querySelectorAll('[data-date-picker]').forEach(setUp);
+  })();
+</script>

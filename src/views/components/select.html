@@ -1,0 +1,169 @@
+<!--
+  Dropdown list in the theme's style, instead of the one the browser draws.
+  The original select stays behind it and still holds the value to save.
+-->
+<script>
+  function setUpSelect(root) {
+    const select = root.querySelector('select');
+    const choices = Array.from(select.options).filter((option) => option.value || !select.required);
+    const listId = `select-list-${(setUpSelect.count = (setUpSelect.count || 0) + 1)}`;
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'control select-trigger';
+    trigger.disabled = select.disabled;
+    trigger.setAttribute('role', 'combobox');
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', listId);
+    ['aria-label', 'aria-describedby', 'aria-invalid', 'aria-required'].forEach((name) => {
+      if (select.getAttribute(name)) trigger.setAttribute(name, select.getAttribute(name));
+    });
+    if (select.required) trigger.setAttribute('aria-required', 'true');
+
+    const list = document.createElement('div');
+    list.id = listId;
+    list.className = 'select-list';
+    list.hidden = true;
+    list.setAttribute('role', 'listbox');
+    const label = select.labels[0];
+    if (label) {
+      trigger.setAttribute('aria-labelledby', label.id);
+      list.setAttribute('aria-labelledby', label.id);
+    } else if (select.getAttribute('aria-label')) {
+      list.setAttribute('aria-label', select.getAttribute('aria-label'));
+    }
+
+    const items = choices.map((option, index) => {
+      const item = document.createElement('div');
+      item.id = `${listId}-${index}`;
+      item.className = 'select-option';
+      item.textContent = option.label;
+      item.setAttribute('role', 'option');
+      item.addEventListener('click', () => choose(index));
+      item.addEventListener('pointermove', () => {
+        delete list.dataset.keyboard;
+        if (index !== active) highlight(index);
+      });
+      list.append(item);
+      return item;
+    });
+
+    let active = -1; /* The choice the keyboard or pointer is on. */
+    let typed = '';
+    let typedAt = 0;
+
+    function showValue() {
+      const option = select.selectedOptions[0];
+      trigger.textContent = option ? option.label : '';
+      trigger.classList.toggle('placeholder', !select.value);
+      items.forEach((item, index) => item.setAttribute('aria-selected', choices[index] === option));
+    }
+
+    function highlight(index) {
+      if (items[active]) delete items[active].dataset.active;
+      active = index;
+      if (!items[active]) return;
+      items[active].dataset.active = '';
+      trigger.setAttribute('aria-activedescendant', items[active].id);
+    }
+
+    function moveTo(index) {
+      list.dataset.keyboard = '';
+      highlight(Math.max(0, Math.min(items.length - 1, index)));
+      scrollToActive();
+    }
+
+    /* Scrolls inside the list only, so the page stays still. */
+    function scrollToActive() {
+      const item = items[active];
+      if (!item) return;
+      const top = item.offsetTop;
+      const bottom = top + item.offsetHeight;
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+    }
+
+    function open() {
+      if (!list.hidden || !items.length) return;
+      list.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      /* Open upwards when there is more room above. */
+      const box = trigger.getBoundingClientRect();
+      const below = window.innerHeight - box.bottom;
+      list.classList.toggle('above', below < list.offsetHeight + 16 && box.top > below);
+      highlight(Math.max(0, choices.indexOf(select.selectedOptions[0])));
+      scrollToActive();
+      trigger.focus(); /* Safari does not focus a button when it is clicked. */
+    }
+
+    function close() {
+      list.hidden = true;
+      delete list.dataset.keyboard;
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.removeAttribute('aria-activedescendant');
+    }
+
+    function choose(index) {
+      close();
+      if (!choices[index] || choices[index].selected) return;
+      choices[index].selected = true;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    /* Typing "ad" jumps to the first choice that starts with it. */
+    function find(letter) {
+      const now = Date.now();
+      typed = now - typedAt > 700 ? letter : typed + letter;
+      typedAt = now;
+      const index = choices.findIndex((option) => option.label.toLowerCase().startsWith(typed.toLowerCase()));
+      if (index >= 0) moveTo(index);
+    }
+
+    trigger.addEventListener('keydown', (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const { key } = event;
+      const isOpen = !list.hidden;
+      const isTyping = key.length === 1 && (key !== ' ' || (typed && Date.now() - typedAt < 700));
+
+      if (key === 'Tab') {
+        if (isOpen) choose(active);
+        return;
+      }
+      if (key === 'Escape') {
+        if (!isOpen) return;
+        event.stopPropagation(); /* Closes the list, but not a calendar around it. */
+        close();
+      } else if (isTyping) {
+        open();
+        find(key);
+      } else if (key === 'Enter' || key === ' ') {
+        if (isOpen) choose(active);
+        else open();
+      } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key)) {
+        open();
+        if (key === 'Home') moveTo(0);
+        else if (key === 'End') moveTo(items.length - 1);
+        else moveTo(isOpen ? active + (key === 'ArrowDown' ? 1 : -1) : active);
+      } else {
+        return;
+      }
+      event.preventDefault();
+    });
+
+    /* Keep focus on the button while the list is used, and close when it leaves. */
+    root.addEventListener('mousedown', (event) => event.preventDefault());
+    trigger.addEventListener('click', () => (list.hidden ? open() : close()));
+    trigger.addEventListener('blur', close);
+
+    select.addEventListener('change', showValue);
+    select.addEventListener('focus', () => trigger.focus()); /* Clicking the label. */
+    select.tabIndex = -1;
+    select.setAttribute('aria-hidden', 'true');
+    select.classList.remove('control');
+    select.after(trigger, list);
+    showValue();
+  }
+
+  document.querySelectorAll('.select').forEach(setUpSelect);
+</script>

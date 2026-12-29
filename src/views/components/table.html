@@ -1,0 +1,147 @@
+<!--
+  Makes tables interactive: clickable rows, and inside [data-table] also views,
+  search, filters, sorting, a column picker and "select all". It works on the rows already
+  on the page, which suits hundreds of rows rather than thousands.
+-->
+<script>
+  /* A click anywhere in a clickable row opens the row's main link. */
+  document.querySelectorAll('tr.clickable').forEach((row) => row.addEventListener('click', (event) => {
+    if (event.target.closest('a, button, input, label') || String(window.getSelection())) return;
+    const { ctrlKey, metaKey, shiftKey } = event;
+    row.querySelector('.row-link').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey, metaKey, shiftKey }));
+  }));
+
+  (function () {
+    const SORT_ICON = <?!= JSON.stringify(icon_('chevronDown')) ?>;
+    const SEARCH_ICON = <?!= JSON.stringify(icon_('search')) ?>;
+    const make = (tag, properties) => Object.assign(document.createElement(tag), properties);
+
+    function setUp(root) {
+      const table = root.querySelector('table');
+      const body = table.tBodies[0];
+      const rows = Array.from(body.rows);
+      const headers = Array.from(table.tHead.rows[0].cells);
+      const search = root.querySelector('[data-table-search]');
+      const view = root.querySelector('[data-table-view]');
+      const count = root.querySelector('[data-table-count]');
+      const columns = root.querySelector('[data-table-columns]');
+      const selectAll = table.tHead.querySelector('.checkbox');
+      const rowBoxes = () => rows.filter((row) => !row.hidden).map((row) => row.querySelector('.checkbox')).filter(Boolean);
+
+      const empty = make('div', { className: 'table-empty', hidden: true, innerHTML: SEARCH_ICON });
+      const clearButton = make('button', { type: 'button', className: 'button primary', textContent: 'Clear search and filters' });
+      empty.append(make('strong', { textContent: 'Nothing found' }), make('span', { textContent: 'Try changing the search or filters.' }), clearButton);
+      table.after(empty);
+
+      const filterable = headers.filter((header) => header.matches('[data-filterable]'));
+      const filters = search && filterable.length ? setUpTableFilters({
+        tools: root.querySelector('.table-tools'),
+        search,
+        rows,
+        columns: filterable.map((header) => ({
+          name: header.textContent.trim(),
+          valueIn: (row) => row.cells[headers.indexOf(header)].textContent.trim(),
+        })),
+        onChange: () => showMatches(),
+      }) : null;
+
+      /* Shows rows that are in the view, contain every word and match every filter. */
+      function showMatches() {
+        const words = search ? search.value.toLowerCase().split(/\s+/).filter(Boolean) : [];
+        const wanted = view ? view.value : '';
+        rows.forEach((row) => {
+          const text = row.textContent.toLowerCase();
+          row.hidden = Boolean(wanted && row.dataset.view !== wanted)
+            || !words.every((word) => text.includes(word))
+            || Boolean(filters && !filters.matches(row));
+          /* Never leave a row selected where nobody can see it. */
+          const box = row.querySelector('.checkbox');
+          if (row.hidden && box) box.checked = false;
+        });
+        const shown = rows.filter((row) => !row.hidden).length;
+        if (count) count.textContent = words.length || wanted || (filters && filters.isOn()) ? `${shown} of ${rows.length}` : '';
+        empty.hidden = shown > 0 || !rows.length;
+        showSelection();
+      }
+
+      function showSelection() {
+        if (!selectAll) return;
+        const boxes = rowBoxes();
+        const checked = boxes.filter((box) => box.checked).length;
+        selectAll.checked = checked > 0 && checked === boxes.length;
+        selectAll.indeterminate = checked > 0 && checked < boxes.length;
+      }
+
+      /* data-value sorts by something other than the text shown, such as 2026-12-29. */
+      function valueOf(row, index) {
+        const cell = row.cells[index];
+        return (cell.dataset.value === undefined ? cell.textContent : cell.dataset.value).trim();
+      }
+
+      function sortBy(header) {
+        const index = headers.indexOf(header);
+        const direction = header.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+        const isNumber = rows.every((row) => !valueOf(row, index) || Number.isFinite(Number(valueOf(row, index))));
+        headers.forEach((other) => other.removeAttribute('aria-sort'));
+        header.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending');
+        rows.sort((a, b) => {
+          const [first, second] = [valueOf(a, index), valueOf(b, index)];
+          if (!first || !second) return Number(!first) - Number(!second); /* Blanks stay last. */
+          const order = isNumber
+            ? Number(first) - Number(second)
+            : first.localeCompare(second, undefined, { numeric: true, sensitivity: 'base' });
+          return order * direction;
+        });
+        body.append(...rows);
+      }
+
+      headers.filter((header) => header.matches('[data-sort]')).forEach((header) => {
+        const button = make('button', { type: 'button', className: 'sort-button', textContent: header.textContent.trim() });
+        button.insertAdjacentHTML('beforeend', SORT_ICON);
+        button.addEventListener('click', () => sortBy(header));
+        header.replaceChildren(button);
+      });
+
+      if (columns) {
+        headers.filter((header) => header.matches('[data-optional]')).forEach((header) => {
+          const index = headers.indexOf(header);
+          const label = make('label', { className: 'popup-option' });
+          const box = make('input', { type: 'checkbox', className: 'checkbox', checked: !header.hidden });
+          const show = () => [header, ...rows.map((row) => row.cells[index])].forEach((cell) => { cell.hidden = !box.checked; });
+          box.addEventListener('change', show);
+          label.append(box, header.textContent.trim());
+          columns.append(label);
+          show();
+        });
+      }
+
+      if (selectAll) {
+        selectAll.addEventListener('change', () => {
+          rowBoxes().forEach((box) => { box.checked = selectAll.checked; });
+        });
+        body.addEventListener('change', showSelection);
+      }
+      if (search) {
+        search.addEventListener('input', showMatches);
+        search.closest('.table-search').addEventListener('click', (event) => {
+          if (!event.target.closest('button, input')) search.focus();
+        });
+      }
+      if (view) view.addEventListener('change', showMatches);
+      clearButton.addEventListener('click', () => {
+        if (filters) filters.clear();
+        if (search) search.value = '';
+        if (view) {
+          view.value = '';
+          view.dispatchEvent(new Event('change', { bubbles: true })); /* Updates the dropdown's text. */
+        }
+        showMatches();
+        table.tHead.querySelector('button, input')?.focus();
+      });
+      /* Browsers can bring back an earlier search when someone returns to a page. */
+      window.addEventListener('pageshow', showMatches);
+    }
+
+    document.querySelectorAll('[data-table]').forEach(setUp);
+  })();
+</script>

@@ -1,0 +1,34 @@
+<div class="page-header">
+  <h1>Users</h1>
+  <p class="muted">People who can open this app.</p>
+  <? if (canEdit) { ?>
+  <div class="page-actions"><a class="button primary" href="<?= urlFor_('users/new') ?>">Add user</a></div>
+  <? } ?>
+</div>
+<? if (!canEdit) { ?>
+<p class="message">You can see users but not change them. Ask the owner of the Sheet to let you edit the protected <code>users</code> tab.</p>
+<? } ?>
+<div class="data-table" data-table>
+  <?!= tableTools_({
+    search: 'Search and filter users',
+    views: [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }],
+  }) ?>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr><th data-sort>Email</th><th data-sort>Name</th><th data-sort data-filterable>Role</th><th data-sort data-filterable>Status</th><? if (canEdit) { ?><th><span class="visually-hidden">Actions</span></th><? } ?></tr>
+      </thead>
+      <tbody>
+        <? users.forEach((user) => { ?>
+        <tr class="clickable <?= user.active ? '' : 'faded' ?>" data-view="<?= user.active ? 'active' : 'inactive' ?>">
+          <td><a class="row-link" href="<?= urlFor_('users/show', { id: user.id }) ?>"><?= user.email || 'No email' ?></a></td>
+          <td><?= user.name || '' ?></td>
+          <td><?= user.role ?></td>
+          <td><? if (user.active) { ?><span class="badge success dot">Active</span><? } else { ?><span class="badge dot-open">Inactive</span><? } ?></td>
+          <? if (canEdit) { ?><td class="number"><a class="icon-button" href="<?= urlFor_('users/edit', { id: user.id }) ?>" aria-label="Edit <?= user.email || 'user' ?>" title="Edit"><?!= icon_('pencil') ?></a></td><? } ?>
+        </tr>
+        <? }); ?>
+      </tbody>
+    </table>
+  </div>
+</div>

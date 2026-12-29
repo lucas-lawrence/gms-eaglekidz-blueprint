@@ -1,0 +1,41 @@
+<!-- One form field. Print it with field_() from src/core/view.js. -->
+<? const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' '); ?>
+<? const isDate = type === 'date' || type === 'datetime'; ?>
+<div class="field <?= wide ? 'wide' : '' ?>" data-field="<?= name ?>" data-label="<?= label ?>">
+  <? if (type === 'toggle') { ?>
+  <label class="toggle">
+    <input type="checkbox" role="switch" id="<?= id ?>" name="<?= name ?>" value="true" aria-describedby="<?= describedBy ?>" <? if (value) { ?>checked<? } ?>>
+    <span><?= label ?></span>
+  </label>
+  <? } else { ?>
+  <label id="<?= id ?>-label" for="<?= id ?>"><?= label ?><? if (!required) { ?> <span class="optional">Optional</span><? } ?></label>
+  <? } ?>
+
+  <? if (type === 'textarea') { ?>
+  <textarea class="control" id="<?= id ?>" name="<?= name ?>" rows="4" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>><?= value ?></textarea>
+  <? } else if (type === 'select') { ?>
+  <div class="select">
+    <select class="control" id="<?= id ?>" name="<?= name ?>" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>>
+      <? if (!required || value === '') { ?><option value="">Choose one</option><? } ?>
+      <? options.forEach((option) => { ?>
+      <option value="<?= option.value ?>" <? if (String(option.value) === String(value)) { ?>selected<? } ?>><?= option.label ?></option>
+      <? }); ?>
+    </select>
+    <?!= icon_('chevronDown') ?>
+  </div>
+  <? } else if (isDate) { ?>
+  <div class="date-picker" data-date-picker data-time="<?= type === 'datetime' ?>" data-required="<?= Boolean(required) ?>">
+    <input type="hidden" name="<?= name ?>" value="<?= value ?>">
+    <button class="control date-trigger" type="button" id="<?= id ?>" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="<?= id ?>-label <?= id ?>-text" aria-describedby="<?= describedBy ?>" <? if (error) { ?>data-invalid<? } ?>>
+      <span id="<?= id ?>-text" data-date-text></span>
+      <?!= icon_('calendar') ?>
+    </button>
+    <div class="date-panel" role="dialog" aria-labelledby="<?= id ?>-label" hidden></div>
+  </div>
+  <? } else if (type !== 'toggle') { ?>
+  <input class="control" type="<?= type ?>" <? if (type === 'number') { ?>step="any"<? } ?> id="<?= id ?>" name="<?= name ?>" value="<?= value ?>" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>>
+  <? } ?>
+
+  <? if (hint) { ?><span class="hint" id="<?= id ?>-hint"><?= hint ?></span><? } ?>
+  <? if (error) { ?><span class="field-error" id="<?= id ?>-error"><?= error ?></span><? } ?>
+</div>

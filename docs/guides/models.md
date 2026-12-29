@@ -1,0 +1,81 @@
+# Models
+
+A model is one file in `src/models/` and one tab in the Sheet. This is the `User` model:
+
+```js
+const User = defineModel_('User', {
+  columns: {
+    email: { type: 'string', required: true, unique: true },
+    name: { type: 'string' },
+    active: { type: 'boolean', default: true },
+  },
+  belongsTo: ['Role'],   // adds a required role_id column
+});
+```
+
+## Add a model
+
+For example, to keep a list of members:
+
+```bash
+node scripts/generate-model.js Member name:string email:email:unique joined_on:date
+```
+
+This creates the model and its pages: a list with search and sorting, a page to view a member, and a form to add and edit one. It also adds the routes and a menu link, and updates the [database diagram](../erd.md).
+
+Then run `clasp push`, and run `setupDatabase` in the script editor to create the `members` tab.
+
+| Option | What it does |
+|---|---|
+| `--roles admin,member` | Sets who can open and save the pages. Without it, only admins can. |
+| `--roles everyone` | Lets everyone who can open the app use them |
+| `--model-only` | Creates the model without pages |
+
+Each column is written as `name:type`, with `:required` or `:unique` after it if you need them. To connect models, use `project:references`. The other model must exist first. Run the script with `--help` to see every type.
+
+The files are yours to change afterwards. The script never replaces an existing file, so to add a column later, edit the model, the controller's `save`, and the views by hand. It doesn't create a delete button.
+
+If you use `requireUser: false`, there are no roles, so use `--roles everyone`.
+
+### Write it by hand
+
+Create `src/models/member.js`, push the code and run `setupDatabase`:
+
+```js
+const Member = defineModel_('Member', {
+  columns: {
+    name: { type: 'string', required: true },
+    email: { type: 'string', unique: true },
+    joined_on: { type: 'date' },
+  },
+});
+```
+
+`Member.all()`, `Member.create(...)` and the other calls below now work in any controller. To show them in the app, add [pages and forms](pages-and-forms.md).
+
+`User` is only for people who sign in to the app. Use a separate model for people you keep records about, such as members or customers.
+
+## Column types and rules
+
+Column types are `string`, `number`, `boolean`, `date` and `datetime`. A `date` is text such as `2026-12-29`, so time zones can't shift it by a day. Column options are `required`, `unique`, `default` and `pattern`, a regular expression that text must match. For any other rule, add a `validate` function, as in `src/models/user.js`.
+
+After you add or change a model, push the code and run `setupDatabase`.
+
+## Read and save records
+
+| Call | Result |
+|---|---|
+| `User.all()` | Every record |
+| `User.find(id)` | One record, or `null` |
+| `User.where({ active: true })` | Records that match every value |
+| `User.create({ email, role_id })` | Checks and saves a new record |
+| `User.update(id, { name })` | Checks and changes only those columns |
+| `User.delete(id)` | Removes the row, unless another record still points to it |
+
+If a value is invalid, `create` and `update` save nothing and throw a `ValidationError`. Its `errors` property lists the problem for each column.
+
+The [database diagram](../erd.md) shows every model and how they connect. After you change a model, update it with [Node.js](https://nodejs.org):
+
+```bash
+node scripts/generate-erd.js
+```

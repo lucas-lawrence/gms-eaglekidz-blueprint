@@ -1,0 +1,211 @@
+<!--
+  Filters by column inside a table's search pill. Clicking the search box lists
+  every column marked data-filterable. Picking one shows the values found in it.
+-->
+<script>
+  /* `columns` is [{ name, valueIn(row) }]. Calls onChange after every change. */
+  function setUpTableFilters({ tools, search, rows, columns, onChange }) {
+    const area = search.closest('.table-search');
+    const placeholder = search.placeholder;
+    const id = `table-filters-${(setUpTableFilters.count = (setUpTableFilters.count || 0) + 1)}`;
+    const REMOVE_ICON = <?!= JSON.stringify(icon_('close')) ?>;
+    const filters = []; /* { column, values: Set, not, tag } */
+    let active = -1; /* The column the keyboard is on in the list. */
+    let editing = null; /* The filter whose values are open. */
+
+    const make = (tag, properties = {}, attributes = {}) => {
+      const element = Object.assign(document.createElement(tag), properties);
+      Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
+      return element;
+    };
+
+    const panel = make('div', { id, className: 'popup-panel filter-panel', hidden: true });
+    tools.append(panel);
+    Object.entries({ role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': id })
+      .forEach(([name, value]) => search.setAttribute(name, value));
+
+    function openAt(anchor) {
+      panel.hidden = false;
+      const left = anchor.getBoundingClientRect().left - tools.getBoundingClientRect().left;
+      panel.style.left = `${Math.max(0, Math.min(left, tools.clientWidth - panel.offsetWidth))}px`;
+    }
+
+    function close() {
+      panel.hidden = true;
+      active = -1;
+      search.setAttribute('aria-expanded', 'false');
+      search.removeAttribute('aria-activedescendant');
+      const unfinished = editing;
+      editing = null;
+      if (unfinished && !unfinished.values.size) remove(unfinished);
+    }
+
+    /* Step 1: the list of columns, narrowed by what is typed. */
+    function showColumns() {
+      if (editing) close();
+      const typed = search.value.trim().toLowerCase();
+      const unused = columns.filter((column) => (
+        !filters.some((filter) => filter.column === column) && column.name.toLowerCase().includes(typed)
+      ));
+      if (!unused.length) {
+        close();
+        return;
+      }
+      panel.setAttribute('role', 'listbox');
+      panel.setAttribute('aria-label', 'Filter by');
+      panel.replaceChildren(...unused.map((column, index) => {
+        const option = make('div', { id: `${id}-${index}`, className: 'popup-option', textContent: column.name }, { role: 'option', 'aria-selected': 'false' });
+        option.addEventListener('mousedown', (event) => event.preventDefault()); /* Keep focus in the search box. */
+        option.addEventListener('click', () => add(column));
+        return option;
+      }));
+      active = -1;
+      search.removeAttribute('aria-activedescendant');
+      search.setAttribute('aria-expanded', 'true');
+      openAt(search);
+    }
+
+    function highlight(index) {
+      const options = Array.from(panel.children);
+      active = (index + options.length) % options.length;
+      options.forEach((option, position) => option.setAttribute('aria-selected', position === active));
+      options[active].scrollIntoView({ block: 'nearest' });
+      search.setAttribute('aria-activedescendant', options[active].id);
+    }
+
+    function add(column) {
+      const tag = make('span', { className: 'filter-tag' });
+      const filter = { column, values: new Set(), not: false, tag };
+      const edit = make('button', { type: 'button', className: 'filter-edit' });
+      const cross = make('button', { type: 'button', className: 'filter-remove', innerHTML: REMOVE_ICON }, { 'aria-label': `Remove ${column.name} filter` });
+      edit.addEventListener('click', () => (editing === filter ? finish() : showValues(filter)));
+      cross.addEventListener('click', () => {
+        close();
+        remove(filter);
+        search.focus();
+        close(); /* Focusing the search box opens the list again. */
+      });
+      tag.append(edit, cross);
+      filters.push(filter);
+      search.before(tag);
+      search.value = ''; /* It was typed to find the column, not to search the rows. */
+      search.placeholder = '';
+      showTag(filter);
+      showValues(filter);
+      onChange();
+    }
+
+    function remove(filter) {
+      if (!filters.includes(filter)) return;
+      filters.splice(filters.indexOf(filter), 1);
+      filter.tag.remove();
+      if (!filters.length) search.placeholder = placeholder;
+      onChange();
+    }
+
+    /* "Status is Active, Inactive" */
+    function showTag({ column, values, not, tag }) {
+      const chosen = make('span', { className: 'filter-values', textContent: Array.from(values, (value) => value || 'Blank').join(', ') || '…' });
+      tag.firstChild.replaceChildren(`${column.name} ${not ? 'is not' : 'is'} `, chosen);
+    }
+
+    /* Step 2: the values in that column, with "Is" and "Is not". */
+    function showValues(filter) {
+      close();
+      editing = filter;
+      const { column, values } = filter;
+      const update = () => {
+        showTag(filter);
+        onChange();
+      };
+      const option = (type, label, checked, onPick) => {
+        const input = make('input', { type, className: 'checkbox', name: `${id}-${type}`, checked });
+        const wrapper = make('label', { className: 'popup-option' });
+        input.addEventListener('change', () => {
+          onPick(input.checked);
+          update();
+        });
+        wrapper.append(input, label);
+        return wrapper;
+      };
+
+      const found = Array.from(new Set([...rows.map(column.valueIn), ...values]))
+        .sort((a, b) => Number(!a) - Number(!b) || a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+      const list = make('div', { className: 'filter-options' }, { role: 'group', 'aria-label': column.name });
+      list.append(...found.map((value) => option('checkbox', value || 'Blank', values.has(value), (checked) => {
+        if (checked) values.add(value);
+        else values.delete(value);
+      })));
+      const rule = make('div', { className: 'filter-rule' }, { role: 'radiogroup', 'aria-label': 'Rule' });
+      rule.append(
+        option('radio', 'Is', !filter.not, () => { filter.not = false; }),
+        option('radio', 'Is not', filter.not, () => { filter.not = true; }),
+      );
+
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-label', `Filter by ${column.name}`);
+      panel.replaceChildren(list, rule);
+      openAt(filter.tag);
+      panel.querySelector('input').focus();
+    }
+
+    /* Closes the values and goes back to the search box, without reopening the list. */
+    function finish() {
+      close();
+      search.focus();
+      close();
+    }
+
+    search.addEventListener('focus', showColumns);
+    search.addEventListener('click', () => { if (panel.hidden || editing) showColumns(); });
+    search.addEventListener('input', showColumns);
+    search.addEventListener('keydown', (event) => {
+      const isOpen = !panel.hidden;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!isOpen) showColumns();
+        if (!panel.hidden) highlight(active < 0 && event.key === 'ArrowUp' ? -1 : active + (event.key === 'ArrowDown' ? 1 : -1));
+      } else if (event.key === 'Enter' && isOpen) {
+        event.preventDefault();
+        if (active >= 0) panel.children[active].click();
+        else close();
+      } else if (event.key === 'Escape' && isOpen) {
+        event.preventDefault(); /* Closes the list, but keeps what was typed. */
+        close();
+      } else if (event.key === 'Backspace' && !search.value && filters.length) {
+        remove(filters[filters.length - 1]);
+        showColumns();
+      }
+    });
+
+    panel.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' || event.key === 'Enter') {
+        event.preventDefault();
+        finish();
+        return;
+      }
+      const boxes = Array.from(panel.querySelectorAll('[type="checkbox"]'));
+      const position = boxes.indexOf(event.target);
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (position < 0 || !step) return;
+      event.preventDefault();
+      boxes[(position + step + boxes.length) % boxes.length].focus();
+    });
+
+    /* composedPath still includes the pill when a click has just redrawn the panel. */
+    const isInside = (event) => event.composedPath().some((element) => element === panel || element === area);
+    document.addEventListener('click', (event) => { if (!panel.hidden && !isInside(event)) close(); });
+    tools.addEventListener('focusout', ({ relatedTarget }) => {
+      if (relatedTarget && !panel.hidden && !panel.contains(relatedTarget) && !area.contains(relatedTarget)) close();
+    });
+
+    return {
+      matches: (row) => filters.every(({ column, values, not }) => !values.size || values.has(column.valueIn(row)) !== not),
+      isOn: () => filters.some(({ values }) => values.size > 0),
+      clear() {
+        close();
+        filters.slice().forEach(remove);
+      },
+    };
+  }
+</script>
