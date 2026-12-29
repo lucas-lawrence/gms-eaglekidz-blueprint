@@ -93,4 +93,5 @@ The app will be in both languages. These names are agreed so far:
 
 - Only leaders get access, one by one, when they need it. Some accounts are shared.
 - A Coach sees only their own CGs.
+- A Coach or above can create a CG, and so can an admin. Until these limits are built, only admins can.
 - Anyone with the `admin` role sees everyone, whatever their position.
