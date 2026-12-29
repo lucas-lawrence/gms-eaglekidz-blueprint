@@ -1,12 +1,14 @@
 <div class="page-header">
   <h1><?= t_(record.id ? 'people.edit' : 'people.add') ?></h1>
-  <p class="muted"><?= t_('people.typeHelp') ?></p>
+  <? if (typeLinks.length) { ?><p class="muted"><?= t_('people.typeHelp') ?></p><? } ?>
 </div>
+<? if (typeLinks.length) { ?>
 <nav class="row" aria-label="<?= t_('columns.type') ?>">
   <? typeLinks.forEach((link) => { ?>
   <a class="chip" href="<?= link.url ?>" <? if (link.isCurrent) { ?>aria-current="page"<? } ?>><?= link.label ?></a>
   <? }); ?>
 </nav>
+<? } ?>
 <? if (record.id && record.type !== type) { ?>
 <p class="message"><?= t_('people.typeChange', { type: choiceLabel_('type', type) }) ?></p>
 <? } ?>
@@ -50,7 +52,10 @@
   <section class="card form" aria-labelledby="section-church">
     <h2 id="section-church"><?= t_('people.sections.church') ?></h2>
     <div class="form-grid">
-      <?!= field_({ name: 'position', label: t_('columns.position'), type: 'select', value: record.position || 'simpatisan', required: true, options: choicesFor_(Person, 'position') }) ?>
+      <?!= field_({ name: 'position', label: t_('columns.position'), type: 'select', value: record.position || 'simpatisan', required: true, options: positions }) ?>
+      <? if (groups) { ?>
+      <?!= field_({ name: 'group_id', label: t_('groups.one'), type: 'select', required: needsGroup, options: groups, hint: t_(groups.length ? 'people.groupHint' : 'people.noGroups') }) ?>
+      <? } ?>
       <?!= field_({ name: 'followed_up_by_id', label: t_('columns.followed_up_by'), type: 'select', value: record.followed_up_by_id, options: leaders, hint: t_('people.followUpHint') }) ?>
       <?!= field_({ name: 'nij', label: t_('columns.nij'), value: record.nij, hint: t_('people.nijHint') }) ?>
       <?!= field_({ name: 'water_baptised', label: t_('columns.water_baptised'), type: 'toggle', value: record.water_baptised }) ?>

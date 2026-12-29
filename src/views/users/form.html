@@ -8,6 +8,7 @@
     <?!= field_({ name: 'email', label: t_('columns.email'), type: 'email', value: record.email, required: true, hint: isSelf ? t_('users.ownEmailHint') : '' }) ?>
     <?!= field_({ name: 'name', label: t_('columns.name'), value: record.name }) ?>
     <?!= field_({ name: 'role_id', label: t_('columns.role'), type: 'select', value: record.role_id, required: true, options: roles }) ?>
+    <?!= field_({ name: 'person_id', label: t_('columns.person'), type: 'select', value: record.person_id, options: people, hint: t_('users.personHint') }) ?>
     <?!= field_({ name: 'active', label: t_('columns.active'), type: 'toggle', value: record.active, hint: t_('users.activeHint') }) ?>
   </div>
   <div class="row">

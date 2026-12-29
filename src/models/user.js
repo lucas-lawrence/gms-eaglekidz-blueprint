@@ -3,6 +3,7 @@ const User = defineModel_('User', {
   columns: {
     email: { type: 'string', required: true, unique: true, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
     name: { type: 'string' },
+    person_id: { type: 'string', references: 'Person' },
     active: { type: 'boolean', default: true },
   },
   belongsTo: ['Role'],

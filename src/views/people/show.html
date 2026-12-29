@@ -1,7 +1,7 @@
 <div class="page-header">
   <h1><?= person.name ?></h1>
   <p class="muted"><?= [['type', person.type], ['class', person.class], ['position', person.position]].map(([column, value]) => choiceLabel_(column, value)).filter(Boolean).join(' · ') ?></p>
-  <div class="page-actions"><a class="button primary" href="<?= urlFor_('people/edit', { id: person.id }) ?>"><?= t_('common.edit') ?></a></div>
+  <? if (canEdit) { ?><div class="page-actions"><a class="button primary" href="<?= urlFor_('people/edit', { id: person.id }) ?>"><?= t_('common.edit') ?></a></div><? } ?>
 </div>
 <? if (labels.length || canGraduate) { ?>
 <div class="row">
@@ -15,18 +15,18 @@
   <h2 class="section-label"><?= t_('groups.one') ?></h2>
   <? if (groups.length || coaches.length) { ?>
   <?!= details_([
-    ...groups.map(({ group, role, started_on }) => ({ label: choiceLabel_('role', role), value: `${groupName_(group)}, ${t_('memberships.since', { date: display_('date', started_on) })}`, url: urlFor_('groups/show', { id: group.id }) })),
-    ...coaches.map((group) => ({ label: t_('columns.coach'), value: groupName_(group), url: urlFor_('groups/show', { id: group.id }) })),
+    ...groups.map(({ group, role, started_on }) => ({ label: choiceLabel_('role', role), value: `${groupName_(group)}, ${t_('memberships.since', { date: display_('date', started_on) })}`, url: canSeeGroup_(group.id) ? urlFor_('groups/show', { id: group.id }) : '' })),
+    ...coaches.map((group) => ({ label: t_('columns.coach'), value: groupName_(group), url: canSeeGroup_(group.id) ? urlFor_('groups/show', { id: group.id }) : '' })),
   ]) ?>
   <? } else { ?>
   <p class="<?= person.type === 'kid' && person.status === 'active' ? 'message danger' : 'muted' ?>"><?= t_('memberships.none') ?></p>
   <? } ?>
-  <? if (person.status === 'active') { ?>
+  <? if (person.status === 'active' && canPlacePerson_(person.id) && canOpenPage_('memberships/new')) { ?>
   <div class="row"><a class="button" href="<?= urlFor_('memberships/new', { person: person.id }) ?>"><?= t_(groups.length && !canJoinSeveral_(person) ? 'memberships.move' : 'memberships.add') ?></a></div>
   <? } ?>
   <? if (pastGroups.length) { ?>
   <h3 class="section-label"><?= t_('memberships.past') ?></h3>
-  <?!= details_(pastGroups.map(({ group, role, started_on, ended_on }) => ({ label: groupName_(group), value: `${choiceLabel_('role', role)}, ${display_('date', started_on)} – ${display_('date', ended_on)}`, url: urlFor_('groups/show', { id: group.id }) }))) ?>
+  <?!= details_(pastGroups.map(({ group, role, started_on, ended_on }) => ({ label: groupName_(group), value: `${choiceLabel_('role', role)}, ${display_('date', started_on)} – ${display_('date', ended_on)}`, url: canSeeGroup_(group.id) ? urlFor_('groups/show', { id: group.id }) : '' }))) ?>
   <? } ?>
 </section>
 <? } ?>
@@ -38,7 +38,7 @@
 </section>
 <? } ?>
 
-<? if (person.type === 'kid' || guardians.length) { ?>
+<? if (isFull && (person.type === 'kid' || guardians.length)) { ?>
 <section class="section">
   <h2 class="section-label"><?= t_('guardians.title') ?></h2>
   <? if (!guardians.length) { ?>
@@ -50,17 +50,17 @@
       <tbody>
         <? guardians.forEach((link) => { ?>
         <tr class="clickable">
-          <td><a class="row-link" href="<?= urlFor_('people/show', { id: link.person.id }) ?>"><?= link.person.name ?></a> <? if (link.main) { ?><span class="badge success"><?= t_('guardians.main') ?></span><? } ?></td>
+          <td><? if (canSeePerson_(link.person.id)) { ?><a class="row-link" href="<?= urlFor_('people/show', { id: link.person.id }) ?>"><?= link.person.name ?></a><? } else { ?><?= link.person.name ?><? } ?> <? if (link.main) { ?><span class="badge success"><?= t_('guardians.main') ?></span><? } ?></td>
           <td><?= choiceLabel_('relationship', link.relationship) ?></td>
           <td class="phone-number"><?= display_('phone', link.person.whatsapp) ?></td>
-          <td class="number"><a class="icon-button" href="<?= urlFor_('guardians/edit', { id: link.id }) ?>" aria-label="<?= t_('guardians.editNamed', { name: link.person.name }) ?>" title="<?= t_('common.edit') ?>"><?!= icon_('pencil') ?></a></td>
+          <td class="number"><? if (canEdit) { ?><a class="icon-button" href="<?= urlFor_('guardians/edit', { id: link.id }) ?>" aria-label="<?= t_('guardians.editNamed', { name: link.person.name }) ?>" title="<?= t_('common.edit') ?>"><?!= icon_('pencil') ?></a><? } ?></td>
         </tr>
         <? }); ?>
       </tbody>
     </table>
   </div>
   <? } ?>
-  <? if (person.type === 'kid') { ?>
+  <? if (person.type === 'kid' && canEdit) { ?>
   <div class="row"><a class="button" href="<?= urlFor_('guardians/new', { kid: person.id }) ?>"><?!= icon_('plus') ?><?= t_('guardians.add') ?></a></div>
   <? } ?>
 </section>
@@ -78,19 +78,21 @@
   <?!= details_(rows) ?>
 </section>
 
+<? if (isFull) { ?>
 <section class="section">
   <h2 class="section-label"><?= t_('columns.address') ?></h2>
   <? if (address) { ?>
   <?!= details_([{ label: address.name, value: addressText_(address) }, { label: t_('columns.notes'), value: address.notes }].filter((row) => row.value)) ?>
   <div class="row">
     <a class="button" href="<?= mapUrl_(address) ?>" target="_blank" rel="noopener"><?= t_('addresses.openMap') ?></a>
-    <a class="button" href="<?= urlFor_('addresses/edit', { id: address.id, person: person.id }) ?>"><?= t_('addresses.edit') ?></a>
+    <? if (canEdit && canChangeAddress_(address)) { ?><a class="button" href="<?= urlFor_('addresses/edit', { id: address.id, person: person.id }) ?>"><?= t_('addresses.edit') ?></a><? } ?>
   </div>
   <? } else { ?>
   <p class="muted"><?= t_('addresses.none') ?></p>
-  <div class="row"><a class="button" href="<?= urlFor_('addresses/new', { person: person.id }) ?>"><?!= icon_('plus') ?><?= t_('addresses.add') ?></a></div>
+  <? if (canEdit) { ?><div class="row"><a class="button" href="<?= urlFor_('addresses/new', { person: person.id }) ?>"><?!= icon_('plus') ?><?= t_('addresses.add') ?></a></div><? } ?>
   <? } ?>
 </section>
+<? } ?>
 
 <div class="row">
   <a class="button" href="<?= peopleUrl_(person.type) ?>"><?= t_('people.back') ?></a>

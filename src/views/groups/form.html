@@ -20,7 +20,7 @@
       <?!= field_({ name: 'leader_id', label: t_('columns.leader'), type: 'select', required: true, options: leaders, hint: t_(leaders.length ? 'groups.leaderHint' : 'groups.noLeaders') }) ?>
       <?!= field_({ name: 'second_leader_id', label: t_('columns.second_leader'), type: 'select', options: leaders }) ?>
       <? } ?>
-      <?!= field_({ name: 'coach_id', label: t_('columns.coach'), type: 'select', value: record.coach_id, options: coaches, hint: t_(coaches.length ? 'groups.coachHint' : 'groups.noCoaches') }) ?>
+      <?!= field_({ name: 'coach_id', label: t_('columns.coach'), type: 'select', value: record.coach_id, required: needsCoach, options: coaches, hint: t_(coaches.length ? 'groups.coachHint' : 'groups.noCoaches') }) ?>
     </div>
   </section>
   <section class="card form" aria-labelledby="section-meeting">

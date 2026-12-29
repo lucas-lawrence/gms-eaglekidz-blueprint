@@ -20,7 +20,12 @@ const PeopleController = {
     const schools = Object.fromEntries(School.all().map(({ id, name }) => [id, name]));
     const labels = groupLabels_();
     const people = everyone
+      .filter(({ id }) => canSeePerson_(id))
       .map((person) => {
+        // A CG Leader sees who is in their CG, but not their family or where they live.
+        if (!canSeeDetails_(person.id)) {
+          return { ...person, guardian: '', kids: [], groups: labels[person.id] || [], school: schools[person.school_id] || '', area: '', region: '', views: [person.type, person.class].filter(Boolean).join(' '), isBrief: true };
+        }
         const { area = '', region = '' } = addresses[person.address_id] || {};
         return {
           ...person,
@@ -50,11 +55,13 @@ const PeopleController = {
   show(request) {
     const everyone = Person.all();
     const byId = Object.fromEntries(everyone.map((person) => [person.id, person]));
-    const person = hasOwn_(byId, request.params.id) ? byId[request.params.id] : null;
+    const person = hasOwn_(byId, request.params.id) && canSeePerson_(request.params.id) ? byId[request.params.id] : null;
+    const isFull = Boolean(person) && canSeeDetails_(person.id);
     if (!person) return render_('errors/not_found', { title: t_('errors.notFound') });
 
     const links = Guardianship.all();
-    const columns = PERSON_COLUMNS_[person.type].filter((column) => !['name', 'address_id'].includes(column));
+    const hidden = isFull ? ['name', 'address_id'] : ['name', 'address_id', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', 'notes'];
+    const columns = PERSON_COLUMNS_[person.type].filter((column) => !hidden.includes(column));
     if (person.status_on) columns.splice(columns.indexOf('status') + 1, 0, 'status_on');
     const rows = recordRows_(Person, person, columns);
     if (person.born_on) {
@@ -70,30 +77,32 @@ const PeopleController = {
       title: person.name,
       person,
       rows,
+      isFull,
+      canEdit: canEditPerson_(person.id),
       groups: memberships.filter(isCurrent_),
       pastGroups: memberships.filter((membership) => !isCurrent_(membership)),
       labels: groupLabels_()[person.id] || [],
-      canGraduate: canGraduate_(person),
+      canGraduate: canGraduate_(person) && canEditPerson_(person.id),
       graduations: Graduation.where({ person_id: person.id }).sort((a, b) => b.graduated_on.localeCompare(a.graduated_on)),
       coaches: Object.values(allGroups).filter(({ coach_id, active }) => active && coach_id === person.id),
-      address: person.address_id ? Address.find(person.address_id) : null,
-      guardians: links.filter((link) => link.kid_id === person.id && byId[link.guardian_id])
+      address: isFull && person.address_id ? Address.find(person.address_id) : null,
+      guardians: !isFull ? [] : links.filter((link) => link.kid_id === person.id && byId[link.guardian_id])
         .map((link) => ({ ...link, person: byId[link.guardian_id] }))
         .sort((a, b) => Number(b.main) - Number(a.main)),
-      kids: links.filter((link) => link.guardian_id === person.id && byId[link.kid_id])
+      kids: links.filter((link) => link.guardian_id === person.id && byId[link.kid_id] && canSeeDetails_(link.kid_id))
         .map((link) => ({ ...link, person: byId[link.kid_id] })),
     });
   },
 
   add(request) {
-    const type = personType_(request.params.type) || 'kid';
+    const type = typesToAdd_().find((value) => value === request.params.type) || 'kid';
     return showPersonForm_({ status: 'active', position: 'simpatisan' }, type);
   },
 
   edit(request) {
     const person = Person.find(request.params.id);
-    if (!person) return render_('errors/not_found', { title: t_('errors.notFound') });
-    return showPersonForm_(person, personType_(request.params.type) || person.type);
+    if (!person || !canEditPerson_(person.id)) return render_('errors/not_found', { title: t_('errors.notFound') });
+    return showPersonForm_(person, (access_().isAdmin && personType_(request.params.type)) || person.type);
   },
 
   /** Adds a person, or changes one if the form sent an id. */
@@ -102,7 +111,8 @@ const PeopleController = {
     const type = personType_(request.params.type);
     if (!type) throw namedError_('Refused', t_('people.chooseType'));
     const previous = id ? Person.find(id) : null;
-    if (id && !previous) throw namedError_('RecordNotFound', 'Person not found.');
+    // Only an admin changes what someone is. Anyone else could lose sight of them.
+    requireAccess_(id ? previous && canEditPerson_(id) && (access_().isAdmin || previous.type === type) : typesToAdd_().includes(type));
     if (previous && type === 'adult' && Person.where({ followed_up_by_id: id }).length) {
       throw namedError_('Refused', t_('people.stillFollowsUp'));
     }
@@ -117,18 +127,24 @@ const PeopleController = {
       attributes.status = previous ? previous.status : 'active';
       attributes.born_on = previous ? previous.born_on : null;
     }
-    if (!previous && !attributes.class && type === 'kid' && attributes.grade) attributes.class = usualClass_(attributes.grade);
+    const group = previous || type === 'adult' ? null : readNewGroup_(request.params.group_id);
+    if (!previous && !attributes.class && type === 'kid') {
+      if (group) attributes.class = group.class;
+      else if (attributes.grade) attributes.class = usualClass_(attributes.grade);
+    }
+    checkPersonChoices_(attributes, previous);
     if (attributes.status !== (previous ? previous.status : 'active')) attributes.status_on = today_();
 
     // A school is typed by name. It is found or added when the person is saved.
     attributes.school_id = null;
     const schoolName = type === 'kid' ? tidyName_(request.params.school) : '';
-    const person = savePerson_(previous, attributes, newAddress_(request.params, previous), schoolName);
+    const person = savePerson_(previous, attributes, newAddress_(request.params, previous), schoolName, group);
+    refreshAccess_();
     const view = { label: t_('people.view'), url: urlFor_('people/show', { id: person.id }) };
     const back = { label: t_('people.back'), url: peopleUrl_(person.type) };
     if (previous) return { message: t_('common.changesSaved'), links: [view, back] };
     const next = person.type === 'kid' ? [{ label: t_('guardians.add'), url: urlFor_('guardians/new', { kid: person.id }) }] : [];
-    if (person.type !== 'adult') next.push({ label: t_('memberships.add'), url: urlFor_('memberships/new', { person: person.id }) });
+    if (person.type !== 'adult' && !group) next.push({ label: t_('memberships.add'), url: urlFor_('memberships/new', { person: person.id }) });
     return {
       message: t_('people.added', { name: person.name }),
       links: [...next, view, back, { label: t_('common.addAnother'), url: urlFor_('people/new', { type: person.type }) }],
@@ -149,7 +165,7 @@ function newAddress_(params, previous) {
  * Saves a person, with their new address and school if there are any. All of
  * them are checked first, so none is saved without the others.
  */
-function savePerson_(previous, attributes, address, schoolName) {
+function savePerson_(previous, attributes, address, schoolName, group) {
   return withLock_(() => {
     const errors = {};
     const collect = (check, rename = {}) => {
@@ -167,12 +183,44 @@ function savePerson_(previous, attributes, address, schoolName) {
     if (address) collect(() => Address.check(address));
     if (isNewSchool) collect(() => School.check({ name: schoolName }), { name: 'school' });
     collect(() => Person.check(values, previous));
+    if (group && attributes.type === 'kid' && group.class !== attributes.class) errors.group_id = t_('problems.groupOtherClass');
     if (Object.keys(errors).length) throw validationError_('Person', errors);
+    if (group && values.status !== 'active') throw validationError_('Person', { group_id: t_('problems.activeOnly') });
 
     if (isNewSchool) values.school_id = School.create({ name: schoolName }).id;
     if (address) values.address_id = Address.create(address).id;
-    return previous ? Person.update(previous.id, values) : Person.create(values);
+    const person = previous ? Person.update(previous.id, values) : Person.create(values);
+    if (group) GroupMembership.create({ person_id: person.id, group_id: group.id, role: 'member', started_on: today_() });
+    return person;
   });
+}
+
+/** Parents are added from their kid's page, so only an admin can start with one. */
+function typesToAdd_() {
+  return Person.columns.type.choices.filter((type) => access_().isAdmin || type !== 'adult');
+}
+
+/** The CG chosen for a new person. Someone who isn't an admin has to choose, or they could not see the person afterwards. */
+function readNewGroup_(id) {
+  if (!id && access_().isAdmin) return null;
+  if (!id) throw validationError_('Person', { group_id: t_('problems.required') });
+  const group = canEditGroup_(id) ? ConnectGroup.find(id) : null;
+  if (!group || !group.active) throw validationError_('Person', { group_id: t_('problems.noMatch') });
+  return group;
+}
+
+/** Stops someone from choosing a position, leader or address outside what they may use. A value that was already there can stay. */
+function checkPersonChoices_(attributes, previous) {
+  if (access_().isAdmin) return;
+  const errors = {};
+  const isNew = (column) => attributes[column] && !(previous && previous[column] === attributes[column]);
+  if (isNew('position') && !canGivePosition_(attributes.position)) errors.position = t_('problems.positionTooHigh');
+  if (isNew('followed_up_by_id') && !canPlacePerson_(attributes.followed_up_by_id)) errors.followed_up_by_id = t_('problems.noMatch');
+  if (isNew('address_id')) {
+    const address = Address.find(attributes.address_id);
+    if (!address || !canUseAddress_(address, Person.all())) errors.address_id = t_('problems.noMatch');
+  }
+  if (Object.keys(errors).length) throw validationError_('Person', errors);
 }
 
 /** The People page, on the view where this type of person is shown. */
@@ -191,7 +239,9 @@ function personType_(type) {
 
 function showPersonForm_(record, type) {
   const lowest = POSITIONS_.indexOf('sponsor');
-  const leaders = type === 'adult' ? [] : Person.all()
+  const everyone = Person.all();
+  const leaders = type === 'adult' ? [] : everyone
+    .filter((person) => person.id === record.followed_up_by_id || canPlacePerson_(person.id))
     .filter((person) => person.id !== record.id && POSITIONS_.indexOf(person.position) >= lowest && person.status !== 'left')
     .sort(byName_)
     .map((person) => ({ value: person.id, label: `${person.name} (${choiceLabel_('position', person.position)})` }));
@@ -203,8 +253,13 @@ function showPersonForm_(record, type) {
     leaders,
     schools: schools.map(({ name }) => name),
     school: (schools.find(({ id }) => id === record.school_id) || { name: '' }).name,
-    addresses: Address.all().sort(byName_).map((address) => ({ value: address.id, label: [address.name, address.street || address.area || choiceLabel_('region', address.region)].filter(Boolean).join(', ') })),
-    typeLinks: choicesFor_(Person, 'type').map(({ value, label }) => ({
+    positions: choicesFor_(Person, 'position').filter(({ value }) => value === record.position || canGivePosition_(value)),
+    groups: record.id || type === 'adult' ? null : ConnectGroup.all().filter(({ id, active }) => active && canEditGroup_(id))
+      .sort((a, b) => a.code.localeCompare(b.code, 'en', { numeric: true }))
+      .map((group) => ({ value: group.id, label: `${groupName_(group)} (${choiceLabel_('class', group.class)})` })),
+    needsGroup: !access_().isAdmin,
+    addresses: Address.all().filter((address) => address.id === record.address_id || canUseAddress_(address, everyone)).sort(byName_).map((address) => ({ value: address.id, label: [address.name, address.street || address.area || choiceLabel_('region', address.region)].filter(Boolean).join(', ') })),
+    typeLinks: choicesFor_(Person, 'type').filter(({ value }) => (record.id ? access_().isAdmin : typesToAdd_().includes(value))).map(({ value, label }) => ({
       label,
       isCurrent: value === type,
       url: urlFor_(record.id ? 'people/edit' : 'people/new', record.id ? { id: record.id, type: value } : { type: value }),

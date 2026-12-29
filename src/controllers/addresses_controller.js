@@ -8,10 +8,11 @@ const AddressesController = {
   /** Starts from the person who lives there, or from the list of places. */
   add(request) {
     if (!request.params.person) {
+      if (!canOpenPage_('addresses')) return render_('errors/not_found', { title: t_('errors.notFound') });
       return render_('addresses/form', { title: t_('addresses.addPlace'), record: { place_type: 'church', country: 'singapore' }, person: null, sharedBy: [] });
     }
     const person = Person.find(request.params.person);
-    if (!person) return render_('errors/not_found', { title: t_('errors.notFound') });
+    if (!person || !canEditPerson_(person.id)) return render_('errors/not_found', { title: t_('errors.notFound') });
     return render_('addresses/form', { title: t_('addresses.add'), record: { place_type: 'home', country: 'singapore' }, person, sharedBy: [] });
   },
 
@@ -20,8 +21,9 @@ const AddressesController = {
     const people = record ? Person.where({ address_id: record.id }) : [];
     const person = people.find(({ id }) => id === request.params.person) || null;
     const isPlace = record && record.place_type !== 'home' && !request.params.person;
-    if (!person && !isPlace) return render_('errors/not_found', { title: t_('errors.notFound') });
-    const sharedBy = people.filter((someone) => someone !== person).map(({ name }) => name);
+    const isAllowed = person ? canEditPerson_(person.id) && canChangeAddress_(record) : isPlace && canOpenPage_('addresses');
+    if (!isAllowed) return render_('errors/not_found', { title: t_('errors.notFound') });
+    const sharedBy = people.filter((someone) => someone !== person && canSeePerson_(someone.id)).map(({ name }) => name);
     return render_('addresses/form', { title: t_('addresses.edit'), record, person, sharedBy });
   },
 
@@ -29,8 +31,11 @@ const AddressesController = {
     const { id, person_id } = request.params;
     return withLock_(() => {
       const person = person_id ? Person.find(person_id) : null;
-      if (person_id && !person) throw namedError_('RecordNotFound', 'Person not found.');
+      requireAccess_(person_id ? person && canEditPerson_(person_id) : canOpenPage_('addresses'));
+      // Someone who isn't an admin can only correct the home of the person they came from.
+      if (id && !access_().isAdmin) requireAccess_(person.address_id === id && canChangeAddress_(Address.find(id)));
       const attributes = addressAttributes_(request.params);
+      if (!access_().isAdmin && attributes.place_type !== 'home') throw validationError_('Address', { place_type: t_('problems.notAllowed') });
       // A home has to belong to someone, or nobody could find it again.
       if (!person && attributes.place_type === 'home') throw validationError_('Address', { place_type: t_('problems.homeNeedsPerson') });
       const address = id ? Address.update(id, attributes) : Address.create(attributes);
@@ -42,6 +47,11 @@ const AddressesController = {
     });
   },
 };
+
+/** The church's own places are for admins, even if someone lives there. */
+function canChangeAddress_(address) {
+  return access_().isAdmin || address.place_type === 'home';
+}
 
 /** Tidies the parts of an address from a form, and finds its region and point on the map. */
 function addressAttributes_({ name, place_type, country, street, building, floor, unit, area, region, postal_code, point, notes }) {

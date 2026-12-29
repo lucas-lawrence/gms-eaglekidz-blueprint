@@ -1,7 +1,8 @@
 const UsersController = {
   index(request) {
     const roleNames = namesById_(Role);
-    const users = User.all().map((user) => ({ ...user, role: roleNames[user.role_id] || t_('users.noRole') }));
+    const people = namesById_(Person);
+    const users = User.all().map((user) => ({ ...user, person: people[user.person_id] || '', role: roleNames[user.role_id] || t_('users.noRole') }));
     return render_('users/index', { title: t_('users.title'), users, canEdit: User.canWrite() });
   },
 
@@ -23,7 +24,7 @@ const UsersController = {
 
   /** Adds a user, or changes one if the form sent an id. */
   save(request) {
-    const { id, name, role_id, active } = request.params;
+    const { id, name, role_id, person_id, active } = request.params;
     const email = String(request.params.email || '').toLowerCase();
 
     // A typing mistake here would lock you out.
@@ -31,7 +32,7 @@ const UsersController = {
       throw validationError_('User', { email: t_('problems.ownEmail') });
     }
 
-    const attributes = { email, name, role_id, active };
+    const attributes = { email, name, role_id, person_id, active };
     const view = (user) => ({ label: t_('users.view'), url: urlFor_('users/show', { id: user.id }) });
     const back = { label: t_('users.back'), url: urlFor_('users') };
     if (id) {
@@ -56,5 +57,7 @@ function showUserForm_(record) {
     record,
     isSelf: record.id === currentRequest_.user.id,
     roles: optionsFor_(Role),
+    people: Person.all().filter(({ id, type, status }) => id === record.person_id || (type !== 'adult' && status === 'active'))
+      .sort(byName_).map((person) => ({ value: person.id, label: `${person.name} (${choiceLabel_('position', person.position)})` })),
   });
 }

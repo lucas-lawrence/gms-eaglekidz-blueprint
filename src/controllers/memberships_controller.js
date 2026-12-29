@@ -2,7 +2,7 @@ const MembershipsController = {
   /** Puts one person in a CG, starting from their own page. */
   add(request) {
     const person = Person.find(request.params.person);
-    if (!person || person.type === 'adult') return render_('errors/not_found', { title: t_('errors.notFound') });
+    if (!person || person.type === 'adult' || !canPlacePerson_(person.id)) return render_('errors/not_found', { title: t_('errors.notFound') });
     const groups = ConnectGroup.all();
     const own = GroupMembership.where({ person_id: person.id }).filter(isCurrent_);
     const options = groups
@@ -19,7 +19,7 @@ const MembershipsController = {
     return withLock_(() => {
       const everyone = Person.all();
       const person = everyone.find(({ id }) => id === person_id);
-      if (!person) throw namedError_('RecordNotFound', 'Person not found.');
+      requireAccess_(person && canPlacePerson_(person_id));
       const group = ConnectGroup.find(group_id);
       const errors = {};
       if (!group) errors.group_id = t_('problems.required');
@@ -27,13 +27,13 @@ const MembershipsController = {
       if (Object.keys(errors).length) throw validationError_('GroupMembership', errors);
 
       savePlan_(planJoin_({ person, group, role: 'member', date: started_on, everyone, memberships: GroupMembership.all() }), started_on);
-      return { message: t_('memberships.added', { name: person.name, group: groupName_(group) }), links: [backToPerson_(person), viewGroup_(group)] };
+      return { message: t_('memberships.added', { name: person.name, group: groupName_(group) }), links: placeLinks_(person, group) };
     });
   },
 
   edit(request) {
     const membership = GroupMembership.find(request.params.id);
-    if (!membership || !isCurrent_(membership)) return render_('errors/not_found', { title: t_('errors.notFound') });
+    if (!membership || !isCurrent_(membership) || !canEditGroup_(membership.group_id)) return render_('errors/not_found', { title: t_('errors.notFound') });
     return render_('memberships/end', {
       title: t_('memberships.end'), membership, person: Person.find(membership.person_id), group: ConnectGroup.find(membership.group_id),
     });
@@ -44,7 +44,7 @@ const MembershipsController = {
     const { id, ended_on } = request.params;
     return withLock_(() => {
       const membership = GroupMembership.find(id);
-      if (!membership || !isCurrent_(membership)) throw namedError_('RecordNotFound', 'GroupMembership not found.');
+      requireAccess_(membership && isCurrent_(membership) && canEditGroup_(membership.group_id));
       if (!ended_on) throw validationError_('GroupMembership', { ended_on: t_('problems.required') });
       if (membership.role === 'leader' && leadersOf_(membership.group_id, GroupMembership.all()).length === 1) {
         throw lastLeaderError_(Person.find(membership.person_id).name, membership.group_id);
@@ -52,8 +52,18 @@ const MembershipsController = {
       GroupMembership.update(id, { ended_on });
       return {
         message: t_('memberships.ended'),
-        links: [viewGroup_(ConnectGroup.find(membership.group_id)), backToPerson_(Person.find(membership.person_id))],
+        links: placeLinks_(Person.find(membership.person_id), ConnectGroup.find(membership.group_id)),
       };
     });
   },
 };
+
+/** Links to a person and a CG after a change, without those the user can't open any more. */
+function placeLinks_(person, group) {
+  refreshAccess_();
+  return [
+    ...(canSeePerson_(person.id) ? [backToPerson_(person)] : []),
+    ...(canSeeGroup_(group.id) ? [viewGroup_(group)] : []),
+    backToGroups_(),
+  ];
+}

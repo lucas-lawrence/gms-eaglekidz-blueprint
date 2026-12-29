@@ -1,11 +1,11 @@
 const GuardiansController = {
   add(request) {
     const everyone = Person.all();
-    const kid = everyone.find(({ id, type }) => id === request.params.kid && type === 'kid');
+    const kid = everyone.find(({ id, type }) => id === request.params.kid && type === 'kid' && canEditPerson_(id));
     if (!kid) return render_('errors/not_found', { title: t_('errors.notFound') });
     const taken = [kid.id, ...Guardianship.where({ kid_id: kid.id }).map((link) => link.guardian_id)];
     const people = everyone
-      .filter(({ id, type }) => type !== 'kid' && !taken.includes(id))
+      .filter(({ id, type }) => type !== 'kid' && !taken.includes(id) && canSeeDetails_(id))
       .sort(byName_)
       .map(({ id, name, whatsapp }) => ({ value: id, label: whatsapp ? `${name} (${phoneText_(whatsapp)})` : name }));
     return render_('guardians/new', { title: t_('guardians.add'), kid, people, isFirst: taken.length === 1 });
@@ -13,7 +13,7 @@ const GuardiansController = {
 
   edit(request) {
     const link = Guardianship.find(request.params.id);
-    if (!link) return render_('errors/not_found', { title: t_('errors.notFound') });
+    if (!link || !canEditPerson_(link.kid_id)) return render_('errors/not_found', { title: t_('errors.notFound') });
     const names = namesById_(Person);
     return render_('guardians/edit', {
       title: t_('guardians.edit'), link, kidName: names[link.kid_id], guardianName: names[link.guardian_id],
@@ -25,7 +25,7 @@ const GuardiansController = {
     const { kid_id, guardian_id, name, whatsapp, relationship, main } = request.params;
     return withLock_(() => {
       const kid = Person.find(kid_id);
-      if (!kid || kid.type !== 'kid') throw namedError_('RecordNotFound', 'Kid not found.');
+      requireAccess_(kid && kid.type === 'kid' && canEditPerson_(kid_id));
       const others = Guardianship.where({ kid_id });
       const isMain = !others.length || String(main) === 'true';
 
@@ -33,6 +33,7 @@ const GuardiansController = {
       const errors = {};
       if (!Guardianship.columns.relationship.choices.includes(relationship)) errors.relationship = t_('problems.required');
       if (guardian_id) {
+        requireAccess_(canSeeDetails_(guardian_id));
         if (name) errors.name = t_('problems.oneGuardian');
         if (whatsapp) errors.whatsapp = t_('problems.oneGuardian');
       } else {
@@ -55,7 +56,7 @@ const GuardiansController = {
     const { id, relationship, main } = request.params;
     return withLock_(() => {
       const link = Guardianship.find(id);
-      if (!link) throw namedError_('RecordNotFound', 'Guardianship not found.');
+      requireAccess_(link && canEditPerson_(link.kid_id));
       // To change the main guardian, choose another one. There is always one.
       const saved = Guardianship.update(id, { relationship, main: link.main || String(main) === 'true' });
       if (saved.main) keepOneMain_(saved);
@@ -67,7 +68,7 @@ const GuardiansController = {
   remove(request) {
     return withLock_(() => {
       const link = Guardianship.find(request.params.id);
-      if (!link) throw namedError_('RecordNotFound', 'Guardianship not found.');
+      requireAccess_(link && canEditPerson_(link.kid_id));
       if (link.main && Guardianship.where({ kid_id: link.kid_id }).length > 1) {
         throw namedError_('Refused', t_('guardians.chooseMainFirst'));
       }

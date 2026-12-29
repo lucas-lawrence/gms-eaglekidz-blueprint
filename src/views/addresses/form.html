@@ -10,7 +10,7 @@
   <input type="hidden" name="person_id" value="<?= person ? person.id : '' ?>">
   <div class="form-grid">
     <?!= field_({ name: 'name', label: t_('addresses.name'), value: record.name || (person ? t_('addresses.home', { name: person.name }) : ''), required: true, hint: t_(person ? 'addresses.nameHint' : 'addresses.placeNameHint'), wide: true }) ?>
-    <?!= field_({ name: 'place_type', label: t_('columns.place_type'), type: 'select', value: record.place_type, required: true, options: choicesFor_(Address, 'place_type').filter(({ value }) => person || value !== 'home') }) ?>
+    <?!= field_({ name: 'place_type', label: t_('columns.place_type'), type: 'select', value: record.place_type, required: true, options: choicesFor_(Address, 'place_type').filter(({ value }) => (value === 'home' ? person : access_().isAdmin)) }) ?>
     <?!= renderTemplate_('addresses/fields', { record }) ?>
     <?!= field_({ name: 'point', label: t_('addresses.point'), value: record.location_is_exact ? `${record.latitude}, ${record.longitude}` : '', hint: t_('addresses.pointHint') }) ?>
     <?!= field_({ name: 'notes', label: t_('columns.notes'), type: 'textarea', value: record.notes, wide: true }) ?>

@@ -37,6 +37,7 @@ const TEXT_ID = {
     language: 'Bahasa',
   },
   home: {
+    noAccess: 'Akun Anda belum punya CG. Minta admin untuk menghubungkannya dengan Anda, dan memilih Anda sebagai pemimpin atau coach CG Anda.',
     welcome: 'Selamat datang',
     welcomeName: 'Selamat datang, {name}',
     intro: 'Database Eaglekidz',
@@ -90,6 +91,7 @@ const TEXT_ID = {
     mailIgnore: 'Jika Anda tidak meminta kode ini, abaikan email ini.',
   },
   users: {
+    personHint: 'Orang yang memakai akun ini. CG-nya menentukan apa yang dapat dilihat. Admin melihat semuanya.',
     title: 'Pengguna',
     one: 'Pengguna',
     intro: 'Orang yang dapat membuka aplikasi ini.',
@@ -113,6 +115,9 @@ const TEXT_ID = {
     addedGoogle: 'Pengguna ditambahkan. Jika aplikasi ini berjalan sebagai setiap pengunjung, bagikan juga Sheet kepada {email}.',
   },
   people: {
+    ownIntro: 'Orang-orang di CG Anda.',
+    groupHint: 'Orang ini masuk sebagai anggota, mulai hari ini.',
+    noGroups: 'Belum ada CG aktif. Tambahkan dulu di Connect Group.',
     sections: {
       personal: 'Data pribadi',
       address: 'Alamat',
@@ -331,6 +336,7 @@ const TEXT_ID = {
     member: 'member',
   },
   columns: {
+    person: 'Orang',
     id: 'ID',
     email: 'Email',
     name: 'Nama',
@@ -479,6 +485,9 @@ const TEXT_ID = {
     },
   },
   problems: {
+    positionTooHigh: 'harus lebih rendah dari posisi Anda',
+    groupOtherClass: 'untuk kelas yang berbeda dengan anak ini',
+    activeOnly: 'hanya untuk orang yang aktif',
     decideFirst: 'memimpin atau menjadi coach {group}. Luluskan dari halamannya sendiri, untuk memilih siapa yang melanjutkan',
     keepsLeading: 'harus kosong selama masih memimpin CG-nya',
     noClass: 'belum punya kelas',

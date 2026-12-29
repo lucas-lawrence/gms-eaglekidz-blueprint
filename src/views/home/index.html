@@ -2,6 +2,7 @@
   <h1><?= user && user.name ? t_('home.welcomeName', { name: user.name }) : t_('home.welcome') ?></h1>
   <p class="muted"><?= t_('home.intro') ?></p>
 </div>
+<? if (user && !hasAccess) { ?><p class="message"><?= t_('home.noAccess') ?></p><? } ?>
 <div class="card">
   <h2><?= t_('home.nextTitle') ?></h2>
   <p><?= t_('home.next') ?></p>

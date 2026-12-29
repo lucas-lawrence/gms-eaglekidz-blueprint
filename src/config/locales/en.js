@@ -42,6 +42,7 @@ const TEXT_EN = {
     language: 'Language',
   },
   home: {
+    noAccess: 'Your account doesn\'t have any CGs yet. Ask an admin to link it to you, and to set you as the leader or coach of your CG.',
     welcome: 'Welcome',
     welcomeName: 'Welcome, {name}',
     intro: 'The Eaglekidz database',
@@ -95,6 +96,7 @@ const TEXT_EN = {
     mailIgnore: 'If you didn\'t ask for this code, you can ignore this email.',
   },
   users: {
+    personHint: 'The person who uses this account. Their CGs decide what they see. Admins see everything.',
     title: 'Users',
     one: 'User',
     intro: 'People who can open this app.',
@@ -118,6 +120,9 @@ const TEXT_EN = {
     addedGoogle: 'User added. If this app runs as each visitor, also share the Sheet with {email}.',
   },
   people: {
+    ownIntro: 'The people in your CGs.',
+    groupHint: 'They join as a member, starting today.',
+    noGroups: 'There is no active CG yet. Add one first, under Connect Groups.',
     sections: {
       personal: 'Personal details',
       address: 'Address',
@@ -336,6 +341,7 @@ const TEXT_EN = {
     member: 'member',
   },
   columns: {
+    person: 'Person',
     id: 'ID',
     email: 'Email',
     name: 'Name',
@@ -484,6 +490,9 @@ const TEXT_EN = {
     },
   },
   problems: {
+    positionTooHigh: 'has to be lower than your own',
+    groupOtherClass: 'is for another class than this kid',
+    activeOnly: 'is only for people who are active',
     decideFirst: 'leads or coaches {group}. Graduate them from their own page, to choose who continues',
     keepsLeading: 'must be empty while they keep leading their CG',
     noClass: 'has no class yet',

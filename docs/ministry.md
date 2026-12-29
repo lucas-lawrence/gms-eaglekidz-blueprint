@@ -94,6 +94,7 @@ The app will be in both languages. These names are agreed so far:
 ## Who can use the app
 
 - Only leaders get access, one by one, when they need it. Some accounts are shared.
-- A Coach sees only their own CGs.
-- A Coach or above can create a CG, and so can an admin. Until these limits are built, only admins can.
+- A Coach sees only their own CGs. They can change those CGs and the people in them, and can start a new one.
+- A Team Leader or Pastor has the CGs of every Coach under them.
+- A CG Leader or tandem sees their own CG, but not addresses, guardians, NIJs or notes, and can't change anything.
 - Anyone with the `admin` role sees everyone, whatever their position.

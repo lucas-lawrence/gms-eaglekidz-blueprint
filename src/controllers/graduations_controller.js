@@ -3,7 +3,7 @@ const GraduationsController = {
   index() {
     const labels = groupLabels_();
     const { choices } = Person.columns.class;
-    const kids = Person.all().filter(canGraduate_)
+    const kids = Person.all().filter((person) => canGraduate_(person) && canEditPerson_(person.id))
       .map((person) => ({ ...person, ready: isReadyToGraduate_(person), groups: labels[person.id] || [], next: nextClass_(person.class) }))
       .sort((a, b) => Number(b.ready) - Number(a.ready) || choices.indexOf(a.class) - choices.indexOf(b.class) || byName_(a, b));
     return render_('graduations/index', { title: t_('graduations.several'), kids });
@@ -13,7 +13,7 @@ const GraduationsController = {
   add(request) {
     const everyone = Person.all();
     const person = everyone.find(({ id }) => id === request.params.person);
-    if (!person || !canGraduate_(person)) return render_('errors/not_found', { title: t_('errors.notFound') });
+    if (!person || !canGraduate_(person) || !canEditPerson_(person.id)) return render_('errors/not_found', { title: t_('errors.notFound') });
     const groups = ConnectGroup.all();
     const memberships = GroupMembership.all();
     const next = nextClass_(person.class);
@@ -48,6 +48,7 @@ const GraduationsController = {
     const { graduated_on: date, group_id } = request.params;
     const chosen = tickedPeople_(request.params);
     return withLock_(() => {
+      requireAccess_(chosen.every(canEditPerson_));
       if (!chosen.length) throw namedError_('Refused', t_('groups.chooseSomeone'));
       if (!date) throw validationError_('Graduation', { graduated_on: t_('problems.required') });
       if (date > today_()) throw validationError_('Graduation', { graduated_on: t_('problems.future') });
@@ -121,13 +122,14 @@ const GraduationsController = {
         };
       }
       const [{ person, next, isMinister }] = plans;
+      refreshAccess_();
       const isWithoutGroup = next !== 'aog' && !memberships.some((own) => isCurrent_(own) && own.person_id === person.id);
       const message = { true: 'graduations.savedMinister', false: next === 'aog' ? 'graduations.savedAog' : 'graduations.saved' }[isMinister];
       return {
         message: t_(message, { name: person.name, class: choiceLabel_('next_class', next) }),
         links: [
-          ...(isWithoutGroup ? [{ label: t_('memberships.add'), url: urlFor_('memberships/new', { person: person.id }) }] : []),
-          { label: t_('people.view'), url: urlFor_('people/show', { id: person.id }) },
+          ...(isWithoutGroup && canPlacePerson_(person.id) ? [{ label: t_('memberships.add'), url: urlFor_('memberships/new', { person: person.id }) }] : []),
+          ...(canSeePerson_(person.id) ? [{ label: t_('people.view'), url: urlFor_('people/show', { id: person.id }) }] : []),
           back,
         ],
       };
@@ -148,6 +150,7 @@ function readDecisions_(person, places, params, everyone, refuse) {
     if (answer === undefined) throw refuse(t_('problems.decideFirst', { group: groupName_(place.group) }));
     if (answer === 'keep') return { ...place, choice: 'keep' };
 
+    requireAccess_(canEditGroup_(place.group.id));
     const invalid = (problem) => validationError_('Graduation', { [place.field]: problem });
     if (answer === 'none' && (place.role === 'coach' || place.others.length)) return { ...place, choice: 'none' };
     if (!answer || answer === 'none') throw invalid(t_('problems.required'));

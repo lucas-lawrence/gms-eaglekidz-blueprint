@@ -5,7 +5,7 @@ const GroupsController = {
     const names = namesById_(Person);
     const addresses = Object.fromEntries(Address.all().map((address) => [address.id, address]));
     const current = GroupMembership.all().filter(isCurrent_);
-    const groups = ConnectGroup.all().map((group) => {
+    const groups = ConnectGroup.all().filter(({ id }) => canSeeGroup_(id)).map((group) => {
       const members = current.filter(({ group_id }) => group_id === group.id);
       return {
         ...group,
@@ -20,7 +20,7 @@ const GroupsController = {
 
   show(request) {
     const group = ConnectGroup.find(request.params.id);
-    if (!group) return render_('errors/not_found', { title: t_('errors.notFound') });
+    if (!group || !canSeeGroup_(group.id)) return render_('errors/not_found', { title: t_('errors.notFound') });
     const people = Object.fromEntries(Person.all().map((person) => [person.id, person]));
     const memberships = GroupMembership.where({ group_id: group.id })
       .filter(({ person_id }) => people[person_id])
@@ -30,6 +30,7 @@ const GroupsController = {
     return render_('groups/show', {
       title: groupName_(group),
       group,
+      canEdit: canEditGroup_(group.id),
       coach: people[group.coach_id] || null,
       leaders: current.filter(({ role }) => role === 'leader'),
       tandem: current.find(({ role }) => role === 'tandem') || null,
@@ -47,7 +48,7 @@ const GroupsController = {
 
   edit(request) {
     const group = ConnectGroup.find(request.params.id);
-    if (!group) return render_('errors/not_found', { title: t_('errors.notFound') });
+    if (!group || !canEditGroup_(group.id)) return render_('errors/not_found', { title: t_('errors.notFound') });
     return showGroupForm_(group);
   },
 
@@ -56,6 +57,8 @@ const GroupsController = {
     const { id, leader_id, second_leader_id, active } = request.params;
     return withLock_(() => {
       const attributes = Object.fromEntries(GROUP_COLUMNS_.map((column) => [column, request.params[column]]));
+      if (id) requireAccess_(canEditGroup_(id));
+      checkGroupChoices_(attributes, id ? ConnectGroup.find(id) : null);
       attributes.code = groupCode_(request.params.code, id) || (id ? '' : nextGroupCode_(attributes.class));
       if (id) {
         const group = ConnectGroup.update(id, { ...attributes, active });
@@ -72,7 +75,7 @@ const GroupsController = {
       const everyone = Person.all();
       const plans = [];
       Object.entries({ leader_id, second_leader_id }).filter(([, personId]) => personId).forEach(([field, personId]) => {
-        const person = everyone.find((someone) => someone.id === personId);
+        const person = everyone.find((someone) => someone.id === personId && canPlacePerson_(personId));
         if (!person) throw validationError_('ConnectGroup', { [field]: t_('problems.noMatch') });
         const { memberships } = plans[plans.length - 1] || { memberships: GroupMembership.all() };
         plans.push(planJoin_({ person, group: { ...attributes, id: 'new', active: true }, role: 'leader', date: today_(), everyone, memberships }));
@@ -92,11 +95,11 @@ const GroupsController = {
   /** A list to tick, so a whole CG can be filled in one go. */
   members(request) {
     const group = ConnectGroup.find(request.params.id);
-    if (!group) return render_('errors/not_found', { title: t_('errors.notFound') });
+    if (!group || !canEditGroup_(group.id)) return render_('errors/not_found', { title: t_('errors.notFound') });
     const groups = Object.fromEntries(ConnectGroup.all().map((other) => [other.id, other]));
     const current = GroupMembership.all().filter(isCurrent_);
     const choices = Person.all()
-      .filter((person) => person.status === 'active' && person.type !== 'adult')
+      .filter((person) => person.status === 'active' && person.type !== 'adult' && canPlacePerson_(person.id))
       .filter((person) => person.type === 'minister' || person.class === group.class)
       .map((person) => {
         const own = current.filter(({ person_id }) => person_id === person.id);
@@ -126,7 +129,7 @@ const GroupsController = {
     const chosen = tickedPeople_(request.params);
     return withLock_(() => {
       const group = ConnectGroup.find(id);
-      if (!group) throw namedError_('RecordNotFound', 'ConnectGroup not found.');
+      requireAccess_(group && canEditGroup_(id) && chosen.every(canPlacePerson_));
       if (!started_on) throw validationError_('GroupMembership', { started_on: t_('problems.required') });
       if (!chosen.length) throw namedError_('Refused', t_('groups.chooseSomeone'));
 
@@ -150,7 +153,7 @@ const GroupsController = {
   leader(request) {
     const group = ConnectGroup.find(request.params.id);
     const role = request.params.role === 'tandem' ? 'tandem' : 'leader';
-    if (!group) return render_('errors/not_found', { title: t_('errors.notFound') });
+    if (!group || !canEditGroup_(group.id)) return render_('errors/not_found', { title: t_('errors.notFound') });
     const everyone = Person.all();
     const holders = GroupMembership.where({ group_id: group.id, role }).filter(isCurrent_);
     const holder = replacedHolder_(holders, role, request.params.replace);
@@ -168,9 +171,10 @@ const GroupsController = {
   setLeader(request) {
     const { id, role, person_id, started_on, keep, replace } = request.params;
     return withLock_(() => {
+      requireAccess_(canEditGroup_(id));
       const group = ConnectGroup.find(id);
       const everyone = Person.all();
-      const person = everyone.find((someone) => someone.id === person_id);
+      const person = everyone.find((someone) => someone.id === person_id && canPlacePerson_(person_id));
       if (!group || !['leader', 'tandem'].includes(role)) throw namedError_('RecordNotFound', 'ConnectGroup not found.');
       const errors = {};
       if (!person) errors.person_id = t_('problems.required');
@@ -197,6 +201,17 @@ function tickedPeople_(params) {
     .map(([key]) => key.slice('person:'.length));
 }
 
+/** Stops someone from choosing a coach or place outside what they see. A value that was already there can stay. */
+function checkGroupChoices_({ coach_id, address_id }, previous) {
+  if (access_().isAdmin) return;
+  const errors = {};
+  if (!coach_id) errors.coach_id = t_('problems.required');
+  else if (!(previous && previous.coach_id === coach_id) && !canChooseCoach_(coach_id)) errors.coach_id = t_('problems.noMatch');
+  const address = address_id && !(previous && previous.address_id === address_id) ? Address.find(address_id) : null;
+  if (address && !canUseAddress_(address, Person.all())) errors.address_id = t_('problems.noMatch');
+  if (Object.keys(errors).length) throw validationError_('ConnectGroup', errors);
+}
+
 /** The people who may lead, coach or be the tandem of a CG, as options for a form. */
 function peopleFor_(role, everyone, except = []) {
   const isAllowed = {
@@ -205,7 +220,7 @@ function peopleFor_(role, everyone, except = []) {
     tandem: (person) => person.type === 'minister',
   }[role];
   return everyone
-    .filter((person) => person.status === 'active' && person.type !== 'adult' && !except.includes(person.id) && isAllowed(person))
+    .filter((person) => person.status === 'active' && person.type !== 'adult' && !except.includes(person.id) && canPlacePerson_(person.id) && isAllowed(person))
     .sort(byName_)
     .map((person) => ({ value: person.id, label: `${person.name} (${choiceLabel_('position', person.position)})` }));
 }
@@ -224,17 +239,22 @@ function backToGroups_() {
 }
 
 function showGroupForm_(record) {
-  const everyone = Person.all().filter(({ id, status }) => status === 'active' || id === record.coach_id).sort(byName_);
-  const optionsWith = (position) => everyone
-    .filter((person) => hasPosition_(person, position) || person.id === record.coach_id)
+  const people = Person.all();
+  const everyone = people.filter(({ id, status }) => status === 'active' || id === record.coach_id).sort(byName_);
+  const optionsWith = (position, isAllowed) => everyone
+    .filter((person) => (hasPosition_(person, position) && isAllowed(person.id)) || person.id === record.coach_id)
     .map((person) => ({ value: person.id, label: `${person.name} (${choiceLabel_('position', person.position)})` }));
   // The church and its office come before people's homes.
   const rank = ({ place_type }) => (place_type === 'home' ? 1 : 0);
+  const { isAdmin, person: me } = access_();
   return render_('groups/form', {
     title: t_(record.id ? 'groups.edit' : 'groups.add'),
-    record,
-    coaches: optionsWith('coach'),
-    leaders: record.id ? [] : optionsWith('cg_leader'),
-    places: Address.all().sort((a, b) => rank(a) - rank(b) || byName_(a, b)).map(({ id, name, area }) => ({ value: id, label: [name, area].filter(Boolean).join(', ') })),
+    // Someone who isn't an admin starts as the coach, or they could not see the CG afterwards.
+    record: record.id || isAdmin ? record : { ...record, coach_id: me.id },
+    needsCoach: !isAdmin,
+    coaches: optionsWith('coach', canChooseCoach_),
+    leaders: record.id ? [] : optionsWith('cg_leader', canPlacePerson_),
+    places: Address.all().filter((address) => address.id === record.address_id || canUseAddress_(address, people))
+      .sort((a, b) => rank(a) - rank(b) || byName_(a, b)).map(({ id, name, area }) => ({ value: id, label: [name, area].filter(Boolean).join(', ') })),
   });
 }

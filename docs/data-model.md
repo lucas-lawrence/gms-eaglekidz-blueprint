@@ -39,7 +39,7 @@ erDiagram
 | `Graduation` | One move to the next class | person, old class, new class or AOG, date, who recorded it |
 | `Ministry` | A ministry people can join | name, active |
 | `MinistryMembership` | One person's time in a ministry | person, ministry, start date, end date |
-| `User` (exists) | Someone who can sign in | add: the person they are |
+| `User` | Someone who can sign in | the person they are, which decides what they see |
 
 ### Person
 
@@ -123,14 +123,19 @@ To graduate several kids at once, tick them in the list. Kids whose grade is usu
 
 ## Who sees what
 
-| Signed in as | Sees |
-|---|---|
-| CG Leader or tandem | Their own CG |
-| Coach | The CGs they coach |
-| Team Leader or Pastor | The CGs of every Coach under them |
-| Anyone with the `admin` role | Everyone |
+| Signed in as | Sees | Changes |
+|---|---|---|
+| CG Leader or tandem | Their own CG, without addresses, guardians, NIJs and notes | Nothing |
+| Coach | The CGs they coach, the people in them and their parents | The same, for people in a lower position |
+| Team Leader or Pastor | The CGs of every Coach under them, and those Coaches | The same, for people in a lower position |
+| Anyone with the `admin` role | Everyone | Everything |
 
-The server must apply these limits to every page and form, not only hide links.
+An admin links each account to a person. What that person leads or coaches now decides the rest, so access follows as soon as a CG changes hands. The rules are in `src/config/access.js`, and the server applies them to every page and form.
+
+- **Nobody can raise themselves.** People change only those in a lower position, and can only give a position below their own.
+- **A new kid needs a CG,** unless an admin adds them. Otherwise the Coach could not see the kid they just added.
+- **Kids without a CG** are only visible to admins, who put them in one.
+- **A kid who moves to another Coach's CG** disappears from the first Coach's list.
 
 ## Languages
 
@@ -154,7 +159,7 @@ For a shared account, the app can't tell who made a change. Each one should have
 2. Switching between English and Bahasa Indonesia (built)
 3. `Address`, `Person` and `Guardianship` (built, for admins only; the exceptions with a reason come with step 6)
 4. `ConnectGroup` and `GroupMembership`, with moving a kid and changing a leader (built, for admins only), then the Graduate button, for one kid or several (built, for admins only)
-5. Limits on who sees what, tested before any real records are added
+5. Limits on who sees what (built)
 6. `CourseRecord`, `Meeting` and `Attendance`, then the position rules that depend on them
 7. `Ministry` and `MinistryMembership`
 8. A dashboard that shows how each CG is doing, with a filter by Coach ("Coach Kim") or Team Leader ("TL Kim"). A Team Leader's filter shows the CGs of every Coach they follow up. These titles are only used here, not on the People pages. What counts as a healthy CG is still to be decided.

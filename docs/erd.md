@@ -17,6 +17,7 @@ erDiagram
     ADDRESS |o--o{ PERSON : has
     SCHOOL |o--o{ PERSON : has
     PERSON |o--o{ PERSON : "followed up by"
+    PERSON |o--o{ USER : has
     ROLE ||--o{ USER : has
     ADDRESS {
         string id PK
@@ -119,6 +120,7 @@ erDiagram
         string id PK
         string email UK "required"
         string name
+        string person_id FK
         boolean active
         string role_id FK "required"
         datetime created_at
