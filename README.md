@@ -222,7 +222,7 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 | Google blocks the login | Your Workspace admin may restrict third-party apps. Use an **Internal** OAuth client or ask them to allow it. |
 | "You don't have access" | Check that the email is in the `users` tab once only, with `active` set to `TRUE` and a valid `role_id`. |
 | The sign-in code doesn't arrive | Check spam, and that the address in the `users` tab is right and active. The app shows the same message for unknown addresses. See **Executions** in the script editor for errors. |
-| The app asks for permission to send email | Run `setupDatabase` in the script editor as the owner and approve it. |
+| "This app isn't allowed to send emails yet" | The owner has not approved every permission. Run `setupDatabase` in the script editor again and tick **all** the boxes Google shows. |
 | "Your Google account can't change this data" | The app isn't running as the Sheet's owner. Check `executeAs` in [Settings](docs/guides/users-and-access.md#settings), then release the app again from the owner's account. |
 | "Setup needed" | Run `setupDatabase` in the script editor. |
 | `defineModel_ is not defined` | Files loaded in the wrong order. Run `clasp push` again; it uploads `core/` before `models/`. |

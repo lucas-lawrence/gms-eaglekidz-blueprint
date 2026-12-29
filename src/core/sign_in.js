@@ -24,11 +24,12 @@ function sendSignInCode_(typedEmail) {
     throw validationError_('Sign in', { email: 'is not valid' });
   }
 
+  const canSend = checkEmailWorks_();
   const { user, code } = withLock_(() => {
     // Limits guesses, and emails sent to someone who didn't ask for them.
     const allowed = countUse_(`sent:${visitor}`, CODES_PER_HOUR_) && countUse_(`sent:${digest_(email)}`, CODES_PER_HOUR_);
     if (!allowed) throw refusal_('Too many codes were requested. Try again in an hour.');
-    if (!canSendEmail_()) {
+    if (!canSend) {
       throw refusal_('This app has reached its daily email limit. Try again tomorrow, or tell the person who runs it.');
     }
 
@@ -56,6 +57,16 @@ function sendSignInCode_(typedEmail) {
   } catch (error) {
     console.error(`Could not send a sign-in code: ${error && error.message}`);
     throw refusal_('The code could not be sent. Try again later, or tell the person who runs this app.');
+  }
+}
+
+/** Returns false at the daily limit. Stops if the owner has not allowed emails. */
+function checkEmailWorks_() {
+  try {
+    return canSendEmail_();
+  } catch (error) {
+    console.error(`Sign-in codes can't be sent. Run setupDatabase and allow every permission. ${error && error.message}`);
+    throw refusal_('This app isn\'t allowed to send emails yet. Tell the person who runs it.');
   }
 }
 

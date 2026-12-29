@@ -5,6 +5,9 @@
  * columns after the data, to save space.
  */
 function setupDatabase() {
+  // Google lets people approve only some permissions. This asks for the rest.
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
+
   // This name has no underscore so the editor can run it, which means browsers
   // can call it too. When the app runs as its owner, this check stops visitors.
   const email = Session.getEffectiveUser().getEmail();
