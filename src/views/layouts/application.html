@@ -15,7 +15,7 @@
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="<?= urlFor_(DEFAULT_PAGE) ?>"><?= APP.name ?></a>
+      <a class="brand" href="<?= urlFor_(DEFAULT_PAGE) ?>"><?!= renderTemplate_('components/logo') ?><span><?= APP.name ?></span></a>
       <? if (mainMenu.length) { ?>
       <nav class="menu" aria-label="Main">
         <? mainMenu.forEach((item) => { ?>

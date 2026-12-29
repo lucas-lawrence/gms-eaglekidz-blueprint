@@ -188,6 +188,7 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 │   ├── controllers/         # What each page and form does
 │   └── views/               # One folder per model, plus layouts, components and themes
 ├── docs/
+│   ├── brand/               # The original church logo
 │   ├── guides/              # How to do each task
 │   ├── themes/              # Theme gallery and screenshots
 │   ├── ministry.md          # How Eaglekidz is organised
