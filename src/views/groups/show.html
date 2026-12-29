@@ -1,5 +1,5 @@
 <div class="page-header">
-  <h1><?!= icon_('connectGroup') ?><?= groupName_(group) ?></h1>
+  <h1><?!= icon_('connectGroupLogo') ?><?= groupName_(group) ?></h1>
   <p class="muted"><?= choiceLabel_('class', group.class) ?><? if (!group.active) { ?> · <?= t_('groups.closed') ?><? } ?></p>
   <div class="page-actions"><a class="button primary" href="<?= urlFor_('groups/edit', { id: group.id }) ?>"><?= t_('common.edit') ?></a></div>
 </div>
