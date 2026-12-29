@@ -43,7 +43,7 @@ const UsersController = {
     const user = User.create(attributes);
     return {
       message: usesEmailCode_()
-        ? `User added. They can sign in with a code sent to ${email}.`
+        ? `User added. No email has been sent. Give them the link to this app. When they enter ${email} there, they get a code to sign in.`
         : `User added. If this app runs as each visitor, also share the Sheet with ${email}.`,
       links: [back, view(user), { label: 'Add another', url: urlFor_('users/new') }],
     };

@@ -33,7 +33,7 @@ This app uses `signIn: 'email_code'` in `src/config/app.js`:
 ## Add a user
 
 1. Open **Users** in the app and choose **Add user**. Only admins see this page.
-2. Send them the app's link. They sign in with a code sent to that address. Don't share the Sheet with them.
+2. Send them the link to the released app, which ends in `/exec`. Adding someone doesn't email them. They get a code when they enter their address on the sign-in page. Don't share the Sheet with them.
 
 To stop someone using the app, edit them and turn **Active** off. This keeps their row, so other records can still point to it. It takes effect at once, even if they are signed in. The app always keeps at least one active admin.
 
