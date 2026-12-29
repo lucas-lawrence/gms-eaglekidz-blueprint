@@ -1,17 +1,17 @@
 <div class="page-header">
-  <h1><?= record.id ? 'Edit user' : 'Add user' ?></h1>
-  <p class="muted"><?= usesEmailCode_() ? 'When they sign in, the app emails a code to this address.' : 'They sign in with the Google account for this email address.' ?></p>
+  <h1><?= t_(record.id ? 'users.edit' : 'users.add') ?></h1>
+  <p class="muted"><?= t_(usesEmailCode_() ? 'users.codeIntro' : 'users.googleIntro') ?></p>
 </div>
 <form class="card form" data-form="users/save">
   <input type="hidden" name="id" value="<?= record.id || '' ?>">
   <div class="form-grid">
-    <?!= field_({ name: 'email', label: 'Email', type: 'email', value: record.email, required: true, hint: isSelf ? 'You can\'t change the email on your own account' : '' }) ?>
-    <?!= field_({ name: 'name', label: 'Name', value: record.name }) ?>
-    <?!= field_({ name: 'role_id', label: 'Role', type: 'select', value: record.role_id, required: true, options: roles }) ?>
-    <?!= field_({ name: 'active', label: 'Active', type: 'toggle', value: record.active, hint: 'Turn off to stop this person using the app' }) ?>
+    <?!= field_({ name: 'email', label: t_('columns.email'), type: 'email', value: record.email, required: true, hint: isSelf ? t_('users.ownEmailHint') : '' }) ?>
+    <?!= field_({ name: 'name', label: t_('columns.name'), value: record.name }) ?>
+    <?!= field_({ name: 'role_id', label: t_('columns.role'), type: 'select', value: record.role_id, required: true, options: roles }) ?>
+    <?!= field_({ name: 'active', label: t_('columns.active'), type: 'toggle', value: record.active, hint: t_('users.activeHint') }) ?>
   </div>
   <div class="row">
-    <button class="button primary" type="submit">Save</button>
-    <a class="button" href="<?= urlFor_('users') ?>">Cancel</a>
+    <button class="button primary" type="submit"><?= t_('common.save') ?></button>
+    <a class="button" href="<?= urlFor_('users') ?>"><?= t_('common.cancel') ?></a>
   </div>
 </form>

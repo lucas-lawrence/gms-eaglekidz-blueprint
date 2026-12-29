@@ -2,7 +2,7 @@
 
 This is GMS Eaglekidz Blueprint, a private web app on Google Apps Script, with a Google Sheet as the database. It was made from the public [appscript-webapp-template](https://github.com/lucas-lawrence/appscript-webapp-template). It is organised like Rails: models, views, controllers and routes. The code runs on Google's servers, so there is no build step, no `package.json` and no npm packages in the app.
 
-Read the guide for the task in [docs/guides/](docs/guides/) before you start: [models](docs/guides/models.md), [pages and forms](docs/guides/pages-and-forms.md), [tables](docs/guides/tables.md), [users and access](docs/guides/users-and-access.md) or [releasing](docs/guides/releasing.md). This file does not repeat them.
+Read the guide for the task in [docs/guides/](docs/guides/) before you start: [models](docs/guides/models.md), [pages and forms](docs/guides/pages-and-forms.md), [tables](docs/guides/tables.md), [users and access](docs/guides/users-and-access.md), [languages](docs/guides/languages.md) or [releasing](docs/guides/releasing.md). This file does not repeat them.
 
 Step-by-step instructions for bigger tasks are in `.claude/skills/`: [add a feature](.claude/skills/add-feature/SKILL.md), [add a theme](.claude/skills/add-theme/SKILL.md) and [contribute back to the template](.claude/skills/contribute-back/SKILL.md). Follow them even if your tool doesn't load skills by itself.
 
@@ -58,7 +58,7 @@ Do only the steps the task needs:
 - **Use `withLock_()`** when a change reads something first and then writes based on it. Single `create`, `update` and `delete` calls already lock.
 - **Validation messages follow the field's label**, so write "is required", not "Email is required".
 - **After saving, return a message and links.** Browsers can block a page change that doesn't come straight from a click.
-- **`c` and `sid` are reserved** by Apps Script and can't be used as URL parameters.
+- **`c` and `sid` are reserved** by Apps Script and can't be used as URL parameters. The app itself uses `lang`.
 
 ## Style
 
@@ -67,6 +67,7 @@ Do only the steps the task needs:
 - Every control needs a label, a visible focus outline and keyboard support.
 - When you add a shared component, add it to `src/views/styleguide/index.html` and to the matching guide.
 - In `<script>` blocks inside views, write comments as `/* */`.
+- Never write interface text in a page. Add it to every file in `src/config/locales/` and print it with `t_()`.
 - Use plain English in the interface and comments. Comment on why, not what.
 - Don't add a library or an outside script without asking.
 
@@ -77,6 +78,7 @@ There is no automated test suite. Before you say a change is done:
 ```bash
 node --check src/path/to/changed-file.js   # finds syntax errors, one .js file at a time
 node scripts/generate-erd.js --check       # fails if the diagram is out of date
+node scripts/check-text.js                 # finds text that is missing in a language
 node scripts/check-theme.js                # finds colours that are hard to read, if you changed a theme
 git diff --check                           # finds stray spaces
 ```

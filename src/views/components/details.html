@@ -4,7 +4,7 @@
   <div>
     <dt><?= row.label ?></dt>
     <? if (!row.value) { ?>
-    <dd class="muted">Not set</dd>
+    <dd class="muted"><?= t_('common.notSet') ?></dd>
     <? } else if (row.url) { ?>
     <dd><a href="<?= row.url ?>"><?= row.value ?></a></dd>
     <? } else { ?>

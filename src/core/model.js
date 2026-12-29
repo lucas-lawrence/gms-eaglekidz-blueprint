@@ -19,10 +19,12 @@ const AUTOMATIC_COLUMNS_ = ['id', 'created_at', 'updated_at'];
  * For any other rule, add validate(record, previous). It returns problems by
  * column, such as { name: 'is too long' }, or {}. `previous` is null for a new record.
  *
+ * Set label(record) to choose what a record is called in lists and links.
+ *
  * The tab name is the plural of the model name. Set `table` to choose another.
  * Records are plain objects, such as { id, name, category_id, created_at, updated_at }.
  */
-function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(name), validate = null } = {}) {
+function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(name), validate = null, label = null } = {}) {
   Object.entries(columns).forEach(([column, options]) => {
     if (AUTOMATIC_COLUMNS_.includes(column)) throw new Error(`${name}: "${column}" is added automatically.`);
     if (!COLUMN_TYPES_.includes(options.type)) throw new Error(`${name}.${column}: unknown type "${options.type}".`);
@@ -37,6 +39,7 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
     name,
     table,
     validate,
+    label,
     columns: {
       id: { type: 'string' },
       ...columns,
@@ -116,7 +119,8 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
           Object.entries(child.columns).forEach(([column, options]) => {
             if (options.references !== name || !findTab_(child.table)) return;
             if (child.where({ [column]: id }).length) {
-              throw namedError_('RecordInUse', `This ${name} is still used in "${child.table}".`);
+              const error = namedError_('RecordInUse', `This ${name} is still used in "${child.table}".`);
+              throw Object.assign(error, { table: child.table });
             }
           });
         });
@@ -161,11 +165,11 @@ function validate_(model, current, attributes, rows, previous) {
     if (errors[column]) return;
     const value = record[column];
     if (value === null || (typeof value === 'string' && !value.trim())) {
-      if (options.required) errors[column] = 'is required';
+      if (options.required) errors[column] = t_('problems.required');
       return;
     }
     if (options.pattern && !options.pattern.test(String(value).trim())) {
-      errors[column] = 'is not valid';
+      errors[column] = t_('problems.invalid');
       return;
     }
     if (options.unique) {
@@ -174,12 +178,12 @@ function validate_(model, current, attributes, rows, previous) {
         row.record.id !== record.id && row.record[column] !== null
           && normalise(row.record[column]) === normalise(value)
       ));
-      if (taken) errors[column] = 'is already used';
+      if (taken) errors[column] = t_('problems.taken');
     }
     if (options.references) {
       const parent = MODELS_[options.references];
       if (!parent) throw new Error(`${model.name} belongs to ${options.references}, which is not defined.`);
-      if (!parent.find(value)) errors[column] = `does not match a ${options.references}`;
+      if (!parent.find(value)) errors[column] = t_('problems.noMatch');
     }
   });
 
@@ -189,7 +193,7 @@ function validate_(model, current, attributes, rows, previous) {
   return record;
 }
 
-/** `errors` maps columns to text that follows the label, such as "is required". */
+/** `errors` maps columns to text that follows the label, such as "is required", in the visitor's language. */
 function validationError_(name, errors) {
   const summary = Object.entries(errors).map(([column, message]) => `${column} ${message}`).join(', ');
   const error = namedError_('ValidationError', `${name}: ${summary}`);
@@ -201,24 +205,24 @@ function validationError_(name, errors) {
 function castValue_(type, value) {
   if (value === null || value === undefined || value === '') return null;
   if (type === 'string') {
-    if (typeof value === 'object') throw new Error('must be text');
+    if (typeof value === 'object') throw new Error(t_('problems.notText'));
     return String(value);
   }
   if (type === 'number') {
     const number = typeof value === 'string' && !value.trim() ? NaN : Number(value);
-    if (!Number.isFinite(number)) throw new Error('must be a number');
+    if (!Number.isFinite(number)) throw new Error(t_('problems.notNumber'));
     return number;
   }
   if (type === 'boolean') {
     const text = String(value).trim().toLowerCase();
-    if (text !== 'true' && text !== 'false') throw new Error('must be true or false');
+    if (text !== 'true' && text !== 'false') throw new Error(t_('problems.notBoolean'));
     return text === 'true';
   }
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) throw new Error('must be a date');
+  if (Number.isNaN(date.getTime())) throw new Error(t_('problems.notDate'));
   if (type === 'date') {
     // Rejects days that don't exist, such as 2026-02-30.
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || date.toISOString().slice(0, 10) !== value) throw new Error('must be a date');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || date.toISOString().slice(0, 10) !== value) throw new Error(t_('problems.notDate'));
     return value;
   }
   return date;

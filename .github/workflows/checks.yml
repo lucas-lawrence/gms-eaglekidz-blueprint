@@ -22,6 +22,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node scripts/generate-erd.js --check
 
+      - name: Every language has all the text
+        if: ${{ !cancelled() }}
+        run: node scripts/check-text.js
+
       - name: Theme colours are easy to read
         if: ${{ !cancelled() }}
         run: node scripts/check-theme.js

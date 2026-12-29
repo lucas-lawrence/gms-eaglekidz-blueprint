@@ -1,6 +1,2 @@
-<h1>You don't have access</h1>
-<? if (email) { ?>
-<p>You are signed in as <?= email ?>. Ask the person who runs this app to give this account access, or switch to another Google account.</p>
-<? } else { ?>
-<p>Google did not share your email address with this app, so it cannot check your access. Tell the person who runs this app.</p>
-<? } ?>
+<h1><?= t_('errors.noAccess') ?></h1>
+<p><?= email ? t_('errors.noAccessEmail', { email }) : t_('errors.noAccessNoEmail') ?></p>

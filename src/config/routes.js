@@ -25,9 +25,10 @@ const ROUTES = {
  * Repeat the `roles` here. Limiting only the page would not protect the form.
  *
  * `signedOut: true` lets anyone who can open the app use a form without signing
- * in. Only the sign-in forms need it.
+ * in. Only the sign-in and language forms need it.
  */
 const FORMS = {
+  'languages/save': { signedOut: true, action: (request) => LanguagesController.save(request) },
   'sign-in/send': { signedOut: true, action: (request) => SignInController.send(request) },
   'sign-in/check': { signedOut: true, action: (request) => SignInController.check(request) },
   'sign-in/switch': { signedOut: true, action: (request) => SignInController.switchTo(request) },

@@ -1,0 +1,9 @@
+<!-- Links to this page in each language. The layout remembers the one that was opened. -->
+<? if (APP.languages.length > 1) { ?>
+<div class="languages" role="group" aria-label="<?= t_('header.language') ?>">
+  <?!= icon_('globe') ?>
+  <? languageLinks_().forEach(({ code, name, isCurrent, url }) => { ?>
+  <a href="<?= url ?>" lang="<?= code ?>" data-language <? if (isCurrent) { ?>aria-current="true"<? } ?>><?= name ?></a>
+  <? }); ?>
+</div>
+<? } ?>

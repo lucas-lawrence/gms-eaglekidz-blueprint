@@ -129,7 +129,7 @@ For a shared account, the app can't tell who made a change. Each one should have
 ## Build order
 
 1. Sign-in with an emailed code (done in v0.1.0)
-2. Switching between English and Bahasa Indonesia
+2. Switching between English and Bahasa Indonesia (built)
 3. `Address`, `Guardian` and `Person`
 4. `ConnectGroup` and `GroupMembership`, with moving a kid, changing a leader and the Graduate button
 5. Limits on who sees what, tested before any real records are added

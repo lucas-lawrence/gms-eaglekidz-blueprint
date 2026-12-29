@@ -5,6 +5,7 @@
 <script>
   /* `columns` is [{ name, valueIn(row) }]. Calls onChange after every change. */
   function setUpTableFilters({ tools, search, rows, columns, onChange }) {
+    const TEXT = <?!= textJson_('tables') ?>;
     const area = search.closest('.table-search');
     const placeholder = search.placeholder;
     const id = `table-filters-${(setUpTableFilters.count = (setUpTableFilters.count || 0) + 1)}`;
@@ -52,7 +53,7 @@
         return;
       }
       panel.setAttribute('role', 'listbox');
-      panel.setAttribute('aria-label', 'Filter by');
+      panel.setAttribute('aria-label', TEXT.filterBy);
       panel.replaceChildren(...unused.map((column, index) => {
         const option = make('div', { id: `${id}-${index}`, className: 'popup-option', textContent: column.name }, { role: 'option', 'aria-selected': 'false' });
         option.addEventListener('mousedown', (event) => event.preventDefault()); /* Keep focus in the search box. */
@@ -77,7 +78,7 @@
       const tag = make('span', { className: 'filter-tag' });
       const filter = { column, values: new Set(), not: false, tag };
       const edit = make('button', { type: 'button', className: 'filter-edit' });
-      const cross = make('button', { type: 'button', className: 'filter-remove', innerHTML: REMOVE_ICON }, { 'aria-label': `Remove ${column.name} filter` });
+      const cross = make('button', { type: 'button', className: 'filter-remove', innerHTML: REMOVE_ICON }, { 'aria-label': fillText(TEXT.removeFilter, { column: column.name }) });
       edit.addEventListener('click', () => (editing === filter ? finish() : showValues(filter)));
       cross.addEventListener('click', () => {
         close();
@@ -105,8 +106,8 @@
 
     /* "Status is Active, Inactive" */
     function showTag({ column, values, not, tag }) {
-      const chosen = make('span', { className: 'filter-values', textContent: Array.from(values, (value) => value || 'Blank').join(', ') || '…' });
-      tag.firstChild.replaceChildren(`${column.name} ${not ? 'is not' : 'is'} `, chosen);
+      const chosen = make('span', { className: 'filter-values', textContent: Array.from(values, (value) => value || TEXT.blank).join(', ') || '…' });
+      tag.firstChild.replaceChildren(`${column.name} ${not ? TEXT.isNot : TEXT.is} `, chosen);
     }
 
     /* Step 2: the values in that column, with "Is" and "Is not". */
@@ -132,18 +133,18 @@
       const found = Array.from(new Set([...rows.map(column.valueIn), ...values]))
         .sort((a, b) => Number(!a) - Number(!b) || a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
       const list = make('div', { className: 'filter-options' }, { role: 'group', 'aria-label': column.name });
-      list.append(...found.map((value) => option('checkbox', value || 'Blank', values.has(value), (checked) => {
+      list.append(...found.map((value) => option('checkbox', value || TEXT.blank, values.has(value), (checked) => {
         if (checked) values.add(value);
         else values.delete(value);
       })));
-      const rule = make('div', { className: 'filter-rule' }, { role: 'radiogroup', 'aria-label': 'Rule' });
+      const rule = make('div', { className: 'filter-rule' }, { role: 'radiogroup', 'aria-label': TEXT.rule });
       rule.append(
-        option('radio', 'Is', !filter.not, () => { filter.not = false; }),
-        option('radio', 'Is not', filter.not, () => { filter.not = true; }),
+        option('radio', TEXT.ruleIs, !filter.not, () => { filter.not = false; }),
+        option('radio', TEXT.ruleIsNot, filter.not, () => { filter.not = true; }),
       );
 
       panel.setAttribute('role', 'dialog');
-      panel.setAttribute('aria-label', `Filter by ${column.name}`);
+      panel.setAttribute('aria-label', fillText(TEXT.filterByColumn, { column: column.name }));
       panel.replaceChildren(list, rule);
       openAt(filter.tag);
       panel.querySelector('input').focus();

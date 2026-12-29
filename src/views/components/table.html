@@ -12,6 +12,7 @@
   }));
 
   (function () {
+    const TEXT = <?!= textJson_('tables') ?>;
     const SORT_ICON = <?!= JSON.stringify(icon_('chevronDown')) ?>;
     const SEARCH_ICON = <?!= JSON.stringify(icon_('search')) ?>;
     const make = (tag, properties) => Object.assign(document.createElement(tag), properties);
@@ -29,8 +30,8 @@
       const rowBoxes = () => rows.filter((row) => !row.hidden).map((row) => row.querySelector('.checkbox')).filter(Boolean);
 
       const empty = make('div', { className: 'table-empty', hidden: true, innerHTML: SEARCH_ICON });
-      const clearButton = make('button', { type: 'button', className: 'button primary', textContent: 'Clear search and filters' });
-      empty.append(make('strong', { textContent: 'Nothing found' }), make('span', { textContent: 'Try changing the search or filters.' }), clearButton);
+      const clearButton = make('button', { type: 'button', className: 'button primary', textContent: TEXT.clear });
+      empty.append(make('strong', { textContent: TEXT.nothing }), make('span', { textContent: TEXT.nothingHelp }), clearButton);
       table.after(empty);
 
       const filterable = headers.filter((header) => header.matches('[data-filterable]'));
@@ -59,7 +60,7 @@
           if (row.hidden && box) box.checked = false;
         });
         const shown = rows.filter((row) => !row.hidden).length;
-        if (count) count.textContent = words.length || wanted || (filters && filters.isOn()) ? `${shown} of ${rows.length}` : '';
+        if (count) count.textContent = words.length || wanted || (filters && filters.isOn()) ? fillText(TEXT.count, { shown, total: rows.length }) : '';
         empty.hidden = shown > 0 || !rows.length;
         showSelection();
       }

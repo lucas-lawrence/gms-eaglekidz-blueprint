@@ -1,13 +1,13 @@
 const UsersController = {
   index(request) {
     const roleNames = namesById_(Role);
-    const users = User.all().map((user) => ({ ...user, role: roleNames[user.role_id] || 'No role' }));
-    return render_('users/index', { title: 'Users', users, canEdit: User.canWrite() });
+    const users = User.all().map((user) => ({ ...user, role: roleNames[user.role_id] || t_('users.noRole') }));
+    return render_('users/index', { title: t_('users.title'), users, canEdit: User.canWrite() });
   },
 
   show(request) {
     const user = User.find(request.params.id);
-    if (!user) return render_('errors/not_found', { title: 'Page not found' });
+    if (!user) return render_('errors/not_found', { title: t_('errors.notFound') });
     return render_('users/show', { title: recordName_(User, user), user, canEdit: User.canWrite() });
   },
 
@@ -17,7 +17,7 @@ const UsersController = {
 
   edit(request) {
     const user = User.find(request.params.id);
-    if (!user) return render_('errors/not_found', { title: 'Page not found' });
+    if (!user) return render_('errors/not_found', { title: t_('errors.notFound') });
     return showUserForm_(user);
   },
 
@@ -28,31 +28,31 @@ const UsersController = {
 
     // A typing mistake here would lock you out.
     if (id === request.user.id && email !== request.user.email.trim().toLowerCase()) {
-      throw validationError_('User', { email: 'can\'t be changed on your own account' });
+      throw validationError_('User', { email: t_('problems.ownEmail') });
     }
 
     const attributes = { email, name, role_id, active };
-    const view = (user) => ({ label: 'View user', url: urlFor_('users/show', { id: user.id }) });
-    const back = { label: 'Back to users', url: urlFor_('users') };
+    const view = (user) => ({ label: t_('users.view'), url: urlFor_('users/show', { id: user.id }) });
+    const back = { label: t_('users.back'), url: urlFor_('users') };
     if (id) {
       const user = User.update(id, attributes);
       // Turning someone off and on again then signs them out everywhere.
       if (!user.active && usesEmailCode_()) endSignIns_(user.id);
-      return { message: 'Changes saved.', links: [back, view(user)] };
+      return { message: t_('common.changesSaved'), links: [back, view(user)] };
     }
     const user = User.create(attributes);
     return {
       message: usesEmailCode_()
-        ? `User added. No email has been sent. Give them the link to this app. When they enter ${email} there, they get a code to sign in.`
-        : `User added. If this app runs as each visitor, also share the Sheet with ${email}.`,
-      links: [back, view(user), { label: 'Add another', url: urlFor_('users/new') }],
+        ? t_('users.added', { email })
+        : t_('users.addedGoogle', { email }),
+      links: [back, view(user), { label: t_('users.addAnother'), url: urlFor_('users/new') }],
     };
   },
 };
 
 function showUserForm_(record) {
   return render_('users/form', {
-    title: record.id ? 'Edit user' : 'Add user',
+    title: t_(record.id ? 'users.edit' : 'users.add'),
     record,
     isSelf: record.id === currentRequest_.user.id,
     roles: optionsFor_(Role),

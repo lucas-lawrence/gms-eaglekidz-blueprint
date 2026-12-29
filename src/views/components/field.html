@@ -8,7 +8,7 @@
     <span><?= label ?></span>
   </label>
   <? } else { ?>
-  <label id="<?= id ?>-label" for="<?= id ?>"><?= label ?><? if (!required) { ?> <span class="optional">Optional</span><? } ?></label>
+  <label id="<?= id ?>-label" for="<?= id ?>"><?= label ?><? if (!required) { ?> <span class="optional"><?= t_('common.optional') ?></span><? } ?></label>
   <? } ?>
 
   <? if (type === 'textarea') { ?>
@@ -16,7 +16,7 @@
   <? } else if (type === 'select') { ?>
   <div class="select">
     <select class="control" id="<?= id ?>" name="<?= name ?>" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>>
-      <? if (!required || value === '') { ?><option value="">Choose one</option><? } ?>
+      <? if (!required || value === '') { ?><option value=""><?= t_('common.chooseOne') ?></option><? } ?>
       <? options.forEach((option) => { ?>
       <option value="<?= option.value ?>" <? if (String(option.value) === String(value)) { ?>selected<? } ?>><?= option.label ?></option>
       <? }); ?>

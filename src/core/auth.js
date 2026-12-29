@@ -39,7 +39,7 @@ function canOpen_(route, user) {
 
 function renderNoAccess_() {
   return render_('errors/no_access', {
-    title: 'No access',
+    title: t_('errors.noAccessTitle'),
     email: currentRequest_.user ? currentRequest_.user.email : Session.getActiveUser().getEmail(),
   });
 }

@@ -14,7 +14,6 @@ const User = defineModel_('User', {
     if (!isActiveAdmin(previous) || isActiveAdmin(user)) return {};
     if (User.all().some((other) => other.id !== user.id && isActiveAdmin(other))) return {};
 
-    const reason = 'because this is the only active admin';
-    return user.active ? { role_id: `can't be changed ${reason}` } : { active: `can't be turned off ${reason}` };
+    return user.active ? { role_id: t_('problems.onlyAdminRole') } : { active: t_('problems.onlyAdminActive') };
   },
 });

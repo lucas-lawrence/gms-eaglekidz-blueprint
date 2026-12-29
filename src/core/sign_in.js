@@ -21,16 +21,16 @@ function sendSignInCode_(typedEmail) {
   const visitor = visitorKey_();
   const email = cleanEmail_(typedEmail);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-    throw validationError_('Sign in', { email: 'is not valid' });
+    throw validationError_('Sign in', { email: t_('problems.invalid') });
   }
 
   const canSend = checkEmailWorks_();
   const { user, code } = withLock_(() => {
     // Limits guesses, and emails sent to someone who didn't ask for them.
     const allowed = countUse_(`sent:${visitor}`, CODES_PER_HOUR_) && countUse_(`sent:${digest_(email)}`, CODES_PER_HOUR_);
-    if (!allowed) throw refusal_('Too many codes were requested. Try again in an hour.');
+    if (!allowed) throw refusal_(t_('signIn.tooManyCodes'));
     if (!canSend) {
-      throw refusal_('This app has reached its daily email limit. Try again tomorrow, or tell the person who runs it.');
+      throw refusal_(t_('signIn.dailyLimit'));
     }
 
     const pending = {
@@ -47,16 +47,16 @@ function sendSignInCode_(typedEmail) {
   try {
     sendEmail_({
       to: cleanEmail_(user.email),
-      subject: `Your sign-in code for ${APP.name}`,
+      subject: t_('signIn.mailSubject', { app: APP.name }),
       body: [
-        `${code} is your sign-in code for ${APP.name}.`,
-        `Enter it in the app within ${CODE_MINUTES_} minutes. Don't share it with anyone, even if they say they run the app.`,
-        'If you didn\'t ask for this code, you can ignore this email.',
+        t_('signIn.mailCode', { code, app: APP.name }),
+        t_('signIn.mailHelp', { minutes: CODE_MINUTES_ }),
+        t_('signIn.mailIgnore'),
       ].join('\n\n'),
     });
   } catch (error) {
     console.error(`Could not send a sign-in code: ${error && error.message}`);
-    throw refusal_('The code could not be sent. Try again later, or tell the person who runs this app.');
+    throw refusal_(t_('signIn.notSent'));
   }
 }
 
@@ -66,7 +66,7 @@ function checkEmailWorks_() {
     return canSendEmail_();
   } catch (error) {
     console.error(`Sign-in codes can't be sent. Run setupDatabase and allow every permission. ${error && error.message}`);
-    throw refusal_('This app isn\'t allowed to send emails yet. Tell the person who runs it.');
+    throw refusal_(t_('signIn.notAllowed'));
   }
 }
 
@@ -77,19 +77,19 @@ function checkSignInCode_(typedCode) {
 
   withLock_(() => {
     const pending = pendingCode_(visitor);
-    if (!pending) throw refusal_('This code has expired. Ask for a new one.');
+    if (!pending) throw refusal_(t_('signIn.expired'));
 
     const isRight = Boolean(pending.code) && pending.code === digest_(`${visitor}:${code}`);
     if (!isRight) {
       pending.tries += 1;
       savePending_(visitor, pending);
-      if (pending.tries >= CODE_TRIES_) throw refusal_('Too many wrong codes. Ask for a new one.');
-      throw validationError_('Sign in', { code: 'is not right. Check the newest email' });
+      if (pending.tries >= CODE_TRIES_) throw refusal_(t_('signIn.tooManyTries'));
+      throw validationError_('Sign in', { code: t_('problems.wrongCode') });
     }
 
     CacheService.getScriptCache().remove(`code:${visitor}`);
     const user = findUser_(pending.email);
-    if (!user || user.id !== pending.userId) throw refusal_('This account can no longer use the app.');
+    if (!user || user.id !== pending.userId) throw refusal_(t_('signIn.accountClosed'));
 
     removeOldSignIns_();
     const newest = { userId: user.id, email: pending.email, expires: Date.now() + SIGN_IN_DAYS_ * 86400000 };
@@ -142,7 +142,7 @@ function switchAccount_(userId) {
       return;
     }
     if (!userFor_(accounts.find((account) => account.userId === userId))) {
-      throw refusal_('This account needs a new code. Choose "Use another account".');
+      throw refusal_(t_('accounts.needsCode'));
     }
     saveSignIns_(visitor, { current: userId, accounts });
   });
@@ -220,7 +220,7 @@ function countUse_(name, limit) {
 function visitorKey_() {
   const key = Session.getTemporaryActiveUserKey();
   // Without a key, every such visitor would share one sign-in.
-  if (!key) throw refusal_('Google did not identify your account. Sign in to Google, then open the app again.');
+  if (!key) throw refusal_(t_('signIn.noGoogleAccount'));
   return digest_(key);
 }
 

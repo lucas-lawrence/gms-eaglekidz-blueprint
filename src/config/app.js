@@ -2,6 +2,12 @@
 const APP = {
   name: 'GMS Eaglekidz Blueprint',
 
+  /**
+   * Languages people can choose under their avatar, from src/config/languages.js.
+   * The first is used until someone chooses. List only one to hide the choice.
+   */
+  languages: ['en', 'id'],
+
   /** A file name in src/views/themes, without .html. */
   theme: 'floating-pill',
 

@@ -159,6 +159,7 @@ If several people are developing at once, give each person their own Sheet and s
 | Write or change a page or form | [Pages and forms](docs/guides/pages-and-forms.md) |
 | Add search, filters and sorting to a list | [Tables](docs/guides/tables.md) |
 | Choose who can sign in, and add users | [Users and access](docs/guides/users-and-access.md) |
+| Change text, or add a language | [Languages](docs/guides/languages.md) |
 | Publish the app or an update | [Release a new version](docs/guides/releasing.md) |
 | Add a theme | [Add a theme](CONTRIBUTING.md#add-a-theme) |
 | Share an improvement from your app | [Bring a change back](CONTRIBUTING.md#bring-a-change-back-from-your-app) |
@@ -182,7 +183,7 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 │   ├── appsscript.json      # Time zone and who can open the app
 │   ├── main.js              # Entry points for pages and forms
 │   ├── setup.js             # setupDatabase: creates tabs, roles and the first admin
-│   ├── config/              # App name, routes, menu and icons
+│   ├── config/              # App name, routes, menu, icons and text in each language
 │   ├── core/                # Shared framework code; apps rarely change this
 │   ├── models/              # One file per model, one Sheet tab per model
 │   ├── controllers/         # What each page and form does

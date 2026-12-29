@@ -4,9 +4,9 @@
 -->
 <script>
   (function () {
-    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-      'August', 'September', 'October', 'November', 'December'];
-    const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const TEXT = <?!= textJson_('dates') ?>;
+    const MONTHS = TEXT.months;
+    const WEEKDAYS = TEXT.weekdays;
     const ICONS = {
       previous: <?!= JSON.stringify(icon_('chevronLeft')) ?>,
       next: <?!= JSON.stringify(icon_('chevronRight')) ?>,
@@ -63,11 +63,11 @@
       function showValue() {
         text.classList.toggle('placeholder', !selected);
         if (!selected) {
-          text.textContent = hasTime ? 'Choose a date and time' : 'Choose a date';
+          text.textContent = hasTime ? TEXT.chooseWithTime : TEXT.choose;
           return;
         }
-        const date = `${selected.day} ${MONTHS[selected.month].slice(0, 3)} ${selected.year}`;
-        text.textContent = hasTime ? `${date}, ${pad(time.hour)}:${pad(time.minute)}` : date;
+        const date = fillText(TEXT.date, { day: selected.day, month: TEXT.monthsShort[selected.month], year: selected.year });
+        text.textContent = hasTime ? fillText(TEXT.dateTime, { date, time: `${pad(time.hour)}:${pad(time.minute)}` }) : date;
       }
 
       function save() {
@@ -113,10 +113,10 @@
 
       function drawHeader() {
         const header = make('div', { className: 'date-header' });
-        const pageName = { days: 'month', months: 'year', years: '12 years' }[view];
+        const page = { days: 'Month', months: 'Year', years: 'Years' }[view];
         const arrow = (direction, name) => {
           const button = make('button', { type: 'button', className: 'date-arrow', innerHTML: ICONS[name] },
-            { 'aria-label': `${name === 'next' ? 'Next' : 'Previous'} ${pageName}` });
+            { 'aria-label': TEXT[`${name}${page}`] });
           button.addEventListener('click', () => {
             turnPage(direction);
             draw();
@@ -134,9 +134,9 @@
           const first = firstYearShown();
           return make('span', { className: 'date-title', textContent: `${first} \u2013 ${first + YEARS_SHOWN - 1}` });
         }
-        const label = view === 'days' ? `${MONTHS[cursor.month]} ${cursor.year}` : String(cursor.year);
+        const label = view === 'days' ? fillText(TEXT.monthYear, { month: MONTHS[cursor.month], year: cursor.year }) : String(cursor.year);
         const button = make('button', { type: 'button', className: 'date-title', textContent: label },
-          { 'aria-label': `${label}, choose a ${view === 'days' ? 'month' : 'year'}` });
+          { 'aria-label': fillText(view === 'days' ? TEXT.chooseMonth : TEXT.chooseYear, { shown: label }) });
         button.addEventListener('click', () => {
           view = view === 'days' ? 'months' : 'years';
           draw(true);
@@ -155,13 +155,13 @@
 
       function drawDays() {
         const { year, month } = cursor;
-        const grid = make('div', { className: 'date-grid days' }, { role: 'group', 'aria-label': `${MONTHS[month]} ${year}` });
-        WEEKDAYS.forEach((name) => grid.append(make('span', { textContent: name.slice(0, 2) }, { 'aria-hidden': 'true' })));
+        const grid = make('div', { className: 'date-grid days' }, { role: 'group', 'aria-label': fillText(TEXT.monthYear, { month: MONTHS[month], year }) });
+        TEXT.weekdaysShort.forEach((name) => grid.append(make('span', { textContent: name }, { 'aria-hidden': 'true' })));
         const firstColumn = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
         for (let day = 1; day <= daysIn(year, month); day += 1) {
           const date = { year, month, day };
           const weekday = WEEKDAYS[(firstColumn + day - 1) % 7];
-          const cell = drawCell(day, `${weekday} ${day} ${MONTHS[month]} ${year}`, {
+          const cell = drawCell(day, fillText(TEXT.fullDate, { weekday, day, month: MONTHS[month], year }), {
             cursor: day === cursor.day, selected: sameDay(date, selected), current: sameDay(date, today()),
           }, () => choose(date));
           if (day === 1) cell.style.gridColumnStart = firstColumn + 1;
@@ -171,8 +171,8 @@
       }
 
       function drawMonths() {
-        const grid = make('div', { className: 'date-grid' }, { role: 'group', 'aria-label': `Months in ${cursor.year}` });
-        MONTHS.forEach((name, month) => grid.append(drawCell(name.slice(0, 3), `${name} ${cursor.year}`, {
+        const grid = make('div', { className: 'date-grid' }, { role: 'group', 'aria-label': fillText(TEXT.monthsIn, { year: cursor.year }) });
+        MONTHS.forEach((name, month) => grid.append(drawCell(TEXT.monthsShort[month], fillText(TEXT.monthYear, { month: name, year: cursor.year }), {
           cursor: month === cursor.month,
           selected: selected && selected.year === cursor.year && selected.month === month,
           current: today().year === cursor.year && today().month === month,
@@ -192,7 +192,7 @@
 
       function drawYears() {
         const first = firstYearShown();
-        const grid = make('div', { className: 'date-grid' }, { role: 'group', 'aria-label': `Years ${first} to ${first + YEARS_SHOWN - 1}` });
+        const grid = make('div', { className: 'date-grid' }, { role: 'group', 'aria-label': fillText(TEXT.yearsFrom, { first, last: first + YEARS_SHOWN - 1 }) });
         for (let year = first; year < first + YEARS_SHOWN; year += 1) {
           grid.append(drawCell(year, String(year), {
             cursor: year === cursor.year,
@@ -208,10 +208,10 @@
       }
 
       function drawTime() {
-        const row = make('div', { className: 'date-time' }, { role: 'group', 'aria-label': 'Time' });
+        const row = make('div', { className: 'date-time' }, { role: 'group', 'aria-label': TEXT.time });
         const picker = (unit, values) => {
           const wrapper = make('div', { className: 'select' });
-          const select = make('select', { className: 'control' }, { 'aria-label': unit === 'hour' ? 'Hour' : 'Minute' });
+          const select = make('select', { className: 'control' }, { 'aria-label': unit === 'hour' ? TEXT.hour : TEXT.minute });
           values.forEach((value) => select.append(make('option', { value, textContent: pad(value), selected: value === time[unit] })));
           select.addEventListener('change', () => {
             time = { ...time, [unit]: Number(select.value) };
@@ -226,7 +226,7 @@
         const minutes = Array.from({ length: 60 / MINUTE_STEP }, (_, index) => index * MINUTE_STEP);
         if (!minutes.includes(time.minute)) minutes.push(time.minute);
         minutes.sort((a, b) => a - b);
-        row.append(make('span', { textContent: 'Time' }), picker('hour', hours), make('span', { textContent: ':' }), picker('minute', minutes));
+        row.append(make('span', { textContent: TEXT.time }), picker('hour', hours), make('span', { textContent: ':' }), picker('minute', minutes));
         return row;
       }
 
@@ -239,13 +239,13 @@
           return button;
         };
         if (!isRequired && selected) {
-          action('Clear', () => {
+          action(TEXT.clear, () => {
             selected = null;
             save();
             close(true);
           });
         }
-        if (hasTime) action('Done', () => close(true)).classList.add('done');
+        if (hasTime) action(TEXT.done, () => close(true)).classList.add('done');
         return footer;
       }
 

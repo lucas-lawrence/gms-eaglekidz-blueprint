@@ -1,7 +1,7 @@
 <!-- Accounts a visitor can switch to. Pass `accounts` from otherAccounts_(). -->
 <? accounts.forEach((account) => { ?>
-<form class="switch-account" data-form="sign-in/switch" data-failure="Could not change account. Check your connection and try again.">
+<form class="switch-account" data-form="sign-in/switch" data-failure="<?= t_('accounts.changeFailed') ?>">
   <input type="hidden" name="id" value="<?= account.id ?>">
-  <button type="submit" aria-label="Switch to <?= account.email ?>" data-busy="Changing account"><span class="avatar small" aria-hidden="true"><?= initial_(account) ?></span><span><?= account.email ?></span></button>
+  <button type="submit" aria-label="<?= t_('accounts.switchTo', { email: account.email }) ?>" data-busy="<?= t_('accounts.changing') ?>"><span class="avatar small" aria-hidden="true"><?= initial_(account) ?></span><span><?= account.email ?></span></button>
 </form>
 <? }); ?>

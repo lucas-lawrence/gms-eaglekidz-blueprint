@@ -1,30 +1,32 @@
 <div class="page-header">
-  <h1>Sign in</h1>
-  <p class="muted"><? if (user) { ?>You are using <?= user.email ?> now. <? } ?>The app remembers you for about 30 days.</p>
+  <h1><?= t_('signIn.title') ?></h1>
+  <p class="muted"><? if (user) { ?><?= t_('signIn.usingNow', { email: user.email }) ?> <? } ?><?= t_('signIn.remembers') ?></p>
 </div>
 
 <? if (accounts.length && !user) { ?>
 <section class="card narrow" aria-labelledby="accounts-title">
-  <h2 id="accounts-title">Continue as</h2>
+  <h2 id="accounts-title"><?= t_('accounts.continueAs') ?></h2>
   <?!= renderTemplate_('components/accounts', { accounts }) ?>
 </section>
 <? } ?>
 
-<form class="card form narrow" id="send-code" data-form="sign-in/send" data-problem="Check the field below." data-failure="The code may not have been sent. Check your connection and try again." <? if (sentTo) { ?>hidden<? } ?>>
-  <?!= field_({ name: 'email', label: 'Email', type: 'email', value: sentTo, required: true, autocomplete: 'email', hint: 'The address the app has for you. We\'ll send a code there.' }) ?>
+<form class="card form narrow" id="send-code" data-form="sign-in/send" data-problem="<?= t_('signIn.checkField') ?>" data-failure="<?= t_('signIn.sendFailed') ?>" <? if (sentTo) { ?>hidden<? } ?>>
+  <?!= field_({ name: 'email', label: t_('signIn.email'), type: 'email', value: sentTo, required: true, autocomplete: 'email', hint: t_('signIn.emailHint') }) ?>
   <div class="row">
-    <button class="button primary" type="submit" data-busy="Sending">Send code</button>
+    <button class="button primary" type="submit" data-busy="<?= t_('signIn.sending') ?>"><?= t_('signIn.send') ?></button>
   </div>
 </form>
 
-<form class="card form narrow" id="check-code" data-form="sign-in/check" data-problem="Check the field below." data-failure="Could not sign in. Check your connection and try again." <? if (!sentTo) { ?>hidden<? } ?>>
-  <p>If <strong data-sent-to><?= sentTo ?></strong> can use this app, a code is on its way. It works for 10 minutes.</p>
-  <?!= field_({ name: 'code', label: 'Code', required: true, autocomplete: 'one-time-code', inputmode: 'numeric', hint: '6 digits. Look in spam if you can\'t find the email.' }) ?>
+<form class="card form narrow" id="check-code" data-form="sign-in/check" data-problem="<?= t_('signIn.checkField') ?>" data-failure="<?= t_('signIn.checkFailed') ?>" <? if (!sentTo) { ?>hidden<? } ?>>
+  <p><strong data-sent-to><?= sentTo ?></strong><br><?= t_('signIn.codeSent', { minutes: CODE_MINUTES_ }) ?></p>
+  <?!= field_({ name: 'code', label: t_('signIn.code'), required: true, autocomplete: 'one-time-code', inputmode: 'numeric', hint: t_('signIn.codeHint') }) ?>
   <div class="row">
-    <button class="button primary" type="submit" data-busy="Checking">Sign in</button>
-    <button class="button" type="button" data-new-code>Send a new code</button>
+    <button class="button primary" type="submit" data-busy="<?= t_('signIn.checking') ?>"><?= t_('signIn.submit') ?></button>
+    <button class="button" type="button" data-new-code><?= t_('signIn.sendNew') ?></button>
   </div>
 </form>
+
+<? if (!user) { ?><?!= renderTemplate_('components/languages') ?><? } ?>
 
 <script>
   (function () {

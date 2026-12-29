@@ -13,6 +13,7 @@ function render_(view, data = {}) {
     content,
     page,
     user,
+    newLanguage: currentRequest_.newLanguage,
     mainMenu: menuFor_(NAVIGATION.main, user),
     footerMenu: menuFor_(NAVIGATION.footer, user),
   });
@@ -82,7 +83,7 @@ function field_(options) {
  * A view shows the rows whose data-view equals its value. Headings marked
  * data-filterable can be filtered from the search box.
  */
-function tableTools_({ search = 'Search', views = [], columns = false } = {}) {
+function tableTools_({ search = t_('tables.search'), views = [], columns = false } = {}) {
   return renderTemplate_('components/table_tools', { search, views, columns });
 }
 
@@ -108,7 +109,7 @@ function recordRows_(model, record) {
     const label = columnLabel_(column.replace(/_id$/, ''));
     if (!record[column]) return { label, value: '' };
     const parent = MODELS_[references].find(record[column]);
-    if (!parent) return { label, value: 'Not found' };
+    if (!parent) return { label, value: t_('common.notFound') };
 
     const page = `${MODELS_[references].table}/show`;
     const canOpen = hasOwn_(ROUTES, page) && canOpen_(ROUTES[page], currentRequest_.user);
@@ -124,7 +125,7 @@ function recordRows_(model, record) {
 function recordName_(model, record) {
   const isText = ([column, { type, references }]) => type === 'string' && !references && column !== 'id';
   const [firstText] = Object.entries(model.columns).find(isText) || ['id'];
-  return record.name || record.title || record[firstText] || record.id;
+  return (model.label && model.label(record)) || record.name || record.title || record[firstText] || record.id;
 }
 
 /** Every record's name by id. Use it in lists, so the tab is read only once. */
@@ -140,15 +141,23 @@ function optionsFor_(model) {
 /** Converts a column's value to text for people: '29 Dec 2026', 'Yes'. */
 function display_(type, value) {
   if (value === null || value === undefined || value === '') return '';
-  if (type === 'boolean') return value ? 'Yes' : 'No';
-  if (type === 'date') return Utilities.formatDate(new Date(`${value}T00:00:00Z`), 'UTC', 'd MMM yyyy');
-  if (type === 'datetime') return Utilities.formatDate(value, Session.getScriptTimeZone(), 'd MMM yyyy, HH:mm');
+  if (type === 'boolean') return t_(value ? 'common.yes' : 'common.no');
+  if (type === 'date') return dateText_(value);
+  if (type === 'datetime') return dateText_(Utilities.formatDate(value, Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm"));
   return String(value);
 }
 
-/** 'created_at' -> 'Created at' */
+/** '2026-12-29' -> '29 Dec 2026', and '2026-12-29T14:30' -> '29 Dec 2026, 14:30' */
+function dateText_(value) {
+  const [day, time] = value.split('T');
+  const [year, month, date] = day.split('-').map(Number);
+  const text = t_('dates.date', { day: date, month: t_('dates.monthsShort')[month - 1], year });
+  return time ? t_('dates.dateTime', { date: text, time }) : text;
+}
+
+/** A column's name from src/config/locales, or else 'created_at' -> 'Created at' */
 function columnLabel_(column) {
-  if (column === 'id') return 'ID';
+  if (hasText_(`columns.${column}`)) return t_(`columns.${column}`);
   const text = column.replace(/_/g, ' ');
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

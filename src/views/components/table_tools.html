@@ -2,8 +2,8 @@
 <div class="table-tools">
   <? if (views.length) { ?>
   <div class="select">
-    <select class="control" data-table-view aria-label="View">
-      <option value="">All</option>
+    <select class="control" data-table-view aria-label="<?= t_('tables.view') ?>">
+      <option value=""><?= t_('tables.all') ?></option>
       <? views.forEach((view) => { ?>
       <option value="<?= view.value ?>"><?= view.label ?></option>
       <? }); ?>
@@ -18,7 +18,7 @@
   <span class="table-count" data-table-count role="status"></span>
   <? if (columns) { ?>
   <details class="popup" data-popup>
-    <summary class="icon-button" aria-label="Choose columns" title="Choose columns"><?!= icon_('columns') ?></summary>
+    <summary class="icon-button" aria-label="<?= t_('tables.columns') ?>" title="<?= t_('tables.columns') ?>"><?!= icon_('columns') ?></summary>
     <div class="popup-panel" data-table-columns></div>
   </details>
   <? } ?>

@@ -1,11 +1,11 @@
 <div class="page-header">
   <h1><?= recordName_(User, user) ?></h1>
-  <p class="muted">User</p>
+  <p class="muted"><?= t_('users.one') ?></p>
   <? if (canEdit) { ?>
-  <div class="page-actions"><a class="button primary" href="<?= urlFor_('users/edit', { id: user.id }) ?>">Edit</a></div>
+  <div class="page-actions"><a class="button primary" href="<?= urlFor_('users/edit', { id: user.id }) ?>"><?= t_('common.edit') ?></a></div>
   <? } ?>
 </div>
 <?!= details_(recordRows_(User, user)) ?>
 <div class="row">
-  <a class="button" href="<?= urlFor_('users') ?>">Back to users</a>
+  <a class="button" href="<?= urlFor_('users') ?>"><?= t_('users.back') ?></a>
 </div>

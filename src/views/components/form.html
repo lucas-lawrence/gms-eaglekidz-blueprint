@@ -8,6 +8,9 @@
 -->
 <script>
   (function () {
+    const TEXT = <?!= textJson_('forms') ?>;
+    const PROBLEMS = <?!= textJson_('problems') ?>;
+    const SAVING = <?!= JSON.stringify(t_('common.saving')) ?>;
     const make = (tag, properties) => Object.assign(document.createElement(tag), properties);
 
     function setUp(form) {
@@ -66,10 +69,10 @@
           if (!element.name || !fieldFor(element.name)) return;
           const picker = element.closest('[data-date-picker]');
           const { valueMissing, typeMismatch, badInput, valid } = element.validity;
-          if (valueMissing || (picker && picker.dataset.required === 'true' && !element.value)) errors[element.name] = 'is required';
-          else if (badInput) errors[element.name] = 'must be a number';
-          else if (typeMismatch) errors[element.name] = 'is not valid';
-          else if (!valid) errors[element.name] = 'is not allowed';
+          if (valueMissing || (picker && picker.dataset.required === 'true' && !element.value)) errors[element.name] = PROBLEMS.required;
+          else if (badInput) errors[element.name] = PROBLEMS.notNumber;
+          else if (typeMismatch) errors[element.name] = PROBLEMS.invalid;
+          else if (!valid) errors[element.name] = PROBLEMS.notAllowed;
         });
         return errors;
       }
@@ -84,7 +87,7 @@
 
       function setSaving(saving) {
         button.disabled = saving;
-        button.replaceChildren(...(saving ? [button.dataset.busy || 'Saving'] : buttonContent));
+        button.replaceChildren(...(saving ? [button.dataset.busy || SAVING] : buttonContent));
         form.setAttribute('aria-busy', saving);
       }
 
@@ -105,7 +108,7 @@
         clearProblems();
         const errors = findProblems();
         if (Object.keys(errors).length) {
-          showProblems(form.dataset.problem || 'Not saved. Check the fields below.', errors);
+          showProblems(form.dataset.problem || TEXT.checkFields, errors);
           return;
         }
         setSaving(true);
@@ -121,9 +124,9 @@
           })
           .withFailureHandler(() => {
             setSaving(false);
-            showProblems(form.dataset.failure || 'Could not confirm that this was saved. Check your connection, then check the list before trying again.');
+            showProblems(form.dataset.failure || TEXT.unconfirmed);
           })
-          .submitForm(form.dataset.form, readValues());
+          .submitForm(form.dataset.form, { ...readValues(), lang: document.documentElement.lang });
       });
     }
 
