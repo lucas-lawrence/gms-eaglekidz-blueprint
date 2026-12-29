@@ -309,7 +309,7 @@ const TEXT_EN = {
     backToPlaces: 'Back to church places',
     areaIsEnough: 'If they don\'t want to give the full address, the area is enough.',
     areaHintAnywhere: 'The part of town, such as the district.',
-    regionHint: 'Singapore only. Filled in by itself if the app knows the area.',
+    regionHint: 'Filled in from the area. Choose it only if you don\'t know the area.',
     streetHint: 'For example, Blk 123 Example Street 4.',
     floorHint: 'For #05-123, the floor is 05.',
     unitHint: 'For #05-123, the unit is 123.',

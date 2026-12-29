@@ -52,6 +52,11 @@ function knownArea_(country, text) {
   return area ? { area, ...areas[area] } : null;
 }
 
+/** The region of each area the app knows: { 'Toa Payoh': 'central' }. */
+function regionsByArea_(country) {
+  return Object.fromEntries(Object.entries(knownAreas_(country)).map(([area, { region }]) => [area, region]));
+}
+
 /**
  * The areas to choose from in the church's own country, or [] if the app has no
  * list for it. An area that was typed before the list existed stays a choice.

@@ -304,7 +304,7 @@ const TEXT_ID = {
     backToPlaces: 'Kembali ke tempat gereja',
     areaIsEnough: 'Jika alamat lengkap tidak ingin diberikan, daerahnya saja sudah cukup.',
     areaHintAnywhere: 'Bagian kotanya, misalnya kecamatan.',
-    regionHint: 'Hanya untuk Singapura. Terisi sendiri jika daerahnya dikenal.',
+    regionHint: 'Terisi dari daerahnya. Pilih hanya jika daerahnya tidak diketahui.',
     streetHint: 'Misalnya Jl. Contoh No. 4 RT 01/RW 02.',
     floorHint: 'Untuk #05-123, lantainya 05.',
     unitHint: 'Untuk #05-123, unitnya 123.',

@@ -5,26 +5,45 @@
 <?!= field_({ name: 'area', id: 'field-area-list', label: t_('columns.area'), type: 'select', value: record.country === APP.country ? record.area : '', options: areas }) ?>
 <? } ?>
 <?!= field_({ name: 'area', label: t_('columns.area'), value: record.area, suggestions: areaSuggestions_(), hint: t_('addresses.areaHintAnywhere') }) ?>
+<? if (hasRegions_(APP.country) || hasRegions_(record.country)) { ?>
+<?!= field_({ name: 'region', label: t_('columns.region'), type: 'select', value: record.region, options: choicesFor_(Address, 'region'), hint: t_('addresses.regionHint') }) ?>
+<? } ?>
 <? if (areas.length) { ?>
 <script>
-  /* The list is for the church's own country. Anywhere else, the area is typed. */
+  /* The list is for the church's own country. Anywhere else, the area is typed.
+     An area from the list also decides the region, so nobody has to choose both. */
   (function () {
+    const REGIONS = <?!= JSON.stringify(regionsByArea_(APP.country)) ?>;
     const country = document.getElementById('field-country');
-    const [list, typed] = ['field-area-list', 'field-area'].map((id) => document.getElementById(id).closest('.field'));
+    const area = document.getElementById('field-area-list');
+    const region = document.getElementById('field-region');
+    const [list, typed] = [area, document.getElementById('field-area')].map((control) => control.closest('.field'));
+    const usesList = () => country.value === <?!= JSON.stringify(APP.country) ?>;
+    const setOff = (field, isOff) => field.querySelectorAll('select, input, button').forEach((control) => { control.disabled = isOff; });
+    let filledIn = '';
+
+    const showRegion = () => {
+      if (!region) return;
+      const known = (usesList() && REGIONS[area.value]) || '';
+      /* Empties only what was filled in here, never a region that someone chose. */
+      if (known || region.value === filledIn) region.value = known;
+      filledIn = known;
+      region.dispatchEvent(new Event('change', { bubbles: true }));
+      region.closest('.field').hidden = !usesList();
+      setOff(region.closest('.field'), Boolean(known) || !usesList());
+    };
     const show = () => {
-      const usesList = country.value === <?!= JSON.stringify(APP.country) ?>;
-      [[list, usesList], [typed, !usesList]].forEach(([field, isShown]) => {
+      [[list, usesList()], [typed, !usesList()]].forEach(([field, isShown]) => {
         field.hidden = !isShown;
-        field.querySelectorAll('select, input, button').forEach((control) => { control.disabled = !isShown; });
+        setOff(field, !isShown);
       });
+      showRegion();
     };
     country.addEventListener('change', show);
+    area.addEventListener('change', showRegion);
     show();
   })();
 </script>
-<? } ?>
-<? if (hasRegions_(APP.country) || hasRegions_(record.country)) { ?>
-<?!= field_({ name: 'region', label: t_('columns.region'), type: 'select', value: record.region, options: choicesFor_(Address, 'region'), hint: t_('addresses.regionHint') }) ?>
 <? } ?>
 <?!= field_({ name: 'postal_code', label: t_('columns.postal_code'), value: record.postal_code, inputmode: 'numeric' }) ?>
 <?!= field_({ name: 'street', label: t_('columns.street'), value: record.street, hint: t_('addresses.streetHint'), wide: true }) ?>
