@@ -354,6 +354,7 @@ const TEXT_ID = {
     chooseSomeone: 'Belum disimpan. Centang setidaknya satu orang.',
     months: 'Bulan berjalan',
     lastMultiplied: 'Terakhir multiplikasi',
+    lastMultipliedHint: 'Terakhir kali CG ini menjadi dua. Kosongkan jika belum pernah.',
     notYet: 'Belum pernah',
     online: 'Online',
     meetsOnline: 'Bertemu secara online',

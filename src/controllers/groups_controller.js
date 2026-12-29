@@ -63,14 +63,18 @@ const GroupsController = {
 
   /** Adds a CG with one or two leaders, or changes a CG. Leaders are changed on their own page. */
   save(request) {
-    const { id, leader_id, second_leader_id, active, multiplied_from_id } = request.params;
+    const { id, leader_id, second_leader_id, active, multiplied_from_id, last_multiplied_on } = request.params;
     return withLock_(() => {
       const attributes = Object.fromEntries(GROUP_COLUMNS_.map((column) => [column, request.params[column]]));
       if (id) requireAccess_(canEditGroup_(id));
       checkGroupChoices_(attributes, id ? ConnectGroup.find(id) : null);
       attributes.code = groupCode_(request.params.code, id) || (id ? '' : nextGroupCode_(attributes.class));
       if (id) {
-        const group = ConnectGroup.update(id, { ...attributes, active });
+        const changes = { ...attributes, active };
+        ConnectGroup.check(changes, ConnectGroup.find(id));
+        const lastDate = checkLastMultiplied_(last_multiplied_on, attributes.started_on);
+        const group = ConnectGroup.update(id, changes);
+        if (lastDate && !Multiplication.where({ group_id: id }).length) Multiplication.create({ group_id: id, multiplied_on: lastDate });
         // Closing a CG also ends the time of its leaders and tandem.
         if (!group.active) {
           GroupMembership.where({ group_id: id }).filter(isCurrent_).forEach((membership) => GroupMembership.update(membership.id, { ended_on: today_() }));
@@ -80,6 +84,7 @@ const GroupsController = {
 
       if (!attributes.code && attributes.class) throw validationError_('ConnectGroup', { code: t_('problems.firstCode') });
       ConnectGroup.check(attributes);
+      const lastDate = checkLastMultiplied_(last_multiplied_on, attributes.started_on);
       const multiplication = multiplied_from_id ? planMultiplication_(multiplied_from_id, attributes.started_on) : null;
       if (!leader_id) throw validationError_('ConnectGroup', { leader_id: t_('problems.required') });
       const everyone = Person.all();
@@ -93,6 +98,7 @@ const GroupsController = {
 
       const group = ConnectGroup.create(attributes);
       if (multiplication) multiplication(group);
+      if (lastDate) Multiplication.create({ group_id: group.id, multiplied_on: lastDate });
       plans.forEach(({ ending, starting }) => {
         savePlan_({ ending, starting: starting.map((membership) => ({ ...membership, group_id: group.id })) }, today_());
       });
@@ -205,6 +211,21 @@ const GroupsController = {
   },
 };
 
+/** The date from the CG form, checked before anything is saved, or null when it's empty. */
+function checkLastMultiplied_(value, startedOn) {
+  const fail = (problem) => { throw validationError_('ConnectGroup', { last_multiplied_on: problem }); };
+  let date = null;
+  try {
+    date = castValue_('date', value);
+  } catch (error) {
+    fail(error.message);
+  }
+  if (!date) return null;
+  if (date > today_()) fail(t_('problems.future'));
+  if (startedOn && date < startedOn) fail(t_('problems.beforeGroup', { date: display_('date', startedOn) }));
+  return date;
+}
+
 /**
  * Checks that a CG can multiply on a date, and returns a function that saves it
  * once the new CG exists. A date that was already added gets the new CG.
@@ -283,6 +304,8 @@ function showGroupForm_(record) {
     needsCoach: !isAdmin,
     coaches: optionsWith('coach', canChooseCoach_),
     leaders: record.id ? [] : optionsWith('cg_leader', canPlacePerson_),
+    // Once there is a date, more are added on the CG's own page.
+    asksLastMultiplied: !record.id || !Multiplication.where({ group_id: record.id }).length,
     origins: record.id ? [] : groupOptions_(({ id, active }) => active && canEditGroup_(id)),
     places: Address.all().filter((address) => address.id === record.address_id || canUseAddress_(address, people))
       .sort((a, b) => rank(a) - rank(b) || byName_(a, b)).map(({ id, name, area }) => ({ value: id, label: [name, area].filter(Boolean).join(', ') })),

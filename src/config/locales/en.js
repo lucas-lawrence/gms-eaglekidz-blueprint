@@ -359,6 +359,7 @@ const TEXT_EN = {
     chooseSomeone: 'Not saved. Tick at least one person.',
     months: 'Running months',
     lastMultiplied: 'Last multiplied',
+    lastMultipliedHint: 'The last time this CG became two. Leave empty if it hasn\'t yet.',
     notYet: 'Not yet',
     online: 'Online',
     meetsOnline: 'Meets online',
