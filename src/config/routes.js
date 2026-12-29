@@ -27,6 +27,8 @@ const ROUTES = {
   'groups/leader': { roles: ['admin'], action: (request) => GroupsController.leader(request) },
   'memberships/new': { roles: ['admin'], action: (request) => MembershipsController.add(request) },
   'memberships/end': { roles: ['admin'], action: (request) => MembershipsController.edit(request) },
+  'graduations': { roles: ['admin'], action: (request) => GraduationsController.index(request) },
+  'graduations/new': { roles: ['admin'], action: (request) => GraduationsController.add(request) },
   'addresses': { roles: ['admin'], action: (request) => AddressesController.index(request) },
   'addresses/new': { roles: ['admin'], action: (request) => AddressesController.add(request) },
   'addresses/edit': { roles: ['admin'], action: (request) => AddressesController.edit(request) },
@@ -60,6 +62,7 @@ const FORMS = {
   'groups/set-leader': { roles: ['admin'], action: (request) => GroupsController.setLeader(request) },
   'memberships/create': { roles: ['admin'], action: (request) => MembershipsController.create(request) },
   'memberships/end': { roles: ['admin'], action: (request) => MembershipsController.end(request) },
+  'graduations/create': { roles: ['admin'], action: (request) => GraduationsController.create(request) },
   'addresses/save': { roles: ['admin'], action: (request) => AddressesController.save(request) },
   'users/save': { roles: ['admin'], action: (request) => UsersController.save(request) },
 };

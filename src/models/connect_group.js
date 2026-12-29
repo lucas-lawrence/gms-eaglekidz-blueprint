@@ -37,6 +37,29 @@ function groupName_(group) {
   return `CG ${group.code}`;
 }
 
+/** What someone is in a CG, in a few letters: 'CGL KV01'. `role` can also be 'coach'. */
+function groupLabel_(role, group) {
+  return t_(`groups.labels.${role}`, { code: group.code });
+}
+
+/** Everyone's current places in CGs by person id: { <id>: [{ label: 'CGL KV01', name: 'CG KV01', code }] }. */
+function groupLabels_() {
+  const groups = Object.fromEntries(ConnectGroup.all().map((group) => [group.id, group]));
+  const labels = {};
+  const add = (personId, role, group) => {
+    if (!group) return;
+    (labels[personId] = labels[personId] || []).push({ label: groupLabel_(role, group), name: groupName_(group), code: group.code });
+  };
+  GroupMembership.all().filter(isCurrent_).forEach(({ person_id, group_id, role }) => add(person_id, role, groups[group_id]));
+  Object.values(groups).filter(({ active, coach_id }) => active && coach_id).forEach((group) => add(group.coach_id, 'coach', group));
+  return labels;
+}
+
+/** For data-filter, so that choosing "CG KV01" finds its members, leaders and coach. */
+function groupFilter_(labels) {
+  return Array.from(new Set(labels.map(({ name }) => name))).join('|');
+}
+
 /** What makes two codes the same: 'KV C01', 'kv-c01' and 'KVC01' are one code. */
 function groupCodeKey_(code) {
   return String(code).toUpperCase().replace(/[\s.\/-]/g, '');

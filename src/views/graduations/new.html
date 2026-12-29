@@ -1,0 +1,31 @@
+<div class="page-header">
+  <h1><?= t_('graduations.title', { name: person.name }) ?></h1>
+  <p class="muted"><?= t_('graduations.move', { from: choiceLabel_('class', person.class), to: choiceLabel_('next_class', next) }) ?></p>
+</div>
+<? if (block) { ?>
+<p class="message danger"><?= t_('graduations.blocked', { name: person.name, problem: block }) ?></p>
+<div class="row"><a class="button" href="<?= urlFor_('people/show', { id: person.id }) ?>"><?= t_('people.backTo', { name: person.name }) ?></a></div>
+<? } else { ?>
+<form class="card form" data-form="graduations/create">
+  <input type="hidden" name="person:<?= person.id ?>" value="true">
+  <? if (person.grade && !ready) { ?>
+  <p class="message"><?= t_('graduations.early', { grade: choiceLabel_('grade', person.grade), class: choiceLabel_('class', person.class) }) ?></p>
+  <? } ?>
+  <ul>
+    <li><?= t_(next === 'aog' ? 'graduations.willLeave' : 'graduations.willMove', { name: person.name, class: choiceLabel_('next_class', next) }) ?></li>
+    <? if (leaving.length) { ?><li><?= t_('graduations.leavesGroup', { group: leaving.join(', ') }) ?></li><? } ?>
+    <? if (staying.length) { ?><li><?= t_('graduations.staysInGroup', { group: staying.join(', ') }) ?></li><? } ?>
+    <li><?= t_('graduations.keeps') ?></li>
+  </ul>
+  <div class="form-grid">
+    <?!= field_({ name: 'graduated_on', label: t_('columns.graduated_on'), type: 'date', value: today_(), required: true }) ?>
+    <? if (options) { ?>
+    <?!= field_({ name: 'group_id', label: t_('graduations.newGroup'), type: 'select', options, hint: t_(options.length ? 'graduations.newGroupHint' : 'graduations.noGroups') }) ?>
+    <? } ?>
+  </div>
+  <div class="row">
+    <button class="button primary" type="submit"><?= t_('graduations.graduate') ?></button>
+    <a class="button" href="<?= urlFor_('people/show', { id: person.id }) ?>"><?= t_('common.cancel') ?></a>
+  </div>
+</form>
+<? } ?>

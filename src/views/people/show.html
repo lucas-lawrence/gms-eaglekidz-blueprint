@@ -3,6 +3,12 @@
   <p class="muted"><?= [['type', person.type], ['class', person.class], ['position', person.position]].map(([column, value]) => choiceLabel_(column, value)).filter(Boolean).join(' · ') ?></p>
   <div class="page-actions"><a class="button primary" href="<?= urlFor_('people/edit', { id: person.id }) ?>"><?= t_('common.edit') ?></a></div>
 </div>
+<? if (labels.length || canGraduate) { ?>
+<div class="row">
+  <? labels.forEach(({ label }) => { ?><span class="badge"><?= label ?></span><? }); ?>
+  <? if (canGraduate) { ?><a class="button" href="<?= urlFor_('graduations/new', { person: person.id }) ?>"><?= t_('graduations.graduate') ?></a><? } ?>
+</div>
+<? } ?>
 
 <? if (person.type !== 'adult') { ?>
 <section class="section">
@@ -22,6 +28,13 @@
   <h3 class="section-label"><?= t_('memberships.past') ?></h3>
   <?!= details_(pastGroups.map(({ group, role, started_on, ended_on }) => ({ label: groupName_(group), value: `${choiceLabel_('role', role)}, ${display_('date', started_on)} – ${display_('date', ended_on)}`, url: urlFor_('groups/show', { id: group.id }) }))) ?>
   <? } ?>
+</section>
+<? } ?>
+
+<? if (graduations.length) { ?>
+<section class="section">
+  <h2 class="section-label"><?= t_('graduations.past') ?></h2>
+  <?!= details_(graduations.map((graduation) => ({ label: display_('date', graduation.graduated_on), value: t_('graduations.move', { from: choiceLabel_('class', graduation.class), to: choiceLabel_('next_class', graduation.next_class) }) }))) ?>
 </section>
 <? } ?>
 

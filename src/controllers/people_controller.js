@@ -13,16 +13,12 @@ const PeopleController = {
     const mainGuardians = {};
     Guardianship.all().filter(({ main }) => main).forEach((link) => { mainGuardians[link.kid_id] = names[link.guardian_id]; });
     const addresses = Object.fromEntries(Address.all().map((address) => [address.id, address]));
-    const codes = Object.fromEntries(ConnectGroup.all().map((group) => [group.id, groupName_(group)]));
-    const groups = {};
-    GroupMembership.all().filter(isCurrent_).forEach(({ person_id, group_id }) => {
-      groups[person_id] = [groups[person_id], codes[group_id]].filter(Boolean).join(', ');
-    });
+    const labels = groupLabels_();
     const people = everyone
       .filter(({ type }) => type !== 'adult')
       .map((person) => {
         const { area = '', region = '' } = addresses[person.address_id] || {};
-        return { ...person, guardian: mainGuardians[person.id] || '', groups: groups[person.id] || '', area, region };
+        return { ...person, guardian: mainGuardians[person.id] || '', groups: labels[person.id] || [], area, region };
       })
       .sort(byName_);
     return render_('people/index', { title: t_('people.title'), people });
@@ -65,6 +61,9 @@ const PeopleController = {
       rows,
       groups: memberships.filter(isCurrent_),
       pastGroups: memberships.filter((membership) => !isCurrent_(membership)),
+      labels: groupLabels_()[person.id] || [],
+      canGraduate: canGraduate_(person),
+      graduations: Graduation.where({ person_id: person.id }).sort((a, b) => b.graduated_on.localeCompare(a.graduated_on)),
       coaches: Object.values(allGroups).filter(({ coach_id, active }) => active && coach_id === person.id),
       address: person.address_id ? Address.find(person.address_id) : null,
       guardians: links.filter((link) => link.kid_id === person.id && byId[link.guardian_id])

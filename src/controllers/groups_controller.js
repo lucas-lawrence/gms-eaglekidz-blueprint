@@ -121,12 +121,9 @@ const GroupsController = {
     });
   },
 
-  /** Each ticked box is sent as 'person:<id>'. */
   addMembers(request) {
     const { id, started_on } = request.params;
-    const chosen = Object.entries(request.params)
-      .filter(([key, value]) => key.startsWith('person:') && String(value) === 'true')
-      .map(([key]) => key.slice('person:'.length));
+    const chosen = tickedPeople_(request.params);
     return withLock_(() => {
       const group = ConnectGroup.find(id);
       if (!group) throw namedError_('RecordNotFound', 'ConnectGroup not found.');
@@ -142,7 +139,7 @@ const GroupsController = {
         memberships = plan.memberships; // The next person is checked as if this one has already joined.
         return plan;
       });
-      plans.forEach((plan) => savePlan_(plan, started_on));
+      savePlans_(plans, started_on);
       return {
         message: t_('groups.membersAdded', { count: plans.length, group: groupName_(group) }),
         links: [viewGroup_(group), backToGroups_()],
@@ -196,6 +193,13 @@ const GroupsController = {
     });
   },
 };
+
+/** The ids of the ticked people. Each box is named 'person:<id>'. */
+function tickedPeople_(params) {
+  return Object.entries(params)
+    .filter(([key, value]) => key.startsWith('person:') && String(value) === 'true')
+    .map(([key]) => key.slice('person:'.length));
+}
 
 /** Who makes room for a new leader or tandem. There is only one tandem, so a new one always replaces them. */
 function replacedHolder_(holders, role, id) {

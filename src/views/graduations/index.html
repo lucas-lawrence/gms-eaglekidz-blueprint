@@ -1,0 +1,60 @@
+<div class="page-header">
+  <h1><?= t_('graduations.several') ?></h1>
+  <p class="muted"><?= t_('graduations.intro') ?></p>
+</div>
+<? if (!kids.length) { ?>
+<p class="message"><?= t_('graduations.nobody') ?></p>
+<div class="row"><a class="button" href="<?= urlFor_('people') ?>"><?= t_('people.back') ?></a></div>
+<? } else { ?>
+<form class="form-list" data-form="graduations/create">
+  <div class="data-table" data-table>
+    <?!= tableTools_({ search: t_('graduations.search'), columns: true }) ?>
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr><th class="check-cell"><input class="checkbox" type="checkbox" aria-label="<?= t_('graduations.tickAll') ?>"></th><th data-sort><?= t_('columns.name') ?></th><th data-sort data-filterable data-optional><?= t_('columns.class') ?></th><th data-optional><?= t_('columns.next_class') ?></th><th data-sort data-filterable data-optional><?= t_('columns.grade') ?></th><th data-sort data-filterable data-optional><?= t_('graduations.suggestion') ?></th><th data-sort data-filterable data-optional><?= t_('groups.short') ?></th></tr>
+        </thead>
+        <tbody>
+          <? kids.forEach((kid) => { ?>
+          <tr>
+            <td class="check-cell"><input class="checkbox" type="checkbox" id="tick-<?= kid.id ?>" name="person:<?= kid.id ?>"></td>
+            <td><label class="tick-name" for="tick-<?= kid.id ?>"><?= kid.name ?></label></td>
+            <td data-value="<?= Person.columns.class.choices.indexOf(kid.class) ?>"><?= choiceLabel_('class', kid.class) ?></td>
+            <td><?= choiceLabel_('next_class', kid.next) ?></td>
+            <td data-value="<?= kid.grade ? Person.columns.grade.choices.indexOf(kid.grade) : '' ?>"><?= choiceLabel_('grade', kid.grade) ?></td>
+            <td><? if (kid.ready) { ?><span class="badge success"><?= t_('graduations.ready') ?></span><? } ?></td>
+            <td data-filter="<?= groupFilter_(kid.groups) ?>"><?= kid.groups.map(({ label }) => label).join(', ') ?></td>
+          </tr>
+          <? }); ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card form">
+    <div class="form-grid">
+      <?!= field_({ name: 'graduated_on', label: t_('columns.graduated_on'), type: 'date', value: today_(), required: true }) ?>
+    </div>
+    <p class="muted"><?= t_('graduations.severalHelp') ?></p>
+    <p role="status"><strong data-ticked></strong></p>
+    <div class="row">
+      <button class="button primary" type="submit"><?= t_('graduations.graduate') ?></button>
+      <a class="button" href="<?= urlFor_('people') ?>"><?= t_('common.cancel') ?></a>
+    </div>
+  </div>
+</form>
+<script>
+  /* Shows how many kids are ticked. Searching unticks hidden rows without an event of its own, so this looks after every action. */
+  (function () {
+    const TEXT = <?!= JSON.stringify(t_('graduations.ticked')) ?>;
+    const form = document.querySelector('.form-list');
+    const show = () => setTimeout(() => {
+      const output = form.querySelector('[data-ticked]');
+      const text = TEXT.replace('{count}', form.querySelectorAll('tbody .checkbox:checked').length);
+      if (output && output.textContent !== text) output.textContent = text;
+    });
+    ['input', 'change', 'click'].forEach((type) => form.addEventListener(type, show));
+    window.addEventListener('pageshow', show);
+    show();
+  })();
+</script>
+<? } ?>

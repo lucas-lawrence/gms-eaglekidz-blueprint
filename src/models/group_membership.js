@@ -92,9 +92,13 @@ function planJoin_({ person, group, role, date, everyone, memberships, replacing
   return { ending, starting, memberships: [...others, ...starting] };
 }
 
-function savePlan_({ ending, starting }, date) {
-  ending.forEach(({ id }) => GroupMembership.update(id, { ended_on: date }));
-  starting.forEach((membership) => GroupMembership.create(membership));
+function savePlan_(plan, date) {
+  savePlans_([plan], date);
+}
+
+function savePlans_(plans, date) {
+  GroupMembership.updateAll(plans.flatMap(({ ending }) => ending).map(({ id }) => [id, { ended_on: date }]));
+  GroupMembership.createAll(plans.flatMap(({ starting }) => starting));
 }
 
 function leadersOf_(groupId, memberships) {

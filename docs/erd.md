@@ -8,6 +8,8 @@ Each box is a model and a tab in the Sheet. To update this file after changing a
 erDiagram
     PERSON |o--o{ CONNECT_GROUP : "coach"
     ADDRESS |o--o{ CONNECT_GROUP : has
+    PERSON ||--o{ GRADUATION : has
+    USER |o--o{ GRADUATION : "recorded by"
     PERSON ||--o{ GROUP_MEMBERSHIP : has
     CONNECT_GROUP ||--o{ GROUP_MEMBERSHIP : "group"
     PERSON ||--o{ GUARDIANSHIP : "kid"
@@ -44,6 +46,16 @@ erDiagram
         string meeting_time
         boolean active
         string notes
+        datetime created_at
+        datetime updated_at
+    }
+    GRADUATION {
+        string id PK
+        string person_id FK "required"
+        string class "required"
+        string next_class "required"
+        date graduated_on "required"
+        string recorded_by_id FK
         datetime created_at
         datetime updated_at
     }

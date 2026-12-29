@@ -1,6 +1,6 @@
 # Planned data model
 
-> **`Person`, `Guardianship`, `Address`, `ConnectGroup` and `GroupMembership` are built. The rest is a proposal.** The [database diagram](erd.md) shows what exists now. Read [How Eaglekidz is organised](ministry.md) first for the terms.
+> **`Person`, `Guardianship`, `Address`, `ConnectGroup`, `GroupMembership` and `Graduation` are built. The rest is a proposal.** The [database diagram](erd.md) shows what exists now. Read [How Eaglekidz is organised](ministry.md) first for the terms.
 
 ```mermaid
 erDiagram
@@ -110,7 +110,9 @@ It is on a kid's page, for Coaches and above. A Coach can only graduate kids in 
 2. They enter the graduation date, which starts as today. They can choose a new CG straight away, or leave it for later. A kid without one appears in the list to follow up.
 3. When they confirm, the app saves the graduation, ends the kid's CG membership on that date and changes the class, or sets the status to "graduated to AOG" after Voltage. Attendance, courses and past CGs are kept.
 
-If the kid leads a CG, the app says so first, because that CG will need a new leader.
+A kid who leads a CG keeps leading it in the next class. They can't go to AOG while they are the only leader of a CG or coach one, so that CG gets someone new first.
+
+To graduate several kids at once, tick them in the list. Kids whose grade is usual for the next class come first.
 
 ## Who sees what
 
@@ -144,11 +146,11 @@ For a shared account, the app can't tell who made a change. Each one should have
 1. Sign-in with an emailed code (done in v0.1.0)
 2. Switching between English and Bahasa Indonesia (built)
 3. `Address`, `Person` and `Guardianship` (built, for admins only; the exceptions with a reason come with step 6)
-4. `ConnectGroup` and `GroupMembership`, with moving a kid and changing a leader (built, for admins only), then the Graduate button
+4. `ConnectGroup` and `GroupMembership`, with moving a kid and changing a leader (built, for admins only), then the Graduate button, for one kid or several (built, for admins only)
 5. Limits on who sees what, tested before any real records are added
 6. `CourseRecord`, `Meeting` and `Attendance`, then the position rules that depend on them
 7. `Ministry` and `MinistryMembership`
 8. A dashboard that shows how each CG is doing, with a filter by Coach ("Coach Kim") or Team Leader ("TL Kim"). A Team Leader's filter shows the CGs of every Coach they follow up. These titles are only used here, not on the People pages. What counts as a healthy CG is still to be decided.
-9. Later: graduating several kids at once from the list, moving every kid's grade up each school year, and position history
+9. Later: moving every kid's grade up each school year, and position history
 
 `Attendance` will grow fastest. 500 kids at 50 meetings a year is up to 25,000 rows a year, and the app reads a whole tab at a time, so its speed has to be tested with a few years of made-up data.
