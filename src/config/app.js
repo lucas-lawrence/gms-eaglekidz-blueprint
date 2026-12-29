@@ -1,6 +1,6 @@
 /** App-wide settings. Controllers and views can read these. */
 const APP = {
-  name: 'My App',
+  name: 'GMS Eaglekidz Blueprint',
 
   /** A file name in src/views/themes, without .html. */
   theme: 'floating-pill',

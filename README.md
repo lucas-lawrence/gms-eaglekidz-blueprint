@@ -1,21 +1,12 @@
-# Apps Script Web App Template
+# GMS Eaglekidz Blueprint
 
-A starting point for building small web apps, for personal projects or teams, on Google Apps Script, with a Google Sheet as the database and a Rails-style MVC structure.
-
-![The style guide page in the floating-pill theme](docs/themes/floating-pill-light.png)
-
-**What you get**
-
-- Google sign-in, with users and roles stored in the Sheet
-- Models with validation, and one command to create a model with its pages
-- Forms, a calendar, and tables with search, filters and sorting
-- Themes with light and dark mode that also work on phones
+A web app on Google Apps Script, with a Google Sheet as the database. It was made from [appscript-webapp-template](https://github.com/lucas-lawrence/appscript-webapp-template).
 
 ## Contents
 
 - [How it works](#how-it-works)
 - [Prerequisites](#prerequisites)
-- [Create a new app from this template](#create-a-new-app-from-this-template)
+- [Set up your own copy](#set-up-your-own-copy)
 - [Daily workflow](#daily-workflow)
 - [Guides](#guides)
 - [Themes](#themes)
@@ -91,82 +82,21 @@ clasp login --user work --creds ~/.config/clasp/client_secret.json
 clasp push --user work
 ```
 
-## Create a new app from this template
+## Set up your own copy
 
-The examples use `my-app`. Replace it with your app's name.
+Do this once on each computer. To work on the existing Sheet and script, ask for its two IDs and skip step 2.
 
-### 1. Copy the template
+1. Clone the repository:
 
-On GitHub, click **Use this template → Create a new repository**, then clone your new repository. Or use the GitHub CLI:
-
-```bash
-gh repo create my-app --template lucas-lawrence/appscript-webapp-template --private --clone
-cd my-app
-```
-
-Your app gets its own repository with a fresh history and is no longer connected to the template.
-
-### 2. Create the Google Sheet and its script
-
-1. Create a Google Sheet at <https://sheets.new> and name it after your app.
-2. In the Sheet, open **Extensions → Apps Script**.
-3. Click **Untitled project** and give the script the same name.
-4. Open **Project Settings** (the gear icon) and copy the **Script ID**.
-5. Copy the **Sheet ID** from the Sheet's URL: `https://docs.google.com/spreadsheets/d/<SHEET_ID>/edit`
-
-### 3. Connect the repository to the script
-
-Copy the example file:
-
-```bash
-cp .clasp.json.example .clasp.json
-```
-
-Open `.clasp.json` and replace `YOUR_SCRIPT_ID` and `YOUR_SHEET_ID` with the IDs you copied:
-
-- `scriptId` is the script that `clasp push` uploads to.
-- `parentId` lets `clasp open-container` open the Sheet.
-- `rootDir` limits uploads to `src/`, so docs and tooling stay out of Apps Script.
-
-Git ignores `.clasp.json`, so your IDs stay out of the repository and each developer can point to their own script. Anyone who clones your app later repeats this step.
-
-> Copy this file instead of running `clasp clone`. Cloning downloads the new script's default files into `src/` and can overwrite the template's `appsscript.json`.
-
-### 4. Rename the app
-
-- Set the app's name in `src/config/app.js`.
-- Set `timeZone` in `src/appsscript.json` if you are not in Singapore.
-- Replace this README's title and introduction with your app's own, and remove the sections that only describe the template. The guides in `docs/guides/` still apply to your app.
-- Delete `.github/pull_request_template.md`, or change it to suit your app. Its checklist is for the public template.
-
-### 5. Push the code
-
-```bash
-clasp show-file-status   # lists what will be uploaded
-clasp push
-clasp open-script
-```
-
-The first push asks whether to overwrite the manifest (`appsscript.json`). Answer yes.
-
-### 6. Set up the Sheet
-
-1. Reload the script editor if it was already open, because it doesn't show newly pushed files by itself. Then open `setup.gs`, select `setupDatabase` and click **Run**.
-2. Approve the permissions Google asks for. If Google warns that the app is not verified, that is expected for your own script.
-3. Check the Sheet. It now has a `roles` tab and a `users` tab, with you as the first admin.
-4. In the script editor, choose **Deploy → Test deployments** and open the web app URL. You should see "Your app is running". Click the circle at the top right to see your email address and role.
-
-For a dashboard that needs no user list, set `requireUser: false` in `src/config/app.js` before you run `setupDatabase`. The two tabs are then not created.
-
-### 7. Commit
-
-```bash
-git add .
-git commit -m "Set up my-app"
-git push
-```
-
-`git status` should not list `.clasp.json`. If it does, check that `.gitignore` came across from the template.
+   ```bash
+   gh repo clone lucas-lawrence/gms-eaglekidz-blueprint
+   cd gms-eaglekidz-blueprint
+   ```
+2. Create a Google Sheet at <https://sheets.new>, then open **Extensions → Apps Script** in it. The **Script ID** is under **Project Settings**. The **Sheet ID** is in the Sheet's URL, between `/d/` and `/edit`.
+3. Run `cp .clasp.json.example .clasp.json` and put both IDs in the new file. Git ignores it.
+4. Run `clasp push`. The first push asks whether to overwrite the manifest (`appsscript.json`). Answer yes.
+5. Reload the script editor, open `setup.gs`, select `setupDatabase` and click **Run**. Approve the permissions Google asks for. It creates the tabs and makes you the first admin.
+6. Choose **Deploy → Test deployments** and open the web app URL.
 
 ## Daily workflow
 
@@ -239,7 +169,7 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 │   └── erd.md               # Database diagram, made by a script
 ├── scripts/                 # Generators that run on your computer
 ├── .claude/skills/          # Guided tasks for Claude Code
-├── .github/                 # Automatic checks and the pull request checklist
+├── .github/                 # Automatic checks
 ├── .clasp.json.example      # Copy to .clasp.json and add your IDs
 ├── AGENTS.md                # Rules for AI coding agents
 └── CONTRIBUTING.md          # How to add a theme or share a change
@@ -273,4 +203,4 @@ The app uses the `floating-pill` theme: a floating menu, rounded cards and a dot
 
 ## License
 
-[MIT](LICENSE). You can use, change and share this template, including in commercial projects, as long as you keep the copyright notice.
+The template this app was made from is under the [MIT license](LICENSE). Keep that file and its copyright notice.

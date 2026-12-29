@@ -1,6 +1,6 @@
 # Instructions for AI coding agents
 
-This is a template for web apps on Google Apps Script, with a Google Sheet as the database. It is organised like Rails: models, views, controllers and routes. The code runs on Google's servers, so there is no build step, no `package.json` and no npm packages in the app.
+This is GMS Eaglekidz Blueprint, a private web app on Google Apps Script, with a Google Sheet as the database. It was made from the public [appscript-webapp-template](https://github.com/lucas-lawrence/appscript-webapp-template). It is organised like Rails: models, views, controllers and routes. The code runs on Google's servers, so there is no build step, no `package.json` and no npm packages in the app.
 
 Read the guide for the task in [docs/guides/](docs/guides/) before you start: [models](docs/guides/models.md), [pages and forms](docs/guides/pages-and-forms.md), [tables](docs/guides/tables.md), [users and access](docs/guides/users-and-access.md) or [releasing](docs/guides/releasing.md). This file does not repeat them.
 
