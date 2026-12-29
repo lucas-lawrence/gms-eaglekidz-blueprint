@@ -116,6 +116,7 @@ erDiagram
         date born_on
         string gender
         phone whatsapp
+        string email
         string address_id FK
         string school_id FK
         string grade
@@ -135,6 +136,7 @@ erDiagram
         boolean cgt_3
         string status "required"
         date status_on
+        date serving_since
         string notes
         datetime created_at
         datetime updated_at

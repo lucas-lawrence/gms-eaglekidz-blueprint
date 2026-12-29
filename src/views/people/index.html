@@ -7,6 +7,7 @@
   <? if (people.some((person) => canGraduate_(person) && canEditPerson_(person.id))) { ?><a class="button" href="<?= urlFor_('graduations') ?>"><?= t_('graduations.several') ?></a><? } ?>
   <? if (canOpenPage_('schools')) { ?><a class="button" href="<?= urlFor_('schools') ?>"><?= t_('schools.title') ?></a><? } ?>
   <? if (canOpenPage_('ministries')) { ?><a class="button" href="<?= urlFor_('ministries') ?>"><?= t_('ministries.title') ?></a><? } ?>
+  <? if (canOpenPage_('people/import')) { ?><a class="button" href="<?= urlFor_('people/import') ?>"><?= t_('imports.title') ?></a><? } ?>
 </div>
 <? const showsRegion = hasRegions_(APP.country) || people.some(({ region }) => region); ?>
 <? const showsLdp = people.some(({ isBrief }) => !isBrief); ?>

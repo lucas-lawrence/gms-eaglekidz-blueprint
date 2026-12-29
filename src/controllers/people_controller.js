@@ -4,7 +4,7 @@ const LDP_COLUMNS_ = ['msj_1', 'msj_2', 'msj_3', 'msj_4', 'cgt_1', 'cgt_2', 'cgt
 /** The columns that apply to each type of person, in the order they are shown. */
 const PERSON_COLUMNS_ = {
   kid: ['name', 'born_on', 'gender', 'whatsapp', 'address_id', 'school_id', 'grade', 'class', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', ...LDP_COLUMNS_, 'status', 'notes'],
-  minister: ['name', 'born_on', 'gender', 'whatsapp', 'address_id', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', ...LDP_COLUMNS_, 'status', 'notes'],
+  minister: ['name', 'born_on', 'gender', 'whatsapp', 'email', 'address_id', 'class', 'serving_since', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', ...LDP_COLUMNS_, 'status', 'notes'],
   adult: ['name', 'gender', 'whatsapp', 'address_id', 'notes'],
 };
 
@@ -43,7 +43,8 @@ const PeopleController = {
           region,
           views: [
             person.type === 'adult' ? null : person.type,
-            person.class,
+            // The class views are for its kids. Its ministers can be found with the Class filter.
+            person.type === 'kid' ? person.class : null,
             !isBrief && (person.type === 'adult' || kids[person.id]) ? 'guardian' : null,
             isUnplaced ? 'unplaced' : null,
           ].filter(Boolean).join(' '),
@@ -68,7 +69,7 @@ const PeopleController = {
     if (!person) return render_('errors/not_found', { title: t_('errors.notFound') });
 
     const links = Guardianship.all();
-    const hidden = isFull ? ['name', 'address_id', ...LDP_COLUMNS_] : ['name', 'address_id', ...LDP_COLUMNS_, 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', 'notes'];
+    const hidden = isFull ? ['name', 'address_id', ...LDP_COLUMNS_] : ['name', 'address_id', ...LDP_COLUMNS_, 'email', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', 'notes'];
     const columns = PERSON_COLUMNS_[person.type].filter((column) => !hidden.includes(column));
     if (person.status_on) columns.splice(columns.indexOf('status') + 1, 0, 'status_on');
     const rows = recordRows_(Person, person, columns);
@@ -136,7 +137,7 @@ const PeopleController = {
 
     // Values that don't apply to this type are emptied, such as a minister's grade.
     const attributes = { type };
-    PERSON_COLUMNS_.kid.forEach((column) => {
+    new Set(Object.values(PERSON_COLUMNS_).flat()).forEach((column) => {
       attributes[column] = PERSON_COLUMNS_[type].includes(column) ? request.params[column] : null;
     });
     // The parents' form has no date of birth or status, so those stay as they are.

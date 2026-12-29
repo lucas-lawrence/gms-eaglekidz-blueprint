@@ -22,6 +22,7 @@ const Person = defineModel_('Person', {
     born_on: { type: 'date' },
     gender: { type: 'string', choices: ['female', 'male'] },
     whatsapp: { type: 'phone' },
+    email: { type: 'string', pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
     address_id: { type: 'string', references: 'Address' },
     school_id: { type: 'string', references: 'School' },
     grade: { type: 'string', choices: ['preschool', 'kindergarten', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'] },
@@ -41,6 +42,7 @@ const Person = defineModel_('Person', {
     cgt_3: { type: 'boolean' },
     status: { type: 'string', required: true, default: 'active', choices: ['active', 'graduated', 'left'] },
     status_on: { type: 'date' },
+    serving_since: { type: 'date' },
     notes: { type: 'string' },
   },
 
@@ -48,12 +50,14 @@ const Person = defineModel_('Person', {
     const errors = {};
     if (person.type === 'kid' && !person.born_on) errors.born_on = t_('problems.required');
     if (person.type !== 'adult' && !person.position) errors.position = t_('problems.required');
-    if (person.type !== 'kid' && person.class) errors.class = t_('problems.kidsOnly');
+    if (person.type === 'adult' && person.class) errors.class = t_('problems.notForAdults');
     // Only when it is new, so a kid who was saved with one before can still be corrected step by step.
     const isNewPosition = !previous || previous.position !== person.position || previous.type !== person.type;
     if (isNewPosition && !fitsPosition_(person.type, person.position)) errors.position = t_('problems.kidPositionTooHigh');
     if (person.type === 'adult' && person.position) errors.position = t_('problems.notForAdults');
     if (person.born_on > today_()) errors.born_on = t_('problems.future');
+    if (person.serving_since > today_()) errors.serving_since = t_('problems.future');
+    else if (person.serving_since && person.born_on && person.serving_since < person.born_on) errors.serving_since = t_('problems.beforeBirth');
 
     const { water_baptised_on: baptisedOn } = person;
     if (baptisedOn && !person.water_baptised) errors.water_baptised_on = t_('problems.notBaptised');

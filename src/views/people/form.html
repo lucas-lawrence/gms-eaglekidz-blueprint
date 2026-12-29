@@ -27,6 +27,9 @@ const chosenPosition = positions.some(({ value }) => value === position) ? posit
       <? } ?>
       <?!= field_({ name: 'gender', label: t_('columns.gender'), type: 'select', value: record.gender, options: choicesFor_(Person, 'gender') }) ?>
       <?!= field_({ name: 'whatsapp', label: t_('columns.whatsapp'), type: 'phone', value: record.whatsapp }) ?>
+      <? if (type === 'minister') { ?>
+      <?!= field_({ name: 'email', label: t_('columns.email'), type: 'email', value: record.email }) ?>
+      <? } ?>
     </div>
   </section>
   <section class="card form" aria-labelledby="section-address">
@@ -55,6 +58,10 @@ const chosenPosition = positions.some(({ value }) => value === position) ? posit
   <section class="card form" aria-labelledby="section-church">
     <h2 id="section-church"><?= t_('people.sections.church') ?></h2>
     <div class="form-grid">
+      <? if (type === 'minister') { ?>
+      <?!= field_({ name: 'class', label: t_('columns.class'), type: 'select', value: record.class, options: choicesFor_(Person, 'class'), hint: t_('people.servesHint') }) ?>
+      <?!= field_({ name: 'serving_since', label: t_('columns.serving_since'), type: 'date', value: record.serving_since }) ?>
+      <? } ?>
       <?!= field_({ name: 'position', label: t_('columns.position'), type: 'select', value: chosenPosition, required: true, options: positions }) ?>
       <? if (groups) { ?>
       <?!= field_({ name: 'group_id', label: t_('groups.one'), type: 'select', required: needsGroup, options: groups, hint: t_(groups.length ? 'people.groupHint' : 'people.noGroups') }) ?>

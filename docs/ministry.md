@@ -72,7 +72,11 @@ Following the same pattern, a Team Leader follows up their Coaches, and the Past
 - A CG can meet online.
 - The **follow-up ratio** is how many Members and Simpatisan there are for each Sponsor or Sponsor-to-be, such as 1 : 3.
 
-## Kids' classes
+## Ministers who stop serving
+
+Keep them in the app and set their status to **Left**. The app saves the date, and their courses, NIJ and past CGs stay. They no longer count as active, and can be set back to Active if they return.
+
+## Classes
 
 A kid's class normally follows their school grade, or their age before school. There are exceptions, so a class **never changes by itself**. A leader moves the kid up when they are ready.
 
@@ -84,6 +88,8 @@ A kid's class normally follows their school grade, or their age before school. T
 | Voltage | Grade 4 to 7 |
 
 Classes and positions are separate. A kid in Voltage can be a Simpatisan or a CG Leader.
+
+A minister usually serves in one class too. They can still join, lead or coach a CG of another class.
 
 ### Graduating
 

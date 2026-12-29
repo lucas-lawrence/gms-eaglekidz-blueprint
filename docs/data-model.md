@@ -50,9 +50,11 @@ erDiagram
 | Date of birth | Required for kids, because several rules depend on it |
 | Gender | |
 | WhatsApp number | Optional, because young kids may not have one. Required for a main guardian. |
+| Email | Only for ministers, and optional. It isn't used to sign in. |
+| In Eaglekidz since | Only for ministers, and optional |
 | Address | Points to `Address` |
 | School, grade | Optional. The school points to `School`, so kids from the same one can be found. |
-| Class | Little Eagle to Voltage. Suggested from the grade for a new kid, then only changed by a leader. |
+| Class | Little Eagle to Voltage. For a kid, it is suggested from the grade when they are added, then only changed by a leader. For a minister, it is the class they serve in, and optional. |
 | Position | From Simpatisan to Pastor |
 | NIJ | Text, can't repeat, and empty until they receive it |
 | Water baptised, and the date | The date is optional |
@@ -76,7 +78,7 @@ erDiagram
 
 - **One model for everyone.** A kid can lead a CG or coach, and may become a minister later. A minister can also be a parent. Each person has one record, so a phone number is corrected in one place.
 - **A guardian is a person linked to a kid.** The relationship is on the link, because someone can be one kid's mother and another kid's aunt. A parent who isn't a minister only needs a name and a WhatsApp number.
-- **Lists show kids and ministers first.** Other adults come last in the People list, and never count as members. The list can show one class, ministers, or parents and guardians. A minister who is a parent is in both.
+- **Lists show kids and ministers first.** Other adults come last in the People list, and never count as members. The list can show the kids of one class, ministers, or parents and guardians. A minister who is a parent is in both.
 - **Memberships have dates.** When a kid moves or a leader changes, the app ends the old row and starts a new one. Nothing is overwritten, so past groups and leaders stay visible.
 - **A school is typed by name.** The app finds the one that is already there, even with other capitals or punctuation, and adds it if it is new. In Singapore it suggests the official names. See [Countries](guides/countries.md). Two entries for the same school can be merged.
 - **Guardians and addresses are shared.** Siblings link to the same ones. A CG that meets at a kid's home points to the same address, so it is corrected in one place.

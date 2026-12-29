@@ -21,7 +21,7 @@ Pastor → Team Leader → Coach → CG Leader → Connect Group → kids
 
 - **Connect Groups (CGs):** every kid belongs to one. A kid or a minister leads it, sometimes with a minister as tandem.
 - **Positions:** Simpatisan, Member, Sponsor-to-be, Sponsor, CG Leader, Coach, Team Leader and Pastor. Some need courses, attendance or a membership ID (NIJ). Smaller churches can skip a layer.
-- **Classes:** Little Eagle, Allstars, Super Trooper and Voltage, usually by school grade.
+- **Classes:** Little Eagle, Allstars, Super Trooper and Voltage, usually by school grade. A minister can have the class they serve in.
 
 Read [How Eaglekidz is organised](docs/ministry.md) for the full rules, and the [planned data model](docs/data-model.md) for how the app will store them.
 
@@ -67,6 +67,10 @@ This needs a clone, as in [Set up your own copy](#set-up-your-own-copy). A repos
 
 Your two files stay as they are. If the update changed a model, also run `setupDatabase` in the script editor. Then [release it](docs/guides/releasing.md), so that everyone gets it.
 
+## Bring in your ministers
+
+If your ministers are already in a spreadsheet, an admin can add them all at once: open **People → Import ministers**, then copy the rows with their headings and paste them. The app shows what it will add and what to correct first, and nothing is saved until you confirm. Anyone who is already in the app is skipped.
+
 ## Built with
 
 Google Apps Script, with a Google Sheet as the database. It was made from [appscript-webapp-template](https://github.com/lucas-lawrence/appscript-webapp-template).
@@ -75,6 +79,7 @@ Google Apps Script, with a Google Sheet as the database. It was made from [appsc
 
 - [How the ministry is organised](#how-the-ministry-is-organised)
 - [One copy for each local GMS](#one-copy-for-each-local-gms)
+- [Bring in your ministers](#bring-in-your-ministers)
 - [How it works](#how-it-works)
 - [Prerequisites](#prerequisites)
 - [Set up your own copy](#set-up-your-own-copy)
