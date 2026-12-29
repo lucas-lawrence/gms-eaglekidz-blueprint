@@ -148,14 +148,21 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
 
     /** Removes the row. Refuses if another record still points to it. */
     delete(id) {
+      model.deleteAll([id]);
+    },
+
+    /** Removes several rows in one go. They may point to each other. */
+    deleteAll(ids) {
+      if (!ids.length) return;
       withLock_(() => {
         const { sheet, rows } = readTableToWrite_(model);
-        const row = findRow_(model, rows, id);
+        const removing = new Set(ids);
+        const numbers = Array.from(removing, (id) => findRow_(model, rows, id).rowNumber).sort((a, b) => b - a);
 
         Object.values(MODELS_).forEach((child) => {
           Object.entries(child.columns).forEach(([column, options]) => {
             if (options.references !== name || !findTab_(child.table)) return;
-            if (child.where({ [column]: id }).length) {
+            if (child.all().some((other) => removing.has(other[column]) && !(child === model && removing.has(other.id)))) {
               const error = namedError_('RecordInUse', `This ${name} is still used in "${child.table}".`);
               throw Object.assign(error, { table: child.table });
             }
@@ -164,8 +171,14 @@ function defineModel_(name, { columns = {}, belongsTo = [], table = tableName_(n
 
         forgetTables_(table);
         // Sheets refuses to delete the last row below the header.
-        if (sheet.getMaxRows() <= 2) sheet.insertRowAfter(sheet.getMaxRows());
-        sheet.deleteRow(row.rowNumber);
+        if (sheet.getMaxRows() - numbers.length < 2) sheet.insertRowAfter(sheet.getMaxRows());
+        // From the bottom up, so the other row numbers stay right. Rows next to each other go together.
+        while (numbers.length) {
+          const last = numbers.shift();
+          let first = last;
+          while (numbers[0] === first - 1) first = numbers.shift();
+          sheet.deleteRows(first, last - first + 1);
+        }
       });
     },
   };

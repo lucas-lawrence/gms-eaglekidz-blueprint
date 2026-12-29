@@ -96,10 +96,11 @@ const Task = defineModel_('Task', {
 | `User.update(id, { name })` | Checks and changes only those columns |
 | `User.updateAll([[id, { name }], ...])` | Changes several records in one go |
 | `User.delete(id)` | Removes the row, unless another record still points to it |
+| `User.deleteAll([id, ...])` | Removes several rows in one go. They may point to each other |
 
 A page reads each tab only once and remembers it until something is saved there. Calls such as `find` are therefore quick after the first one, but the app still goes through every row, so look records up in an object inside a long loop.
 
-Use `createAll` and `updateAll` instead of saving inside a loop. The app then reads and writes the tab once, not once for every record.
+Use `createAll`, `updateAll` and `deleteAll` instead of saving inside a loop. The app then reads the tab once, not once for every record.
 
 If a value is invalid, `create` and `update` save nothing and throw a `ValidationError`. Its `errors` property lists the problem for each column.
 
