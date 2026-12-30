@@ -86,6 +86,7 @@
     <? /* Only the scripts this page needs. The date picker also uses the dropdown. */ ?>
     <?!= /<select|data-date-picker/.test(content) ? renderTemplate_('components/select') : '' ?>
     <?!= content.includes('data-date-picker') ? renderTemplate_('components/date_picker') : '' ?>
+    <?!= content.includes('data-suggestions="') ? renderTemplate_('components/suggestions') : '' ?>
     <?!= content.includes('data-phone') ? renderTemplate_('components/phone') : '' ?>
     <?!= renderTemplate_('components/form') ?>
     <?!= content.includes('<table') ? renderTemplate_('components/table_filters') + renderTemplate_('components/table') : '' ?>

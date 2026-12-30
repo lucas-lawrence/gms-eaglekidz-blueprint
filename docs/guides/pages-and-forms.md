@@ -75,7 +75,7 @@ Print fields with `field_()` so every form looks and behaves the same:
 | `type` | `text` (default), `email`, `phone`, `number`, `textarea`, `select`, `toggle`, `date` or `datetime` |
 | `value` | The current value. You can pass a value from a `date` or `datetime` column as it is. |
 | `options` | Choices for a `select`: `[{ value: 'a', label: 'Option A' }]` |
-| `suggestions` | For `text`: a list to pick from while typing, such as `['North', 'South']`. Other text is still allowed. |
+| `suggestions` | For `text`: a list to pick from while typing, such as `['North', 'South']`. Other text is still allowed. The list has the theme's style. |
 | `hint`, `error` | Text shown under the field |
 | `required` | Fields that are not required are marked "Optional" |
 | `wide` | Uses the full width of the form |

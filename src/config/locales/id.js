@@ -146,6 +146,7 @@ const TEXT_ID = {
     add: 'Tambah pengguna',
     addSeveral: 'Tambah pengguna',
     severalIntro: 'Ketik atau tempel emailnya dan pilih peran untuk masing-masing. Email yang ada di Jemaat dihubungkan dengan orangnya.',
+    emailPlaceholder: 'Nama atau email',
     addRow: 'Tambah baris',
     removeRow: 'Hapus baris ini',
     removeNamed: 'Hapus {email}',

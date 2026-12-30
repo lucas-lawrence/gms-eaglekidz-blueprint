@@ -3,7 +3,6 @@
   <p class="muted"><?= t_('users.severalIntro') ?></p>
 </div>
 <form class="card form" id="add-users" data-form="users/save-several">
-  <datalist id="people-emails"></datalist>
   <div class="user-rows" data-lookup="<?= JSON.stringify(lookup) ?>" data-roles="<?= JSON.stringify(roles) ?>" data-role="<?= role ?>"></div>
   <div class="row"><button class="button" type="button" data-more><?!= icon_('plus') ?><?= t_('users.addRow') ?></button></div>
   <p class="muted"><?= t_(usesEmailCode_() ? 'users.codeIntro' : 'users.googleIntro') ?></p>
@@ -12,11 +11,14 @@
     <a class="button" href="<?= urlFor_('users') ?>"><?= t_('common.cancel') ?></a>
   </div>
 </form>
+<? /* Here and not in the layout, because the script below uses them at once. */ ?>
+<?!= renderTemplate_('components/select') + renderTemplate_('components/suggestions') ?>
 <script>
   /* One row for each user. An email from People shows whose it is before anything is saved. */
   (function () {
     const TEXT = <?!= textJson_('users') ?>;
     const LABELS = <?!= JSON.stringify({ email: t_('columns.email'), role: t_('columns.role') }) ?>;
+    const CHEVRON = <?!= JSON.stringify(icon_('chevronDown')) ?>;
     const REMOVE_ICON = <?!= JSON.stringify(icon_('close')) ?>;
     const form = document.getElementById('add-users');
     const box = form.querySelector('.user-rows');
@@ -27,8 +29,13 @@
     const roleIn = (row) => row.querySelector('select');
     let count = 0;
 
-    document.getElementById('people-emails').append(...Object.entries(lookup)
-      .filter(([, { state }]) => state === 'person').map(([value, { name }]) => make('option', { value, label: name })));
+    const people = Object.entries(lookup).filter(([, { state }]) => state === 'person')
+      .map(([value, { name }]) => ({ value, label: name })).sort((a, b) => a.label.localeCompare(b.label));
+    /* People who are in another row are left out. */
+    const peopleFor = (input) => {
+      const taken = new Set(emails().filter((other) => other !== input).map((other) => other.value.trim().toLowerCase()));
+      return people.filter(({ value }) => !taken.has(value));
+    };
 
     function describe(value) {
       const email = value.trim().toLowerCase();
@@ -46,25 +53,27 @@
         field.dataset.field = control.name;
         field.dataset.label = LABELS[key];
         control.id = `user-${key}-${number}`;
-        field.append(make('label', { textContent: LABELS[key], htmlFor: control.id }));
+        field.append(make('label', { id: `${control.id}-label`, textContent: LABELS[key], htmlFor: control.id }));
         return field;
       };
 
-      const input = make('input', { type: 'email', name: `email:${number}`, className: 'control', autocomplete: 'off' });
-      input.setAttribute('list', 'people-emails');
+      const input = make('input', { type: 'email', name: `email:${number}`, className: 'control', placeholder: TEXT.emailPlaceholder });
       input.setAttribute('aria-describedby', `user-match-${number}`);
       const person = make('input', { type: 'hidden', name: `person:${number}` });
       const match = make('span', { className: 'hint', id: `user-match-${number}` });
       match.setAttribute('role', 'status');
       const email = fieldOf('email', input);
-      email.append(input, person, match);
+      const suggest = make('div', { className: 'suggest' });
+      suggest.append(input);
+      email.append(suggest, person, match);
+      setUpSuggestions(suggest, () => peopleFor(input)); /* Before the listeners below, so it gets Enter first. */
 
       const select = make('select', { name: `role:${number}`, className: 'control' });
       select.append(...roles.map(({ value, label }) => new Option(label, value, false, value === role)));
-      const plain = make('div', { className: 'plain-select' });
-      plain.append(select);
+      const dropdown = make('div', { className: 'select', innerHTML: CHEVRON });
+      dropdown.prepend(select);
       const chosen = fieldOf('role', select);
-      chosen.append(plain);
+      chosen.append(dropdown);
 
       const remove = make('button', { type: 'button', className: 'icon-button', innerHTML: REMOVE_ICON, title: TEXT.removeRow });
       remove.addEventListener('click', () => {
@@ -89,13 +98,14 @@
       });
       /* Enter goes on to the next row, so nobody gets access before the list is finished. */
       input.addEventListener('keydown', (event) => {
-        if (event.key !== 'Enter') return;
+        if (event.key !== 'Enter' || event.defaultPrevented) return; /* Enter also picks a suggestion. */
         event.preventDefault();
         (row.nextElementSibling || addRow(select.value)).querySelector('input').focus();
       });
 
       row.append(email, chosen, remove);
       box.append(row);
+      setUpSelect(dropdown);
       show();
       return row;
     }
@@ -108,7 +118,9 @@
       pasted.forEach((value, index) => {
         const input = targets[index] || addRow(role).querySelector('input');
         input.value = value;
-        roleIn(input.closest('.user-row')).value = role;
+        const select = roleIn(input.closest('.user-row'));
+        select.value = role;
+        select.dispatchEvent(new Event('change'));
         input.dispatchEvent(new Event('input'));
       });
     }

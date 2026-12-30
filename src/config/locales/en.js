@@ -151,6 +151,7 @@ const TEXT_EN = {
     add: 'Add user',
     addSeveral: 'Add users',
     severalIntro: 'Type or paste their emails and choose a role for each. An email that is in People is linked to that person.',
+    emailPlaceholder: 'Name or email',
     addRow: 'Add a row',
     removeRow: 'Remove this row',
     removeNamed: 'Remove {email}',

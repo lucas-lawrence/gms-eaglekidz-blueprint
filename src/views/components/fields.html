@@ -40,8 +40,9 @@
     <span class="visually-hidden" role="status" data-phone-country></span>
   </div>
   <? } else if (type !== 'toggle') { ?>
-  <input class="control" type="<?= type ?>" <? if (type === 'number') { ?>step="any"<? } ?> <? if (autocomplete) { ?>autocomplete="<?= autocomplete ?>"<? } ?> <? if (inputmode) { ?>inputmode="<?= inputmode ?>"<? } ?> <? if (suggestions.length) { ?>list="<?= id ?>-list"<? } ?> id="<?= id ?>" name="<?= name ?>" value="<?= value ?>" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>>
-  <? if (suggestions.length) { ?><datalist id="<?= id ?>-list" data-suggestions="<?= suggestions.join('\n') ?>"></datalist><? } ?>
+  <? if (suggestions.length) { ?><div class="suggest" data-suggestions="<?= suggestions.join('\n') ?>"><? } ?>
+  <input class="control" type="<?= type ?>" <? if (type === 'number') { ?>step="any"<? } ?> <? if (autocomplete) { ?>autocomplete="<?= autocomplete ?>"<? } ?> <? if (inputmode) { ?>inputmode="<?= inputmode ?>"<? } ?> id="<?= id ?>" name="<?= name ?>" value="<?= value ?>" aria-describedby="<?= describedBy ?>" aria-invalid="<?= Boolean(error) ?>" <? if (required) { ?>required<? } ?>>
+  <? if (suggestions.length) { ?></div><? } ?>
   <? } ?>
 
   <? if (hint) { ?><span class="hint" id="<?= id ?>-hint"><?= hint ?></span><? } ?>

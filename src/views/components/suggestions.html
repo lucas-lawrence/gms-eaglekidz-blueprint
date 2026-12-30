@@ -1,0 +1,161 @@
+<!--
+  Suggestions under a text field in the theme's style, instead of the list the
+  browser draws. People can pick one or keep what they typed.
+-->
+<script>
+  /* The field is the input inside `root`. `getItems` returns the suggestions as
+     [{ value, label }]. A label is optional, and is searched too. */
+  function setUpSuggestions(root, getItems) {
+    const STEP = 100; /* A list can have more than a thousand, so the rest is added while scrolling. */
+    const input = root.querySelector('input');
+    const list = document.createElement('div');
+    list.id = `suggestions-${(setUpSuggestions.count = (setUpSuggestions.count || 0) + 1)}`;
+    list.className = 'select-list';
+    list.hidden = true;
+    list.setAttribute('role', 'listbox');
+    const label = input.labels[0];
+    if (label) list.setAttribute('aria-label', label.firstChild.textContent.trim());
+
+    input.autocomplete = 'off';
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-controls', list.id);
+
+    let found = [];
+    let active = -1; /* The suggestion the keyboard or pointer is on. */
+    let isChoosing = false;
+
+    /* Those that start with the text come first. Text that is a whole suggestion shows them all, to pick another. */
+    function search() {
+      const items = getItems();
+      const typed = input.value.trim().toLowerCase();
+      if (!typed || items.some(({ value }) => value.toLowerCase() === typed)) return items;
+      const places = items.map((item) => [item, [item.label || '', item.value].map((text) => text.toLowerCase().indexOf(typed))]);
+      const starts = places.filter(([, at]) => at.includes(0));
+      const contains = places.filter(([, at]) => !at.includes(0) && at.some((place) => place > 0));
+      return [...starts, ...contains].map(([item]) => item);
+    }
+
+    function addItems() {
+      const typed = input.value.trim().toLowerCase();
+      const from = list.children.length;
+      list.append(...found.slice(from, from + STEP).map(({ value, label: name }, offset) => {
+        const index = from + offset;
+        const item = document.createElement('div');
+        item.id = `${list.id}-${index}`;
+        item.className = 'select-option';
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', value.toLowerCase() === typed);
+        item.append(name || value);
+        if (name) {
+          item.classList.add('with-detail');
+          const detail = document.createElement('span');
+          detail.textContent = value;
+          item.append(' ', detail);
+        }
+        item.addEventListener('click', () => choose(index));
+        item.addEventListener('pointermove', () => {
+          delete list.dataset.keyboard;
+          if (index !== active) highlight(index);
+        });
+        return item;
+      }));
+    }
+
+    function highlight(index) {
+      if (list.children[active]) delete list.children[active].dataset.active;
+      active = index;
+      const item = list.children[active];
+      if (!item) {
+        input.removeAttribute('aria-activedescendant');
+        return;
+      }
+      item.dataset.active = '';
+      input.setAttribute('aria-activedescendant', item.id);
+    }
+
+    function moveTo(index) {
+      if (index >= list.children.length) addItems();
+      list.dataset.keyboard = '';
+      highlight(Math.max(0, Math.min(list.children.length - 1, index)));
+      /* Scrolls inside the list only, so the page stays still. */
+      const { offsetTop: top, offsetHeight: height } = list.children[active];
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (top + height > list.scrollTop + list.clientHeight) list.scrollTop = top + height - list.clientHeight;
+    }
+
+    function open() {
+      found = search();
+      list.replaceChildren();
+      highlight(-1);
+      if (!found.length || input.disabled || input.readOnly) {
+        close();
+        return;
+      }
+      addItems();
+      list.hidden = false;
+      list.scrollTop = 0;
+      input.setAttribute('aria-expanded', 'true');
+      /* Open upwards when there is more room above. */
+      const box = input.getBoundingClientRect();
+      const below = window.innerHeight - box.bottom;
+      list.classList.toggle('above', below < list.offsetHeight + 16 && box.top > below);
+    }
+
+    function close() {
+      list.hidden = true;
+      delete list.dataset.keyboard;
+      highlight(-1);
+      input.setAttribute('aria-expanded', 'false');
+    }
+
+    function choose(index) {
+      input.value = found[index].value;
+      close();
+      isChoosing = true;
+      ['input', 'change'].forEach((type) => input.dispatchEvent(new Event(type, { bubbles: true })));
+      isChoosing = false;
+    }
+
+    /* Only for typing. A script that fills the field in doesn't open the list. */
+    input.addEventListener('input', () => {
+      if (!isChoosing && document.activeElement === input) open();
+    });
+    input.addEventListener('click', () => {
+      if (list.hidden) open();
+    });
+    input.addEventListener('blur', close);
+    input.addEventListener('keydown', (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+      const { key } = event;
+      const isOpen = !list.hidden;
+      if (key === 'ArrowDown' || key === 'ArrowUp') {
+        if (!isOpen) open();
+        if (list.hidden) return;
+        moveTo(active + (key === 'ArrowDown' ? 1 : -1));
+      } else if (key === 'Enter' && isOpen && active >= 0) {
+        choose(active);
+      } else if (key === 'Escape' && isOpen) {
+        event.stopPropagation();
+        close();
+      } else {
+        if (key === 'Enter') close();
+        return;
+      }
+      event.preventDefault();
+    });
+
+    list.addEventListener('mousedown', (event) => event.preventDefault()); /* Keeps focus in the field. */
+    list.addEventListener('scroll', () => {
+      if (list.scrollTop + list.clientHeight > list.scrollHeight - 200) addItems();
+    });
+    root.append(list);
+  }
+
+  /* Suggestions from field_() come as one text, because separate elements would make the page slow to build. */
+  document.querySelectorAll('[data-suggestions]').forEach((root) => {
+    const items = root.dataset.suggestions.split('\n').map((value) => ({ value }));
+    setUpSuggestions(root, () => items);
+  });
+</script>
