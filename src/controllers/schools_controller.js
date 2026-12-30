@@ -18,14 +18,14 @@ const SchoolsController = {
   },
 
   add() {
-    return render_('schools/form', { title: t_('schools.add'), record: {}, others: [] });
+    return render_('schools/form', { title: t_('schools.add'), record: {}, others: [], names: unusedSchoolNames_() });
   },
 
   edit(request) {
     const school = School.find(request.params.id);
     if (!school) return render_('errors/not_found', { title: t_('errors.notFound') });
     const others = School.all().filter(({ id }) => id !== school.id).sort(byName_).map(({ id, name }) => ({ value: id, label: name }));
-    return render_('schools/form', { title: t_('schools.edit'), record: school, others });
+    return render_('schools/form', { title: t_('schools.edit'), record: school, others, names: unusedSchoolNames_() });
   },
 
   save(request) {

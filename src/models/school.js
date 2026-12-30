@@ -28,9 +28,13 @@ function officialSchoolName_(name) {
 
 /** Names to suggest: the schools in the app, then the official ones that aren't in it yet. */
 function schoolSuggestions_() {
-  const names = School.all().map(({ name }) => name);
-  const keys = new Set(names.map(nameKey_));
-  return [...names, ...officialSchools_().filter((name) => !keys.has(nameKey_(name)))].sort((a, b) => a.localeCompare(b));
+  return [...School.all().map(({ name }) => name), ...unusedSchoolNames_()].sort((a, b) => a.localeCompare(b));
+}
+
+/** Official names that aren't in the app yet. */
+function unusedSchoolNames_() {
+  const keys = new Set(School.all().map(({ name }) => nameKey_(name)));
+  return officialSchools_().filter((name) => !keys.has(nameKey_(name)));
 }
 
 function findSchool_(name) {

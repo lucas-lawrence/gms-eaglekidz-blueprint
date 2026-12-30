@@ -83,8 +83,9 @@ function readGrade_(cell) {
 
 /**
  * The name to use for a school: one that is in the app or on the official list if
- * it is clearly the same, even with a word left out or one letter wrong. Otherwise
- * as it was typed, or '' if it says they have none.
+ * it is clearly the same, even with a word left out or one letter wrong. The grade
+ * tells "St. Hilda" in Secondary 1 from the primary school. Otherwise as it was
+ * typed, or '' if it says they have none.
  */
 function readSchoolName_(cell, grade) {
   if (/^(home ?school(ed|ing)?|awaiting.*|waiting.*|not yet.*|tbc|tba)$/i.test(cell)) return '';
@@ -94,7 +95,8 @@ function readSchoolName_(cell, grade) {
   // "Example School, moving soon" is Example School.
   for (const text of new Set([cell, cell.split(',')[0].trim()])) {
     const key = nameKey_(text.replace(/\bsec\b/gi, 'secondary').replace(/\bpri\b/gi, 'primary'));
-    const tries = [key, `${key}school`, ...(level ? [`${key}${level}school`] : [])];
+    // People leave out the 's of a name such as St. Hilda's.
+    const tries = [key, `${key}s`].flatMap((name) => [name, `${name}school`, ...(level ? [`${name}${level}school`] : [])]);
     for (const names of lists) {
       const exact = tries.find((name) => names.has(name));
       if (exact) return names.get(exact);
