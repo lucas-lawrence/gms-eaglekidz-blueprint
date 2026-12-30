@@ -61,10 +61,12 @@ function readImportPhone_(cell) {
 function readGrade_(cell) {
   const text = cell.toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim();
   const number = (pattern) => Number((text.match(pattern) || [])[1] || 0);
-  const kindergarten = text.match(/^(?:k|kindergarten|tk) ?([12ab])\b/);
+  const kindergarten = text.match(/^(?:k|kindergarten|tk) ?([123ab])\b/);
   if (kindergarten) return `kindergarten_${{ a: 1, b: 2 }[kindergarten[1]] || kindergarten[1]}`;
   if (/^(kindergarten|tk)\b/.test(text)) return 'kindergarten';
-  if (/^(pre ?school|pre ?nursery|nursery|playgroup|pg|paud|kb|n ?[12]\b)/.test(text)) return 'preschool';
+  const nursery = text.match(/^(?:n|nursery) ?([12])\b/);
+  if (nursery) return `nursery_${nursery[1]}`;
+  if (/^(pre ?school|pre ?nursery|nursery|playgroup|pg|paud|kb)/.test(text)) return 'preschool';
   const junior = number(/^smp ?(\d)\b/);
   const senior = number(/^sma ?(\d{1,2})\b/);
   const grade = number(/^(?:primary|pri|p|sd) ?([1-6])\b/)

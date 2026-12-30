@@ -160,12 +160,13 @@ function readKid_(attributes, cells, problems, checks, gradeDay, params) {
   // Kids stay in the last class until a leader graduates them.
   if (!cells.class && today) attributes.class = usualClass_(today) || Person.columns.class.choices[Person.columns.class.choices.length - 1];
 
-  const usualAge = { preschool: 0, kindergarten: 0, kindergarten_1: 5, kindergarten_2: 6 }[grade] || Number(grade) + 6;
+  const usualAge = { preschool: 0, nursery_1: 3, nursery_2: 4, kindergarten: 0, kindergarten_1: 5, kindergarten_2: 6, kindergarten_3: 6 }[grade] || Number(grade) + 6;
   if (attributes.born_on && usualAge) {
     const age = Number(gradeDay.slice(0, 4)) - Number(attributes.born_on.slice(0, 4));
-    const text = t_('imports.age', { grade: choiceLabel_('grade', grade), date: display_('date', attributes.born_on) });
-    if (age < 3) problems.born_on = text;
-    else if (Math.abs(age - usualAge) > 1) checks.push(text);
+    const values = { grade: choiceLabel_('grade', grade), date: display_('date', attributes.born_on) };
+    // Too young for any school, so it is the birthday that is wrong, often its year.
+    if (age < Math.min(usualAge - 1, 3)) problems.born_on = t_('imports.tooYoung', values);
+    else if (Math.abs(age - usualAge) > 1) checks.push(t_('imports.age', values));
   }
 
   const usual = Guardianship.columns.relationship.choices.includes(params.relationship) ? params.relationship : 'parent';

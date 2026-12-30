@@ -90,7 +90,7 @@ erDiagram
 - **Ministries are a list, not a column.** Each local church can change its own, and one person can be in several. Leaving a ministry removes the row, so past ones are not kept.
 - **The app suggests, a leader decides.** When someone meets every requirement, the app shows that they are ready for the next position. It never changes the position by itself.
 
-- **Grades are counted, not changed.** The app adds the school years that have started since the day the grade was right. Nothing in the Sheet changes in January, so no grade can move up twice or be forgotten. Pre-school lasts several years, so it stays until someone changes it.
+- **Grades are counted, not changed.** The app adds the school years that have started since the day the grade was right. Nothing in the Sheet changes in January, so no grade can move up twice or be forgotten. Nursery 1 leads to Nursery 2, Kindergarten 1, Kindergarten 2 and Primary 1. Kindergarten 3 also leads to Primary 1. Pre-school lasts several years, so it stays until someone changes it.
 - **A class doesn't follow the grade.** When the grade moves up, the kid shows as ready to graduate, and a leader decides.
 
 ## Rules the app must check
@@ -170,6 +170,6 @@ For a shared account, the app can't tell who made a change. Each one should have
 6. The LDP section, with the MSJ and CGT courses and `Ministry` (built)
 7. Later, if needed: the position rules. `Meeting` and `Attendance` are not needed for now, so the rule of 8 CG meetings waits for them.
 8. A dashboard on the home page (first version built), based on the dashboard of the first blueprint. It has the people by position, the follow-up ratio, who can take MSJ 1 or CGT 1, become a Sponsor or be baptised, what to follow up, and birthdays. It can show one CG, Coach ("Coach Kim") or Team Leader ("TL Kim"), and a Team Leader's view has the CGs of every Coach under them. These titles are only used here, not on the People pages. It also shows which CGs are healthy, because they started or multiplied less than 2 years ago (`multiplyWithinMonths` in `src/config/church.js`), and which have 10 people or more and may be ready to multiply (`multiplyAtPeople`).
-9. Later: moving every kid's grade up each school year, and position history
+9. Later: position history
 
 `Attendance` will grow fastest. 500 kids at 50 meetings a year is up to 25,000 rows a year, and the app reads a whole tab at a time, so its speed has to be tested with a few years of made-up data.
