@@ -68,7 +68,9 @@ function dashboard_(params) {
     healthy: rows.filter(({ health }) => health.status === 'healthy').length,
     nextSteps: isCoach || rows.some(({ id }) => canSeeNextSteps_(id)) ? nextSteps_([...kids, ...waiting], rows) : null,
     followUps: isCoach ? followUps_({ rows, kids, waiting }) : null,
-    birthdays: birthdays_(uniqueById_([...rows.flatMap((row) => row.everyone), ...waiting]).filter(({ id }) => canSeePerson_(id))),
+    // An admin sees everyone, so ministers without a CG are not forgotten.
+    birthdays: birthdays_(isAdmin && !isNarrowed ? everyone
+      : uniqueById_([...rows.flatMap((row) => row.everyone), ...waiting]).filter(({ id }) => canSeePerson_(id))),
   };
 }
 
@@ -163,7 +165,7 @@ function followUps_({ rows, kids, waiting }) {
 function birthdays_(people) {
   const today = today_();
   return people
-    .filter(({ born_on, status }) => born_on && status === 'active')
+    .filter(({ type, born_on, status }) => type !== 'adult' && born_on && status === 'active')
     .map(({ id, name, type, born_on }) => {
       const date = nextBirthday_(born_on, today);
       return { id, name, date, isKid: type === 'kid', age: Number(date.slice(0, 4)) - Number(born_on.slice(0, 4)) };
