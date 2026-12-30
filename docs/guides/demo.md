@@ -22,7 +22,9 @@ The link at the top of the [README](../../README.md) opens a public demo. Anyone
 node scripts/release-demo.js "What changed"
 ```
 
-It uploads a copy of the code with the demo switched on, updates the link in the README, and uploads the normal app again. The test link that ends in `/dev` shows the demo for those few seconds, so don't save anything there meanwhile.
+**If a model has a new column or tab since the last demo, first run `clasp push` and then `setupDatabase` in the script editor.** Otherwise the demo says "Setup needed". Open the demo afterwards to check it.
+
+The script uploads a copy of the code with the demo switched on, updates the link in the README, and uploads the normal app again. The test link that ends in `/dev` shows the demo for those few seconds, so don't save anything there meanwhile.
 
 Don't use `clasp update-deployment` for this link. That would release the normal app, with its sign-in page.
 

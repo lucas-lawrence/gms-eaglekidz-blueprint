@@ -7,7 +7,7 @@ The database app for Eaglekidz, the children's ministry of GMS Church. It keeps 
 <a href="https://script.google.com/macros/s/AKfycbybQlwwUuAElgY4UjdRLsI75FrbNk3zcMd8OWnZqNLu2GzGOSeqdpJtRGPcKnUVC1vi/exec">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/demo/dashboard-dark.png">
-    <img src="docs/demo/dashboard-light.png" alt="The dashboard with example data: 44 people in CGs, a follow-up ratio of 1 to 4, 4 of 6 CGs healthy, the people by position, and who is ready for the next step.">
+    <img src="docs/demo/dashboard-light.png" alt="The dashboard with example data: 44 people in CGs, 3 kids without a CG, a follow-up ratio of 1 to 4, 4 of 6 CGs healthy, the people by position, and the next birthdays.">
   </picture>
 </a>
 
