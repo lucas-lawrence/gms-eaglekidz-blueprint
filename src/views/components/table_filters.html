@@ -202,6 +202,7 @@
 
     return {
       matches: (row) => filters.every(({ column, values, not }) => !values.size || column.valuesIn(row).some((value) => values.has(value)) !== not),
+      picks: (value) => filters.some(({ values, not }) => !not && values.has(value)),
       isOn: () => filters.some(({ values }) => values.size > 0),
       clear() {
         close();

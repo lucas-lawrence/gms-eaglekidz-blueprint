@@ -61,7 +61,7 @@ erDiagram
 | Holy Spirit baptised | Yes or no |
 | MSJ 1 to 4, CGT 1 to 3 | Yes or no for each course |
 | Followed up by | Points to another `Person`. For a Coach or Team Leader, this is who leads them. Not used for a CG Leader, whose CG already has a coach. |
-| Status | Active, graduated to AOG, or left, with the date it changed |
+| Status | Active, graduated to AOG, or left, with the date it changed. Someone who left can have a reason: another church, moved away, inactive or other. |
 | Notes | |
 
 ### Address

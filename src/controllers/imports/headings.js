@@ -10,7 +10,7 @@ const IMPORT_FIELDS_ = {
   minister: {
     name: ['fullname'], class: ['group'], position: [], nij: [], gender: ['sex'], born_on: ['birthdate', 'birthday', 'dob'],
     whatsapp: ['whatsapp', 'mobile', 'mobilenumber', 'phone', 'phonenumber'], email: ['emailaddress'],
-    serving_since: ['since', 'servingsince', 'ineksince'], status: [], status_on: [], notes: [],
+    serving_since: ['since', 'servingsince', 'ineksince'], status: [], status_on: [], left_reason: ['reason'], notes: [],
     courses: IMPORT_COURSES_, ministries: ['ministry', 'ministries'],
   },
   kid: {
@@ -20,7 +20,7 @@ const IMPORT_FIELDS_ = {
     whatsapp: ['whatsapp', 'mobile', 'mobilenumber', 'phone', 'phonenumber'], email: ['emailaddress'],
     area: ['areaofresidence', 'residence', 'residentialarea', 'homearea'],
     parent_name: [], parent_phone: [], mother_name: [], mother_phone: [], father_name: [], father_phone: [], relationship: [],
-    status: [], status_on: [], notes: [], courses: IMPORT_COURSES_, ministries: ['ministry', 'ministries'], timestamp: ['capwaktu'],
+    status: [], status_on: [], left_reason: ['reason'], notes: [], courses: IMPORT_COURSES_, ministries: ['ministry', 'ministries'], timestamp: ['capwaktu'],
   },
 };
 

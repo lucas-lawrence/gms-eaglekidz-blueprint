@@ -136,6 +136,7 @@ erDiagram
         boolean cgt_3
         string status "required"
         date status_on
+        string left_reason
         date serving_since
         date grade_on
         string notes

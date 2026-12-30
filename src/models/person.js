@@ -42,6 +42,7 @@ const Person = defineModel_('Person', {
     cgt_3: { type: 'boolean' },
     status: { type: 'string', required: true, default: 'active', choices: ['active', 'graduated', 'left'] },
     status_on: { type: 'date' },
+    left_reason: { type: 'string', choices: ['other_church', 'moved_away', 'inactive', 'other'] },
     serving_since: { type: 'date' },
     // The day the grade was right. Use currentGrade_ to read the grade.
     grade_on: { type: 'date' },
@@ -58,6 +59,9 @@ const Person = defineModel_('Person', {
     if (isNewPosition && !fitsPosition_(person.type, person.position)) errors.position = t_('problems.kidPositionTooHigh');
     if (person.type === 'adult' && person.position) errors.position = t_('problems.notForAdults');
     if (person.born_on > today_()) errors.born_on = t_('problems.future');
+    if (person.status_on > today_()) errors.status_on = t_('problems.future');
+    else if (person.status_on && person.born_on && person.status_on < person.born_on) errors.status_on = t_('problems.beforeBirth');
+    if (person.left_reason && person.status !== 'left') errors.left_reason = t_('problems.onlyIfLeft');
     if (person.serving_since > today_()) errors.serving_since = t_('problems.future');
     else if (person.serving_since && person.born_on && person.serving_since < person.born_on) errors.serving_since = t_('problems.beforeBirth');
 
@@ -114,7 +118,8 @@ function groupProblems_(person, previous) {
   if (coached && !hasPosition_(person, 'coach')) errors.position = t_('problems.stillCoaches', { group: groupName_(coached) });
   if (coached && person.status !== 'active') errors.status = t_('problems.stillCoaches', { group: groupName_(coached) });
 
-  const current = GroupMembership.where({ person_id: person.id }).filter((membership) => isCurrent_(membership) && groups[membership.group_id]);
+  // Someone who leaves is taken out of their CGs at the same time. See groupsToEnd_.
+  const current = person.status === 'left' ? [] : GroupMembership.where({ person_id: person.id }).filter((membership) => isCurrent_(membership) && groups[membership.group_id]);
   current.forEach(({ role, group_id }) => {
     const group = groupName_(groups[group_id]);
     if (person.status !== 'active') errors.status = t_('problems.stillInGroup', { group });

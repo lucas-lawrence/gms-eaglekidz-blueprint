@@ -72,9 +72,11 @@ Following the same pattern, a Team Leader follows up their Coaches, and the Past
 - A CG can meet online.
 - The **follow-up ratio** is how many Members and Simpatisan there are for each Sponsor or Sponsor-to-be, such as 1 : 3.
 
-## Ministers who stop serving
+## Kids and ministers who leave
 
-Keep them in the app and set their status to **Left**. The app saves the date, and their courses, NIJ and past CGs stay. They no longer count as active, and can be set back to Active if they return.
+Keep them in the app and set their status to **Left**, with the date and a reason if you know it: they moved to another church, moved to another city or country, stopped coming, or something else. They leave their CG on that date. If they are its only leader, or coach a CG, choose someone else there first.
+
+Their courses, NIJ and past CGs stay. They no longer count as active, and the People list only shows them when you search, or choose **No longer in Eaglekidz**. Set them back to Active if they return, and add them to a CG again.
 
 ## Classes
 

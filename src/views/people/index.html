@@ -11,6 +11,7 @@
 </div>
 <? const showsRegion = hasRegions_(APP.country) || people.some(({ region }) => region); ?>
 <? const showsLdp = people.some(({ isBrief }) => !isBrief); ?>
+<? const statusValues = ({ status, left_reason, isBrief }) => [choiceLabel_('status', status), isBrief ? '' : choiceLabel_('left_reason', left_reason)].filter(Boolean); ?>
 <? if (!people.length) { ?>
 <p class="message"><?= t_('people.none') ?></p>
 <? } else { ?>
@@ -28,7 +29,7 @@
       </thead>
       <tbody>
         <? people.forEach((person) => { ?>
-        <tr class="clickable <?= person.status === 'active' ? '' : 'faded' ?>" data-view="<?= person.views ?>">
+        <tr class="clickable <?= person.status === 'active' ? '' : 'faded' ?>" data-view="<?= person.views ?>" <? if (person.status !== 'active') { ?>data-apart="<?= ['away', ...statusValues(person)].join('|') ?>"<? } ?>>
           <td><a class="row-link" href="<?= urlFor_('people/show', { id: person.id }) ?>"><?= person.name ?></a></td>
           <td><?= choiceLabel_('type', person.type) ?></td>
           <td data-value="<?= Person.columns.class.choices.indexOf(person.class) ?>"><?= choiceLabel_('class', person.class) ?></td>
@@ -48,7 +49,7 @@
           <? } ?>
           <td><?= person.area || '' ?></td>
           <? if (showsRegion) { ?><td><?= choiceLabel_('region', person.region || null) ?></td><? } ?>
-          <td><? if (person.type !== 'adult') { ?><span class="badge <?= person.status === 'active' ? 'success dot' : 'dot-open' ?>"><?= choiceLabel_('status', person.status) ?></span><? } ?></td>
+          <td data-filter="<?= person.type === 'adult' ? '' : statusValues(person).join('|') ?>"><? if (person.type !== 'adult') { ?><span class="badge <?= person.status === 'active' ? 'success dot' : 'dot-open' ?>"><?= statusValues(person).join(', ') ?></span><? } ?></td>
         </tr>
         <? }); ?>
       </tbody>

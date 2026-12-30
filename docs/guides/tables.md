@@ -36,6 +36,7 @@ Use only the parts you need:
 | Column picker | `columns: true` in `tableTools_`, and `data-optional` on each heading people may hide. Their choice is not remembered. |
 | Clickable rows | `clickable` on the row and `row-link` on its main link. Other links and buttons keep their own action. |
 | Faded rows | `faded` on rows that need less attention, such as finished tasks |
+| Rows put aside | `data-apart="archived\|Done"` on rows that most people don't need, such as someone who left. They appear when someone searches, or picks one of these values as a view or a filter. |
 | Status dots | `badge dot` for a filled dot, `badge dot-open` for a hollow one |
 | Checkboxes | `<input class="checkbox" type="checkbox">` in a `check-cell` cell. One in the heading row selects every row shown. To save something for the selected rows, put the table inside a `<form data-form="...">` and give each checkbox a name, such as `task:<id>`. |
 

@@ -27,9 +27,7 @@ const chosenPosition = positions.some(({ value }) => value === position) ? posit
       <? } ?>
       <?!= field_({ name: 'gender', label: t_('columns.gender'), type: 'select', value: record.gender, options: choicesFor_(Person, 'gender') }) ?>
       <?!= field_({ name: 'whatsapp', label: t_('columns.whatsapp'), type: 'phone', value: record.whatsapp }) ?>
-      <? if (type !== 'adult') { ?>
       <?!= field_({ name: 'email', label: t_('columns.email'), type: 'email', value: record.email }) ?>
-      <? } ?>
     </div>
   </section>
   <section class="card form" aria-labelledby="section-address">
@@ -72,7 +70,21 @@ const chosenPosition = positions.some(({ value }) => value === position) ? posit
       <?!= field_({ name: 'water_baptised_on', label: t_('columns.water_baptised_on'), type: 'date', value: record.water_baptised_on }) ?>
       <?!= field_({ name: 'holy_spirit_baptised', label: t_('columns.holy_spirit_baptised'), type: 'toggle', value: record.holy_spirit_baptised }) ?>
       <?!= field_({ name: 'status', label: t_('columns.status'), type: 'select', value: record.status, required: true, options: choicesFor_(Person, 'status') }) ?>
+      <?!= field_({ name: 'status_on', label: t_('columns.status_on'), type: 'date', value: record.status === 'active' ? '' : record.status_on, hint: t_('people.statusDateHint') }) ?>
+      <?!= field_({ name: 'left_reason', label: t_('columns.left_reason'), type: 'select', value: record.left_reason, options: choicesFor_(Person, 'left_reason'), hint: t_('people.leftHint') }) ?>
     </div>
+    <script>
+      /* Only someone who isn't active any more has a date, and only someone who left has a reason. */
+      (function () {
+        const status = document.getElementById('field-status');
+        const show = () => {
+          document.querySelector('[data-field="status_on"]').hidden = status.value === 'active';
+          document.querySelector('[data-field="left_reason"]').hidden = status.value !== 'left';
+        };
+        status.addEventListener('change', show);
+        show();
+      })();
+    </script>
   </section>
   <? } ?>
   <? if (type !== 'adult') { ?>

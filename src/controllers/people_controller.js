@@ -3,9 +3,9 @@ const LDP_COLUMNS_ = ['msj_1', 'msj_2', 'msj_3', 'msj_4', 'cgt_1', 'cgt_2', 'cgt
 
 /** The columns that apply to each type of person, in the order they are shown. */
 const PERSON_COLUMNS_ = {
-  kid: ['name', 'born_on', 'gender', 'whatsapp', 'email', 'address_id', 'school_id', 'grade', 'class', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', ...LDP_COLUMNS_, 'status', 'notes'],
-  minister: ['name', 'born_on', 'gender', 'whatsapp', 'email', 'address_id', 'class', 'serving_since', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', ...LDP_COLUMNS_, 'status', 'notes'],
-  adult: ['name', 'gender', 'whatsapp', 'address_id', 'notes'],
+  kid: ['name', 'born_on', 'gender', 'whatsapp', 'email', 'address_id', 'school_id', 'grade', 'class', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', ...LDP_COLUMNS_, 'status', 'left_reason', 'notes'],
+  minister: ['name', 'born_on', 'gender', 'whatsapp', 'email', 'address_id', 'class', 'serving_since', 'position', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', ...LDP_COLUMNS_, 'status', 'left_reason', 'notes'],
+  adult: ['name', 'gender', 'whatsapp', 'email', 'address_id', 'notes'],
 };
 
 const PeopleController = {
@@ -47,6 +47,7 @@ const PeopleController = {
             person.type === 'kid' ? person.class : null,
             !isBrief && (person.type === 'adult' || kids[person.id]) ? 'guardian' : null,
             isUnplaced ? 'unplaced' : null,
+            person.status === 'active' ? null : 'away',
           ].filter(Boolean).join(' '),
         };
       })
@@ -57,6 +58,7 @@ const PeopleController = {
       { value: 'minister', label: t_('people.ministers') },
       { value: 'guardian', label: t_('people.guardians') },
       { value: 'unplaced', label: t_('groups.kidsWithout') },
+      ...(people.some(({ status }) => status !== 'active') ? [{ value: 'away', label: t_('people.away') }] : []),
     ];
     return render_('people/index', { title: t_('people.title'), people, views, view: request.params.view || '' });
   },
@@ -70,6 +72,7 @@ const PeopleController = {
 
     const links = Guardianship.all();
     const hidden = isFull ? ['name', 'address_id', ...LDP_COLUMNS_] : ['name', 'address_id', ...LDP_COLUMNS_, 'email', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', 'notes'];
+    if (!isFull || person.status !== 'left') hidden.push('left_reason');
     const columns = PERSON_COLUMNS_[person.type].filter((column) => !hidden.includes(column));
     if (person.status_on) columns.splice(columns.indexOf('status') + 1, 0, 'status_on');
     const rows = recordRows_(Person, { ...person, grade: currentGrade_(person) }, columns);
@@ -154,7 +157,11 @@ const PeopleController = {
       else if (attributes.grade) attributes.class = usualClass_(attributes.grade);
     }
     checkPersonChoices_(attributes, previous);
-    if (attributes.status !== (previous ? previous.status : 'active')) attributes.status_on = today_();
+    const isChanged = attributes.status !== (previous ? previous.status : 'active');
+    if (attributes.status !== 'left') attributes.left_reason = null;
+    // The day someone left can be typed, because it is often noticed later.
+    if (type !== 'adult' && attributes.status !== 'active' && request.params.status_on) attributes.status_on = request.params.status_on;
+    else if (isChanged) attributes.status_on = today_();
 
     // The form shows today's grade, so what comes back is right today.
     attributes.grade_on = attributes.grade ? today_() : null;
@@ -162,10 +169,14 @@ const PeopleController = {
     // A school is typed by name. It is found or added when the person is saved.
     attributes.school_id = null;
     const schoolName = type === 'kid' ? officialSchoolName_(tidyName_(request.params.school)) : '';
-    const person = savePerson_(previous, attributes, newAddress_(request.params, previous), schoolName, group, request.params);
+    const { person, leftGroups } = savePerson_(previous, attributes, newAddress_(request.params, previous), schoolName, group, request.params);
     refreshAccess_();
     const view = { label: t_('people.view'), url: urlFor_('people/show', { id: person.id }) };
     const back = { label: t_('people.back'), url: peopleUrl_(person.type) };
+    if (previous && isChanged && person.status === 'left') {
+      const message = t_(leftGroups.length ? 'people.leftWithGroups' : 'people.nowLeft', { name: person.name, groups: leftGroups.join(', ') });
+      return canSeePerson_(person.id) ? { message, links: [view, back] } : { message: `${message} ${t_('people.leftHidden')}`, links: [back] };
+    }
     if (previous) return { message: t_('common.changesSaved'), links: [view, back] };
     const next = person.type === 'kid' ? [{ label: t_('guardians.add'), url: urlFor_('guardians/new', { kid: person.id }) }] : [];
     if (person.type !== 'adult' && !group) next.push({ label: t_('memberships.add'), url: urlFor_('memberships/new', { person: person.id }) });
@@ -188,6 +199,7 @@ function newAddress_(params, previous) {
 /**
  * Saves a person, with their new address and school if there are any, and their
  * ministries. All of them are checked first, so none is saved without the others.
+ * Returns the person, and the names of the CGs they are no longer in because they left.
  */
 function savePerson_(previous, attributes, address, schoolName, group, params) {
   return withLock_(() => {
@@ -210,14 +222,32 @@ function savePerson_(previous, attributes, address, schoolName, group, params) {
     if (group && attributes.type === 'kid' && group.class !== attributes.class) errors.group_id = t_('problems.groupOtherClass');
     if (Object.keys(errors).length) throw validationError_('Person', errors);
     if (group && values.status !== 'active') throw validationError_('Person', { group_id: t_('problems.activeOnly') });
+    const ending = previous && values.status === 'left' ? groupsToEnd_(previous, values.status_on || previous.status_on || today_()) : [];
 
     if (isNewSchool) values.school_id = School.create({ name: schoolName }).id;
     if (address) values.address_id = Address.create(address).id;
+    GroupMembership.updateAll(ending);
     const person = previous ? Person.update(previous.id, values) : Person.create(values);
     if (group) GroupMembership.create({ person_id: person.id, group_id: group.id, role: 'member', started_on: today_() });
     saveMinistries_(person, params);
-    return person;
+    return { person, leftGroups: ending.map(([id]) => groupName_(ConnectGroup.find(GroupMembership.find(id).group_id))) };
   });
+}
+
+/**
+ * The changes that take someone who left out of their CGs on that date. Stops if
+ * one of them would have no leader, or isn't the visitor's to change.
+ */
+function groupsToEnd_(person, date) {
+  const memberships = GroupMembership.all();
+  const own = memberships.filter((membership) => isCurrent_(membership) && membership.person_id === person.id);
+  own.forEach(({ group_id, role, started_on }) => {
+    const group = groupName_(ConnectGroup.find(group_id));
+    if (!canEditGroup_(group_id)) throw validationError_('Person', { status: t_('problems.stillInGroup', { group }) });
+    if (role === 'leader' && leadersOf_(group_id, memberships).length === 1) throw lastLeaderError_(person.name, group_id);
+    if (date < started_on) throw validationError_('Person', { status_on: t_('problems.beforeJoined') });
+  });
+  return own.map(({ id }) => [id, { ended_on: date }]);
 }
 
 /**

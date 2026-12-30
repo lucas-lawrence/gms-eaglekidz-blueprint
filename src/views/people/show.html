@@ -1,6 +1,6 @@
 <div class="page-header">
   <h1><?= person.name ?></h1>
-  <p class="muted"><?= [['type', person.type], ['class', person.class], ['position', person.position]].map(([column, value]) => choiceLabel_(column, value)).filter(Boolean).join(' · ') ?></p>
+  <p class="muted"><?= [['type', person.type], ['class', person.class], ['position', person.position], ...(person.status === 'active' ? [] : [['status', person.status]])].map(([column, value]) => choiceLabel_(column, value)).filter(Boolean).join(' · ') ?></p>
   <? if (canEdit) { ?><div class="page-actions"><a class="button primary" href="<?= urlFor_('people/edit', { id: person.id }) ?>"><?= t_('common.edit') ?></a></div><? } ?>
 </div>
 <? if (labels.length || canGraduate) { ?>

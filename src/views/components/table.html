@@ -46,6 +46,12 @@
         onChange: () => showMatches(),
       }) : null;
 
+      /* Rows with data-apart stay out of the way until someone searches, or picks one of its values as a view or filter. */
+      function isPutAside(row, words, wanted) {
+        if (row.dataset.apart === undefined || words.length) return false;
+        return !row.dataset.apart.split('|').some((value) => value === wanted || (filters && filters.picks(value)));
+      }
+
       /* Shows rows that are in the view, contain every word and match every filter. */
       function showMatches() {
         const words = search ? search.value.toLowerCase().split(/\s+/).filter(Boolean) : [];
@@ -53,6 +59,7 @@
         rows.forEach((row) => {
           const text = row.textContent.toLowerCase();
           row.hidden = Boolean(wanted && !(row.dataset.view || '').split(' ').includes(wanted))
+            || isPutAside(row, words, wanted)
             || !words.every((word) => text.includes(word))
             || Boolean(filters && !filters.matches(row));
           /* Never leave a row selected where nobody can see it. */
@@ -60,7 +67,7 @@
           if (row.hidden && box) box.checked = false;
         });
         const shown = rows.filter((row) => !row.hidden).length;
-        if (count) count.textContent = words.length || wanted || (filters && filters.isOn()) ? fillText(TEXT.count, { shown, total: rows.length }) : '';
+        if (count) count.textContent = words.length || wanted || (filters && filters.isOn()) ? fillText(TEXT.count, { shown, total: rows.filter((row) => !isPutAside(row, words, wanted)).length }) : '';
         empty.hidden = shown > 0 || !rows.length;
         showSelection();
       }
