@@ -311,7 +311,7 @@ function showGroupForm_(record) {
     // Once there is a date, more are added on the CG's own page.
     asksLastMultiplied: !record.id || !Multiplication.where({ group_id: record.id }).length,
     origins: record.id ? [] : groupOptions_(({ id, active }) => active && canEditGroup_(id)),
-    places: Address.all().filter((address) => address.id === record.address_id || canUseAddress_(address, people))
+    places: addressesToChoose_(people, record.address_id)
       .sort((a, b) => rank(a) - rank(b) || byName_(a, b)).map(({ id, name, area }) => ({ value: id, label: [name, area].filter(Boolean).join(', ') })),
   });
 }

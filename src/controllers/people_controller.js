@@ -332,7 +332,7 @@ function showPersonForm_(record, type) {
       .sort((a, b) => a.code.localeCompare(b.code, 'en', { numeric: true }))
       .map((group) => ({ value: group.id, label: `${groupName_(group)} (${choiceLabel_('class', group.class)})` })),
     needsGroup: !access_().isAdmin,
-    addresses: Address.all().filter((address) => address.id === record.address_id || canUseAddress_(address, everyone)).sort(byName_).map((address) => ({ value: address.id, label: [address.name, address.street || address.area || choiceLabel_('region', address.region)].filter(Boolean).join(', ') })),
+    addresses: addressesToChoose_(everyone, record.address_id).sort(byName_).map((address) => ({ value: address.id, label: [address.name, address.street || address.area || choiceLabel_('region', address.region)].filter(Boolean).join(', ') })),
     typeLinks: choicesFor_(Person, 'type').filter(({ value }) => (record.id ? access_().isAdmin : typesToAdd_().includes(value))).map(({ value, label }) => ({
       label,
       isCurrent: value === type,

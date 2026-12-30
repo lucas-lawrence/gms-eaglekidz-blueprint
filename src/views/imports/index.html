@@ -10,6 +10,9 @@
   <? if (type === 'kid') { ?>
   <?!= field_({ name: 'relationship', label: t_('imports.relationship'), type: 'select', required: true, value: 'parent', options: relationships, hint: t_('imports.relationshipHint') }) ?>
   <? } ?>
+  <? if (type === 'minister') { ?>
+  <?!= field_({ name: 'position', label: t_('imports.position'), type: 'select', required: true, value: 'member', options: positions, hint: t_('imports.positionHint') }) ?>
+  <? } ?>
   <details class="import-columns" hidden>
     <summary><?= t_('imports.columnsTitle') ?></summary>
     <p class="muted"><?= t_('imports.columnsHelp') ?></p>
@@ -77,12 +80,10 @@
       columnsBox.hidden = true;
       preview.querySelector('tbody').replaceChildren();
     });
-    if (isKids) {
-      form.elements.relationship.addEventListener('change', () => {
-        startAgain();
-        preview.querySelector('tbody').replaceChildren();
-      });
-    }
+    form.elements[isKids ? 'relationship' : 'position'].addEventListener('change', () => {
+      startAgain();
+      if (isKids) preview.querySelector('tbody').replaceChildren();
+    });
     columnsGrid.addEventListener('change', startAgain);
 
     const showColumns = ({ columns, options, hasName }) => {
@@ -109,7 +110,21 @@
       return parent;
     };
 
-    const showResult = ({ problems, checks, isExisting, lookalike, becomesMinister }) => {
+    /* Someone who may already be here. Choosing checks the rows again, because the number to add changes. */
+    let picked = '';
+    const showMatch = ({ line, name, match }) => {
+      const select = makeSelect(`person:${line}`, match.choices, match.choice);
+      select.setAttribute('aria-label', TEXT.matchOf.replace('{name}', name));
+      select.addEventListener('change', () => {
+        picked = select.name;
+        startAgain();
+        form.requestSubmit();
+      });
+      return wrap(select);
+    };
+
+    const showResult = (person) => {
+      const { problems, checks, isExisting, lookalike, becomesMinister, match } = person;
       const result = document.createElement('td');
       const badge = (text, kind = '') => result.append(make('span', text, `badge ${kind}`));
       const lines = (list, className) => result.append(...list.map((text) => make('div', text, className)));
@@ -123,6 +138,7 @@
         badge(checks.length ? TEXT.look : TEXT.ready, 'success');
         lines([...(becomesMinister ? [TEXT.becomesMinister] : []), ...checks], 'import-check');
       }
+      if (match && !problems.length) result.append(showMatch(person));
       return result;
     };
 
@@ -152,7 +168,8 @@
         label.data = confirm;
         button.dataset.busy = TEXT.adding;
       }
-      preview.focus();
+      (form.elements[picked] || preview).focus();
+      picked = '';
     });
   })();
 </script>

@@ -48,6 +48,13 @@ const AddressesController = {
   },
 };
 
+/** Addresses to pick in a form. A home nobody lives in any more is left out, such as a copy that was made by mistake. */
+function addressesToChoose_(people, currentId) {
+  const used = new Set([...people, ...ConnectGroup.all()].map(({ address_id }) => address_id));
+  return Address.all().filter((address) => address.id === currentId
+    || (canUseAddress_(address, people) && (address.place_type !== 'home' || used.has(address.id))));
+}
+
 /** The church's own places are for admins, even if someone lives there. */
 function canChangeAddress_(address) {
   return access_().isAdmin || address.place_type === 'home';

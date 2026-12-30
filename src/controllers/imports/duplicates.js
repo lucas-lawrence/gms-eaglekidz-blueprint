@@ -7,9 +7,9 @@ function isSamePerson_(a, b) {
 }
 
 /**
- * Someone in the app who may be the same person under another name, as text to show,
- * or ''. They are skipped, because adding a missing person later is easier than
- * finding and merging two records of one person.
+ * Someone in the app who may be the same person: { text, other, canBeOther }, or null.
+ * They are skipped until the visitor says otherwise, because adding a missing person
+ * later is easier than finding and merging two records of one person.
  */
 function findLookalike_(person, everyone) {
   const same = (column, other) => Boolean(person[column]) && nameKey_(String(person[column])) === nameKey_(String(other[column] || ''));
@@ -17,8 +17,10 @@ function findLookalike_(person, everyone) {
   // A kid can have the same first name as an adult, and a parent's number or email.
   const isAlike = (other) => (other.type === 'kid') === (person.type === 'kid');
   const isAdults = (other) => person.type !== 'kid' && other.type !== 'kid';
+  const isParent = (other) => person.type === 'minister' && other.type === 'adult';
   const reasons = [
     ['imports.sameNij', (other) => same('nij', other)],
+    ['imports.sameNameParent', (other) => isParent(other) && same('name', other)],
     ['imports.sameName', (other) => same('name', other)],
     ['imports.sameEmail', (other) => isAdults(other) && same('email', other)],
     ['imports.samePhone', (other) => isAdults(other) && same('whatsapp', other)],
@@ -26,9 +28,12 @@ function findLookalike_(person, everyone) {
   ];
   for (const [text, matches] of reasons) {
     const other = everyone.find(matches);
-    if (other) return t_(text, { name: other.name });
+    if (!other) continue;
+    const phone = other.whatsapp ? phoneText_(other.whatsapp) : t_('imports.noPhone');
+    // Two people can't have the same NIJ.
+    return { text: t_(text, { name: other.name, phone }), other, canBeOther: text !== 'imports.sameNij' };
   }
-  return '';
+  return null;
 }
 
 /** Whether every word of the shorter name is in the longer one, in any order: 'Kim Lee' and 'Lee Kim Ann'. */

@@ -16,6 +16,7 @@ const ImportsController = {
       type,
       ministries: Ministry.all().filter(({ active }) => active).map(({ name }) => name),
       relationships: choicesFor_(Guardianship, 'relationship'),
+      positions: choicesFor_(Person, 'position'),
     });
   },
 
@@ -45,8 +46,8 @@ function isReadyToAdd_({ isExisting, problems }) {
 
 /**
  * Reads the pasted rows. Returns:
- * - people: { line, name, attributes, ministries, problems, checks, isExisting, lookalike }
- *   for each row. `problems` stop someone from being added, and `checks` don't. Kids also
+ * - people: { line, name, attributes, ministries, problems, checks, isExisting, lookalike, match }
+ *   for each row. `match` is what the visitor can choose for a lookalike. `problems` stop someone from being added, and `checks` don't. Kids also
  *   have `school`, `home` and `parents`.
  * - parents: one record for each parent, by key. See joinParents_.
  * - columns: what each heading was taken for.
@@ -72,17 +73,24 @@ function importPlan_(type, params) {
   plan.people = lines.map(({ line, cells }, number) => {
     const person = readImportRow_(type, columns, cells, ministries, days[number], params);
     // A parent who turns out to be a minister keeps their one record, with their kids.
-    const parent = type === 'minister' && person.attributes.whatsapp
+    let parent = type === 'minister' && person.attributes.whatsapp
       ? everyone.find((other) => other.type === 'adult' && other.whatsapp === person.attributes.whatsapp) : null;
     const others = parent ? everyone.filter(({ id }) => id !== parent.id) : everyone;
-    const isKnown = others.some((other) => isSamePerson_(other, person.attributes));
-    const lookalike = isKnown ? '' : findLookalike_(person.attributes, others);
-    return { line, ...person, parentId: parent ? parent.id : null, isExisting: isKnown || Boolean(lookalike), lookalike };
+    // A parent with the same name but another number may be someone else, so the visitor decides.
+    const isKnown = others.some((other) => !(type === 'minister' && other.type === 'adult') && isSamePerson_(other, person.attributes));
+    const found = isKnown ? null : findLookalike_(person.attributes, others);
+    const match = found ? readMatch_(found, type, params[`person:${line}`]) : null;
+    if (match && match.choice === 'same') {
+      parent = found.other;
+      joinRecords_(person, parent);
+    }
+    const lookalike = match && !match.choice ? found.text : '';
+    return { line, ...person, parentId: parent ? parent.id : null, isExisting: isKnown || Boolean(lookalike), lookalike, match };
   });
   plan.people.forEach((person, number) => {
     // Someone who sent a form twice corrected it the second time, so the last one counts.
     const later = plan.people.slice(number + 1).reverse().find((other) => isSamePerson_(other.attributes, person.attributes));
-    if (later) Object.assign(person, { isExisting: true, lookalike: t_('imports.newerRow', { line: later.line }) });
+    if (later) Object.assign(person, { isExisting: true, lookalike: t_('imports.newerRow', { line: later.line }), match: null });
     if (person.isExisting) {
       person.problems = [];
       return;
@@ -90,8 +98,53 @@ function importPlan_(type, params) {
     const twin = plan.people.slice(0, number).find((other) => !other.isExisting && person.attributes.nij && other.attributes.nij === person.attributes.nij);
     if (twin) person.problems.push(t_('imports.repeated', { line: twin.line }));
   });
-  if (type === 'kid') plan.parents = joinParents_(plan.people.filter(isReadyToAdd_), everyone, params);
+  if (type === 'kid') {
+    plan.parents = joinParents_(plan.people.filter(isReadyToAdd_), everyone, params);
+    shareHomes_(plan.people.filter(isReadyToAdd_), plan.parents, everyone);
+  }
   return plan;
+}
+
+/** What the visitor can choose for someone who may already be here, and what they chose: '' to skip, 'same' or 'other'. */
+function readMatch_({ text, other, canBeOther }, type, answer) {
+  const values = ['', ...(type === 'minister' && other.type === 'adult' ? ['same'] : []), ...(canBeOther ? ['other'] : [])];
+  return {
+    text,
+    choice: values.includes(answer) ? answer : '',
+    choices: values.map((value) => ({ value, label: t_(`imports.match.${value || 'skip'}`, { name: other.name }) })),
+  };
+}
+
+/** A parent who is also this minister keeps the number their kids' records use. The other one goes in the notes. */
+function joinRecords_({ attributes, checks }, parent) {
+  const { whatsapp } = attributes;
+  const isOther = parent.whatsapp && whatsapp && parent.whatsapp !== whatsapp;
+  if (isOther) checks.push(t_('imports.keepsPhone', { phone: phoneText_(parent.whatsapp), other: phoneText_(whatsapp) }));
+  const notes = [parent.notes, attributes.notes, isOther ? t_('imports.otherPhonesNote', { phones: phoneText_(whatsapp) }) : ''].filter(Boolean).join('\n');
+  Object.assign(attributes, { whatsapp: parent.whatsapp || whatsapp, ...(notes ? { notes } : {}) });
+}
+
+/**
+ * Gives the kids of one parent the same home, so it is corrected in one place. A
+ * brother or sister who is already in the app comes first, then the last row.
+ */
+function shareHomes_(kids, parents, everyone) {
+  const homes = Object.fromEntries(Address.all().filter(({ place_type }) => place_type === 'home').map((address) => [address.id, address]));
+  const byId = Object.fromEntries(everyone.map((person) => [person.id, person]));
+  const links = Guardianship.all();
+  const shared = {};
+  kids.filter(({ home, parents: [parent] }) => home && parent).forEach(({ home, parents: [{ key }] }) => {
+    if (shared[key] && shared[key].id) return;
+    const { id } = parents[key];
+    const siblings = id ? links.filter(({ guardian_id }) => guardian_id === id).map(({ kid_id }) => byId[kid_id]) : [];
+    const [address] = siblings.map((sibling) => sibling && homes[sibling.address_id]).filter(Boolean);
+    shared[key] = address ? { id: address.id, country: address.country, area: address.area || choiceLabel_('region', address.region) || address.name } : home;
+  });
+  kids.forEach((kid) => {
+    const home = kid.home && kid.parents.length ? shared[kid.parents[0].key] : kid.home;
+    if (home && nameKey_(home.area) !== nameKey_(kid.home.area)) kid.checks.push(t_('imports.oneHome', { typed: kid.home.area, area: home.area }));
+    kid.home = home;
+  });
 }
 
 function readImportRow_(type, columns, row, ministries, gradeDay, params) {
@@ -128,6 +181,7 @@ function readImportRow_(type, columns, row, ministries, gradeDay, params) {
       problems[column.key] = `${column.label} ${error.message}`;
     }
   });
+  if (type === 'minister' && !cells.position && Person.columns.position.choices.includes(params.position)) attributes.position = params.position;
   const kid = type === 'kid' ? readKid_(attributes, cells, problems, checks, gradeDay, params) : {};
   joined.forEach((ministry, id) => {
     if (canServeIn_(ministry, type)) return;
@@ -206,11 +260,9 @@ function saveKids_(adding, parents) {
   const schools = new Map(adding.filter(({ school }) => school && !schoolIds[nameKey_(school)]).map(({ school }) => [nameKey_(school), { name: school }]));
   School.createAll(Array.from(schools.values())).forEach(({ id, name }) => { schoolIds[nameKey_(name)] = id; });
 
-  // Siblings share one home, so it is corrected in one place.
-  const homeKey = ({ home, parents: [parent], attributes }) => (
-    [parent ? parent.key : `${attributes.name} ${attributes.born_on}`, home.country, nameKey_(home.area)].join('|')
-  );
-  const homes = new Map(adding.filter(({ home }) => home).map((kid) => [homeKey(kid), kid]));
+  // Siblings share one home. See shareHomes_.
+  const homeKey = ({ parents: [parent], attributes }) => (parent ? parent.key : `${attributes.name} ${attributes.born_on}`);
+  const homes = new Map(adding.filter(({ home }) => home && !home.id).map((kid) => [homeKey(kid), kid]));
   const addresses = Address.createAll(Array.from(homes.values()).map(({ home, attributes, parents: [parent] }) => (
     addressAttributes_({ name: t_('addresses.home', { name: parent ? parents[parent.key].existing || parents[parent.key].name : attributes.name }), place_type: 'home', ...home })
   )));
@@ -219,7 +271,7 @@ function saveKids_(adding, parents) {
   const kids = Person.createAll(adding.map((kid) => ({
     ...kid.attributes,
     school_id: kid.school ? schoolIds[nameKey_(kid.school)] : null,
-    address_id: kid.home ? addressIds[homeKey(kid)] : null,
+    address_id: kid.home ? kid.home.id || addressIds[homeKey(kid)] : null,
   })));
   const added = Object.values(parents).filter(({ id }) => !id);
   Person.createAll(added.map(({ name, whatsapp, notes }) => ({ type: 'adult', name, whatsapp, notes }))).forEach(({ id }, index) => { added[index].id = id; });
@@ -271,6 +323,7 @@ function importPreview_({ headings, columns, people, parents }, type) {
       checks: person.checks,
       isExisting: person.isExisting,
       lookalike: person.lookalike,
+      match: person.match,
       becomesMinister: Boolean(person.parentId),
       details: importDetails_(person),
       parents: isReadyToAdd_(person) && type === 'kid' ? person.parents.map(({ key }) => {
