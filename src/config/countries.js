@@ -24,6 +24,7 @@ const COUNTRIES = {
       'SJI International School': "St. Joseph's Institution International",
       SJI: "St. Joseph's Institution",
       GESS: 'German European School Singapore',
+      HIHS: "Holy Innocents' High School",
     },
     yearStarts: 'january',
     // SJI International and the Australian International School run from January to December.

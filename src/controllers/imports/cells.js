@@ -81,31 +81,11 @@ function readGrade_(cell) {
   return grade >= 1 && grade <= 12 ? String(grade) : '';
 }
 
-/**
- * The name to use for a school: one that is in the app or on the official list if
- * it is clearly the same, even with a word left out or one letter wrong. The grade
- * tells "St. Hilda" in Secondary 1 from the primary school. Otherwise as it was
- * typed, or '' if it says they have none.
- */
+/** The name to use for a school: see matchSchool_. Otherwise as it was typed, or '' if it says they have none. */
 function readSchoolName_(cell, grade) {
   if (/^(home ?school(ed|ing)?|awaiting.*|waiting.*|not yet.*|tbc|tba)$/i.test(cell)) return '';
-  const lists = once_('school names', () => [School.all().map(({ name }) => name), officialSchools_()]
-    .map((names) => new Map(names.map((name) => [nameKey_(name), name]))));
-  const level = Number(grade) >= 7 ? 'secondary' : Number(grade) >= 1 ? 'primary' : '';
-  // "Example School, moving soon" is Example School.
-  const first = cell.split(',')[0].trim();
-  for (const text of new Set([cell, first, fullSchoolName_(first)])) {
-    const key = nameKey_(text.replace(/\bsec\b/gi, 'secondary').replace(/\bpri\b/gi, 'primary'));
-    // People leave out the 's of a name such as St. Hilda's.
-    const tries = [key, `${key}s`].flatMap((name) => [name, `${name}school`, ...(level ? [`${name}${level}school`] : [])]);
-    for (const names of lists) {
-      const exact = [...tries, key.replace(/school$/, '')].find((name) => names.has(name)); // Some are typed with an extra "school".
-      if (exact) return names.get(exact);
-    }
-    const near = key.length < 8 ? [] : lists.flatMap((names) => Array.from(names).filter(([known]) => tries.some((name) => isOneLetterOff_(name, known))).map(([, name]) => name));
-    if (new Set(near.map(nameKey_)).size === 1) return near[0];
-  }
-  return tidyName_(cell.split(',')[0]);
+  const lists = once_('school names', () => [schoolsByKey_(School.all().map(({ name }) => name)), schoolsByKey_(officialSchools_())]);
+  return matchSchool_(cell, grade, lists) || tidyName_(cell.split(',')[0]);
 }
 
 /** Where someone lives: { country, area }. An area the app doesn't know stays as it was typed. */

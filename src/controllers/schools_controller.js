@@ -4,7 +4,7 @@ const SchoolsController = {
     Person.all().filter(({ type, status }) => type === 'kid' && status === 'active')
       .forEach(({ school_id }) => { kids[school_id] = (kids[school_id] || 0) + 1; });
     const schools = School.all().map((school) => ({ ...school, kids: kids[school.id] || 0 })).sort(byName_);
-    return render_('schools/index', { title: t_('schools.title'), schools });
+    return render_('schools/index', { title: t_('schools.title'), schools, fixes: schoolFixes_() });
   },
 
   show(request) {
@@ -44,13 +44,47 @@ const SchoolsController = {
       const other = into_id && into_id !== id ? School.find(into_id) : null;
       if (!other) throw validationError_('School', { into_id: t_('problems.required') });
 
-      const kids = Person.where({ school_id: id });
-      Person.updateAll(kids.map((kid) => [kid.id, { school_id: other.id }]));
+      const count = moveKids_({ [id]: other.id });
       School.delete(id);
-      return { message: t_('schools.merged', { name: school.name, other: other.name, count: kids.length }), links: [viewSchool_(other), backToSchools_()] };
+      return { message: t_('schools.merged', { name: school.name, other: other.name, count }), links: [viewSchool_(other), backToSchools_()] };
+    });
+  },
+
+  /** Gives the ticked schools their official names. Fields: `fix:<id>` is the tick and `name:<id>` the name that was shown. */
+  tidy({ params }) {
+    const ids = Object.keys(params).filter((key) => key.startsWith('fix:') && String(params[key]) === 'true').map((key) => key.slice(4));
+    if (!ids.length) throw namedError_('Refused', t_('schools.noneTicked'));
+    return withLock_(() => {
+      const fixes = schoolFixes_().filter(({ school }) => ids.includes(school.id));
+      // Only what the visitor saw and agreed to.
+      if (fixes.length !== ids.length || fixes.some(({ school, name }) => params[`name:${school.id}`] !== name)) throw namedError_('Refused', t_('schools.changedMeanwhile'));
+
+      const keep = {}; // The school that has, or gets, each official name.
+      const renamed = [];
+      const moves = {};
+      fixes.forEach(({ school, name, into }) => {
+        if (into && !ids.includes(into.id)) keep[name] = into.id;
+        if (keep[name]) {
+          moves[school.id] = keep[name];
+        } else {
+          keep[name] = school.id;
+          renamed.push([school.id, { name }]);
+        }
+      });
+      School.updateAll(renamed);
+      moveKids_(moves);
+      School.deleteAll(Object.keys(moves));
+      return { message: t_('schools.tidied', { count: fixes.length }), links: [backToSchools_()] };
     });
   },
 };
+
+/** Moves every kid from one school to another: { fromId: toId }. Returns how many moved. */
+function moveKids_(moves) {
+  const kids = Person.all().filter(({ school_id }) => hasOwn_(moves, school_id));
+  Person.updateAll(kids.map((kid) => [kid.id, { school_id: moves[kid.school_id] }]));
+  return kids.length;
+}
 
 /** Searches Google Maps for the school, in the church's country. */
 function schoolMapUrl_({ name }) {

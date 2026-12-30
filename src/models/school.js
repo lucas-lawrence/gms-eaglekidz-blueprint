@@ -34,6 +34,56 @@ function fullSchoolName_(name) {
   return short ? name.replace(new RegExp(`\\b${short}\\b`, 'i'), () => schoolShortNames[short]) : name;
 }
 
+/**
+ * The school in `lists` that is clearly the same as what was typed, even with a
+ * word left out or one letter wrong, or ''. The grade tells "St. Hilda" in
+ * Secondary 1 from the primary school. Each list comes from schoolsByKey_, and
+ * the first one is preferred.
+ */
+function matchSchool_(typed, grade, lists) {
+  const level = Number(grade) >= 7 ? 'secondary' : Number(grade) >= 1 ? 'primary' : '';
+  // "Example School, moving soon" is Example School.
+  const first = typed.split(',')[0].trim();
+  for (const text of new Set([typed, first, fullSchoolName_(first)])) {
+    const key = nameKey_(text.replace(/\bsec\b/gi, 'secondary').replace(/\bpri\b/gi, 'primary'));
+    // People leave out the 's of a name such as St. Hilda's.
+    const tries = [key, `${key}s`].flatMap((name) => [name, `${name}school`, ...(level ? [`${name}${level}school`] : [])]);
+    for (const names of lists) {
+      const exact = [...tries, key.replace(/school$/, '')].find((name) => names.has(name)); // Some are typed with an extra "school".
+      if (exact) return names.get(exact);
+    }
+    const near = key.length < 8 ? [] : lists.flatMap((names) => Array.from(names).filter(([known]) => tries.some((name) => isOneLetterOff_(name, known))).map(([, name]) => name));
+    if (new Set(near.map(nameKey_)).size === 1) return near[0];
+  }
+  return '';
+}
+
+function schoolsByKey_(names) {
+  return new Map(names.map((name) => [nameKey_(name), name]));
+}
+
+/**
+ * Saved schools that are clearly an official one under another name:
+ * [{ school, name, into, kids }]. `into` is the school that already has the
+ * official name, so the two become one. Nothing is changed here.
+ */
+function schoolFixes_() {
+  const lists = [schoolsByKey_(officialSchools_())];
+  const schools = School.all();
+  const official = new Set(officialSchools_());
+  const kids = {};
+  Person.all().filter(({ school_id }) => school_id).forEach((kid) => { (kids[kid.school_id] = kids[kid.school_id] || []).push(kid); });
+  return schools.filter(({ name }) => name && !official.has(name)).map((school) => {
+    const own = kids[school.id] || [];
+    const active = own.filter(({ status }) => status === 'active');
+    const grades = (active.length ? active : own).map((kid) => currentGrade_(kid));
+    // Kids in different schools under one name need a person to sort them out.
+    const names = new Set((grades.length ? grades : ['']).map((grade) => matchSchool_(school.name, grade, lists)));
+    const [name] = names;
+    return names.size === 1 && name ? { school, name, into: schools.find((other) => other.id !== school.id && nameKey_(other.name) === nameKey_(name)) || null, kids: own.length } : null;
+  }).filter(Boolean).sort((a, b) => byName_(a.school, b.school));
+}
+
 /** Names to suggest: the schools in the app, then the official ones that aren't in it yet. */
 function schoolSuggestions_() {
   return [...School.all().map(({ name }) => name), ...unusedSchoolNames_()].sort((a, b) => a.localeCompare(b));

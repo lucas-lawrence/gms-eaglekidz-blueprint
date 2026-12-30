@@ -24,6 +24,8 @@ An address can still be in another country. Its area is then typed. A region is 
 
 ## When grades move up
 
+**To clean up saved names,** open **People → Schools**. Names that are clearly an official school, such as "St. Hilda" for a kid in Secondary 1, are listed at the top, and one button gives them the official name.
+
 A kid's grade moves up by itself in the month their school's year starts. The app starts with what is usual in your country. To change it for one school, open **People → Schools**, edit the school and choose the month.
 
 In Singapore, international schools start in August, except St. Joseph's Institution International and the Australian International School, which follow the calendar year. Check this for the schools your kids go to.

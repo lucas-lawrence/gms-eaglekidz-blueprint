@@ -87,6 +87,7 @@ const FORMS = {
   'multiplications/save': { ...COACHES_, action: (request) => MultiplicationsController.save(request) },
   'multiplications/remove': { ...COACHES_, action: (request) => MultiplicationsController.remove(request) },
   'schools/save': { ...ADMINS_, action: (request) => SchoolsController.save(request) },
+  'schools/tidy': { ...ADMINS_, action: (request) => SchoolsController.tidy(request) },
   'schools/merge': { ...ADMINS_, action: (request) => SchoolsController.merge(request) },
   'ministries/save': { ...ADMINS_, action: (request) => MinistriesController.save(request) },
   'graduations/create': { ...COACHES_, action: (request) => GraduationsController.create(request) },
