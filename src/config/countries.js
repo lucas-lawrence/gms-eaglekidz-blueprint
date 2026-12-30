@@ -7,7 +7,7 @@
  * - areas: names to choose from, as { 'Toa Payoh': { region, middle: [latitude, longitude] } }.
  *   Without it, people type the area, and the app suggests the ones typed before.
  * - schools: names to suggest. Without it, only schools already in the app.
- *
+ * - schoolShortNames: what people call a school, and its full name. The first that fits is used.
  * - yearStarts: the month the school year starts in, so that grades can move up. January without it.
  * - international: the same for international schools, with the ones that follow the country's own year as `exceptions`.
  * - phoneCodes: country codes to try for numbers typed without one, the church's own first.
@@ -20,6 +20,11 @@ const COUNTRIES = {
     postalCodeDigits: 6,
     areas: () => SINGAPORE_AREAS_,
     schools: () => [...SINGAPORE_SCHOOLS_, ...SINGAPORE_INTERNATIONAL_SCHOOLS_],
+    schoolShortNames: {
+      'SJI International School': "St. Joseph's Institution International",
+      SJI: "St. Joseph's Institution",
+      GESS: 'German European School Singapore',
+    },
     yearStarts: 'january',
     // SJI International and the Australian International School run from January to December.
     international: { yearStarts: 'august', schools: () => SINGAPORE_INTERNATIONAL_SCHOOLS_, exceptions: /^(sji|(st|saint)josephs?institution)international|^australianinternational/ },

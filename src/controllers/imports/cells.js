@@ -93,12 +93,13 @@ function readSchoolName_(cell, grade) {
     .map((names) => new Map(names.map((name) => [nameKey_(name), name]))));
   const level = Number(grade) >= 7 ? 'secondary' : Number(grade) >= 1 ? 'primary' : '';
   // "Example School, moving soon" is Example School.
-  for (const text of new Set([cell, cell.split(',')[0].trim()])) {
+  const first = cell.split(',')[0].trim();
+  for (const text of new Set([cell, first, fullSchoolName_(first)])) {
     const key = nameKey_(text.replace(/\bsec\b/gi, 'secondary').replace(/\bpri\b/gi, 'primary'));
     // People leave out the 's of a name such as St. Hilda's.
     const tries = [key, `${key}s`].flatMap((name) => [name, `${name}school`, ...(level ? [`${name}${level}school`] : [])]);
     for (const names of lists) {
-      const exact = tries.find((name) => names.has(name));
+      const exact = [...tries, key.replace(/school$/, '')].find((name) => names.has(name)); // Some are typed with an extra "school".
       if (exact) return names.get(exact);
     }
     const near = key.length < 8 ? [] : lists.flatMap((names) => Array.from(names).filter(([known]) => tries.some((name) => isOneLetterOff_(name, known))).map(([, name]) => name));

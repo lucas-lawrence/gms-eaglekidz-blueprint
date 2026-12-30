@@ -26,7 +26,7 @@ An address can still be in another country. Its area is then typed. A region is 
 
 A kid's grade moves up by itself in the month their school's year starts. The app starts with what is usual in your country. To change it for one school, open **People → Schools**, edit the school and choose the month.
 
-In Singapore, international schools start in August, except SJI International and the Australian International School, which follow the calendar year. Check this for the schools your kids go to.
+In Singapore, international schools start in August, except St. Joseph's Institution International and the Australian International School, which follow the calendar year. Check this for the schools your kids go to.
 
 ## Update Singapore's schools
 
@@ -36,7 +36,7 @@ Run this about once a year. It downloads the official names from data.gov.sg:
 node scripts/update-singapore-schools.js
 ```
 
-International schools are not in the official lists. Edit those in `src/config/countries/singapore_international_schools.js`.
+International schools are not in the official lists. Edit those in `src/config/countries/singapore_international_schools.js`. Short names, such as SJI, are `schoolShortNames` in `src/config/countries.js`.
 
 ## Add a country
 

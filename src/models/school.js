@@ -22,8 +22,16 @@ function officialSchools_() {
 
 /** The official spelling of a school: 'st hildas primary school' -> "St. Hilda's Primary School". Other names stay as typed. */
 function officialSchoolName_(name) {
-  const key = nameKey_(name);
+  if (findSchool_(name)) return name; // Already in the app under this name, even if it is a short one.
+  const key = nameKey_(fullSchoolName_(name));
   return officialSchools_().find((school) => nameKey_(school) === key) || name;
+}
+
+/** Writes out a short name: 'SJI Junior' -> "St. Joseph's Institution Junior". Other names stay as typed. */
+function fullSchoolName_(name) {
+  const { schoolShortNames = {} } = COUNTRIES[APP.country];
+  const short = Object.keys(schoolShortNames).find((text) => new RegExp(`\\b${text}\\b`, 'i').test(name));
+  return short ? name.replace(new RegExp(`\\b${short}\\b`, 'i'), () => schoolShortNames[short]) : name;
 }
 
 /** Names to suggest: the schools in the app, then the official ones that aren't in it yet. */

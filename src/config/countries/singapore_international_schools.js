@@ -25,7 +25,7 @@ const SINGAPORE_INTERNATIONAL_SCHOOLS_ = [
   'Singapore American School',
   'Singapore Korean International School',
   'Sir Manasseh Meyer International School',
-  'SJI International School',
+  "St. Joseph's Institution International",
   'Stamford American International School',
   'Swiss School in Singapore',
   'Tanglin Trust School',
