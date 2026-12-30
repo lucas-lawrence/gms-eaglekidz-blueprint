@@ -101,7 +101,7 @@ function addExampleData_() {
     const names = isGirl ? girls : boys;
     const [youngest, ages] = { little_eagle: [4, 1], allstars: [6, 1], super_trooper: [7, 3], voltage: [10, 4] }[groupClass];
     const age = youngest + (index % ages);
-    const grade = { little_eagle: 'preschool', allstars: 'kindergarten' }[groupClass] || String(age - 6);
+    const grade = { little_eagle: 'preschool', allstars: 'kindergarten_2' }[groupClass] || String(age - 6);
     const rank = POSITIONS_.indexOf(position);
     const passes = (minimum) => rank >= POSITIONS_.indexOf(minimum);
     const isOlder = groupClass === 'voltage';

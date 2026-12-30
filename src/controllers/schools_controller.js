@@ -12,7 +12,7 @@ const SchoolsController = {
     if (!school) return render_('errors/not_found', { title: t_('errors.notFound') });
     const labels = groupLabels_();
     const kids = Person.where({ school_id: school.id })
-      .map((person) => ({ ...person, groups: labels[person.id] || [] }))
+      .map((person) => ({ ...person, grade: currentGrade_(person), groups: labels[person.id] || [] }))
       .sort(byName_);
     return render_('schools/show', { title: school.name, school, kids, mapUrl: schoolMapUrl_(school) });
   },
@@ -29,8 +29,8 @@ const SchoolsController = {
   },
 
   save(request) {
-    const { id, name, notes } = request.params;
-    const attributes = { name: tidyName_(name), notes };
+    const { id, name, year_starts, notes } = request.params;
+    const attributes = { name: tidyName_(name), year_starts, notes };
     const school = id ? School.update(id, attributes) : School.create(attributes);
     return { message: id ? t_('common.changesSaved') : t_('schools.added', { name: school.name }), links: [viewSchool_(school), backToSchools_()] };
   },

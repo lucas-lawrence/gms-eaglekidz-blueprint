@@ -53,7 +53,7 @@ erDiagram
 | Email | For kids and ministers, and optional. It fills in the form when an admin gives them access. Signing in uses the email on their `User`, so changing this one never changes who can get in. |
 | In Eaglekidz since | Only for ministers, and optional |
 | Address | Points to `Address` |
-| School, grade | Optional. The school points to `School`, so kids from the same one can be found. |
+| School, grade | Optional. The school points to `School`, so kids from the same one can be found. The grade is saved with the day it was right, and moves up by itself when the school's year starts. |
 | Class | Little Eagle to Voltage. For a kid, it is suggested from the grade when they are added, then only changed by a leader. For a minister, it is the class they serve in, and optional. |
 | Position | From Simpatisan to Pastor |
 | NIJ | Text, can't repeat, and empty until they receive it |
@@ -89,6 +89,9 @@ erDiagram
 - **Each course is a yes or no on the person.** Nobody needs the dates, and leaders can turn them on in one form.
 - **Ministries are a list, not a column.** Each local church can change its own, and one person can be in several. Leaving a ministry removes the row, so past ones are not kept.
 - **The app suggests, a leader decides.** When someone meets every requirement, the app shows that they are ready for the next position. It never changes the position by itself.
+
+- **Grades are counted, not changed.** The app adds the school years that have started since the day the grade was right. Nothing in the Sheet changes in January, so no grade can move up twice or be forgotten. Pre-school lasts several years, so it stays until someone changes it.
+- **A class doesn't follow the grade.** When the grade moves up, the kid shows as ready to graduate, and a leader decides.
 
 ## Rules the app must check
 

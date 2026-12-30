@@ -72,7 +72,7 @@ const PeopleController = {
     const hidden = isFull ? ['name', 'address_id', ...LDP_COLUMNS_] : ['name', 'address_id', ...LDP_COLUMNS_, 'email', 'followed_up_by_id', 'nij', 'water_baptised', 'water_baptised_on', 'holy_spirit_baptised', 'notes'];
     const columns = PERSON_COLUMNS_[person.type].filter((column) => !hidden.includes(column));
     if (person.status_on) columns.splice(columns.indexOf('status') + 1, 0, 'status_on');
-    const rows = recordRows_(Person, person, columns);
+    const rows = recordRows_(Person, { ...person, grade: currentGrade_(person) }, columns);
     if (person.born_on) {
       const age = { label: t_('columns.age'), value: String(yearsBetween_(person.born_on, today_())) };
       rows.splice(columns.indexOf('born_on') + 1, 0, age);
@@ -155,6 +155,9 @@ const PeopleController = {
     }
     checkPersonChoices_(attributes, previous);
     if (attributes.status !== (previous ? previous.status : 'active')) attributes.status_on = today_();
+
+    // The form shows today's grade, so what comes back is right today.
+    attributes.grade_on = attributes.grade ? today_() : null;
 
     // A school is typed by name. It is found or added when the person is saved.
     attributes.school_id = null;

@@ -3,7 +3,7 @@ const Guardianship = defineModel_('Guardianship', {
   columns: {
     kid_id: { type: 'string', required: true, references: 'Person' },
     guardian_id: { type: 'string', required: true, references: 'Person' },
-    relationship: { type: 'string', required: true, choices: ['mother', 'father', 'grandparent', 'aunt_or_uncle', 'sibling', 'legal_guardian', 'other'] },
+    relationship: { type: 'string', required: true, choices: ['mother', 'father', 'parent', 'grandparent', 'aunt_or_uncle', 'sibling', 'legal_guardian', 'other'] },
     main: { type: 'boolean', default: false },
   },
 

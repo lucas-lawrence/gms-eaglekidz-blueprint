@@ -5,6 +5,7 @@
   <input type="hidden" name="id" value="<?= record.id || '' ?>">
   <div class="form-grid">
     <?!= field_({ name: 'name', label: t_('columns.name'), value: record.name, required: true, wide: true }) ?>
+    <?!= field_({ name: 'year_starts', label: t_('columns.year_starts'), type: 'select', value: record.year_starts, options: choicesFor_(School, 'year_starts'), hint: t_(record.id ? 'schools.yearHint' : 'schools.yearHintNew', { month: choiceLabel_('year_starts', usualYearStart_(record.name)) }) }) ?>
     <?!= field_({ name: 'notes', label: t_('columns.notes'), type: 'textarea', value: record.notes, wide: true }) ?>
   </div>
   <div class="row">

@@ -49,7 +49,7 @@ const chosenPosition = positions.some(({ value }) => value === position) ? posit
     <h2 id="section-school"><?= t_('people.sections.school') ?></h2>
     <div class="form-grid">
       <?!= field_({ name: 'school', label: t_('columns.school'), value: school, suggestions: schools, hint: t_('people.schoolHint') }) ?>
-      <?!= field_({ name: 'grade', label: t_('columns.grade'), type: 'select', value: record.grade, options: choicesFor_(Person, 'grade') }) ?>
+      <?!= field_({ name: 'grade', label: t_('columns.grade'), type: 'select', value: currentGrade_(record), options: choicesFor_(Person, 'grade').filter(({ value }) => value !== 'kindergarten' || value === record.grade), hint: t_('people.gradeHint') }) ?>
       <?!= field_({ name: 'class', label: t_('columns.class'), type: 'select', value: record.class, options: choicesFor_(Person, 'class'), hint: record.id ? '' : t_('people.classHint') }) ?>
     </div>
   </section>

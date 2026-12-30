@@ -4,6 +4,7 @@
   <div class="page-actions"><a class="button primary" href="<?= urlFor_('schools/edit', { id: school.id }) ?>"><?= t_('common.edit') ?></a></div>
 </div>
 <div class="row"><a class="button" href="<?= mapUrl ?>" target="_blank" rel="noopener"><?= t_('addresses.openMap') ?></a></div>
+<p class="muted"><?= t_('schools.yearStarts', { month: choiceLabel_('year_starts', school.year_starts || usualYearStart_(school.name)) }) ?></p>
 <? if (school.notes) { ?><p><?= school.notes ?></p><? } ?>
 <section class="section">
   <h2 class="section-label"><?= t_('schools.kids') ?></h2>

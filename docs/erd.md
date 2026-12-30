@@ -137,6 +137,7 @@ erDiagram
         string status "required"
         date status_on
         date serving_since
+        date grade_on
         string notes
         datetime created_at
         datetime updated_at
@@ -150,6 +151,7 @@ erDiagram
     SCHOOL {
         string id PK
         string name UK "required"
+        string year_starts
         string notes
         datetime created_at
         datetime updated_at

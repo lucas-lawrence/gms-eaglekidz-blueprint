@@ -25,7 +25,7 @@ const Person = defineModel_('Person', {
     email: { type: 'string', pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
     address_id: { type: 'string', references: 'Address' },
     school_id: { type: 'string', references: 'School' },
-    grade: { type: 'string', choices: ['preschool', 'kindergarten', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'] },
+    grade: { type: 'string', choices: ['preschool', 'kindergarten', 'kindergarten_1', 'kindergarten_2', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'] },
     class: { type: 'string', choices: ['little_eagle', 'allstars', 'super_trooper', 'voltage'] },
     position: { type: 'string', choices: POSITIONS_ },
     followed_up_by_id: { type: 'string', references: 'Person' },
@@ -43,6 +43,8 @@ const Person = defineModel_('Person', {
     status: { type: 'string', required: true, default: 'active', choices: ['active', 'graduated', 'left'] },
     status_on: { type: 'date' },
     serving_since: { type: 'date' },
+    // The day the grade was right. Use currentGrade_ to read the grade.
+    grade_on: { type: 'date' },
     notes: { type: 'string' },
   },
 
@@ -131,7 +133,7 @@ function groupProblems_(person, previous) {
 /** The usual class for each grade. Only a suggestion for a new kid. */
 function usualClass_(grade) {
   if (grade === 'preschool') return 'little_eagle';
-  if (grade === 'kindergarten') return 'allstars';
+  if (String(grade).startsWith('kindergarten')) return 'allstars';
   if (Number(grade) <= 3) return 'super_trooper';
   return Number(grade) <= 7 ? 'voltage' : null;
 }

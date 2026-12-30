@@ -1,16 +1,25 @@
 <div class="page-header">
-  <h1><?= t_('imports.title') ?></h1>
+  <h1><?= t_(`imports.titles.${type}`) ?></h1>
   <p class="muted"><?= t_('imports.intro') ?></p>
 </div>
-<form class="card form" id="import" data-form="people/import" data-failure="<?= t_('imports.failed') ?>">
+<form class="card form import-form" id="import" data-form="people/import" data-failure="<?= t_('imports.failed') ?>">
+  <input type="hidden" name="type" value="<?= type ?>">
   <input type="hidden" name="step" value="check">
+  <input type="hidden" name="expected" value="">
   <?!= field_({ name: 'rows', label: t_('imports.rows'), type: 'textarea', required: true, wide: true, hint: t_('imports.rowsHint') }) ?>
+  <? if (type === 'kid') { ?>
+  <?!= field_({ name: 'relationship', label: t_('imports.relationship'), type: 'select', required: true, value: 'parent', options: relationships, hint: t_('imports.relationshipHint') }) ?>
+  <? } ?>
+  <details class="import-columns" hidden>
+    <summary><?= t_('imports.columnsTitle') ?></summary>
+    <p class="muted"><?= t_('imports.columnsHelp') ?></p>
+    <div class="form-grid" data-columns></div>
+  </details>
   <div class="import-preview" data-preview hidden tabindex="-1">
     <p class="message" role="status" data-summary></p>
-    <p class="muted" data-unused></p>
     <div class="table-card">
       <table>
-        <thead><tr><th><?= t_('imports.row') ?></th><th><?= t_('columns.name') ?></th><th><?= t_('imports.result') ?></th><th><?= t_('imports.details') ?></th></tr></thead>
+        <thead><tr><th><?= t_('imports.row') ?></th><th><?= t_('columns.name') ?></th><th><?= t_('imports.result') ?></th><? if (type === 'kid') { ?><th><?= t_('imports.parents') ?></th><? } ?><th><?= t_('imports.details') ?></th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -21,21 +30,39 @@
   </div>
 </form>
 <section class="section">
-  <h2 class="section-label"><?= t_('imports.headingsTitle') ?></h2>
-  <p class="muted"><?= t_('imports.headingsHelp') ?></p>
-  <p class="muted"><?= t_('imports.ministriesHelp', { ministries: ministries.join(', ') }) ?></p>
+  <h2 class="section-label"><?= t_('imports.tipsTitle') ?></h2>
+  <p class="muted"><?= t_(`imports.tips.${type}`) ?></p>
+  <? if (type === 'kid') { ?><p class="muted"><?= t_('imports.tips.grades') ?></p><? } ?>
+  <p class="muted"><?= t_('imports.tips.skipped') ?></p>
+  <p class="muted"><?= t_('imports.tips.ministries', { ministries: ministries.join(', ') }) ?></p>
 </section>
 <script>
   /* The first time, the form only checks the rows. After that, the same button adds them. */
   (function () {
     const TEXT = <?!= textJson_('imports') ?>;
+    const RELATIONSHIPS = <?!= JSON.stringify(relationships) ?>;
     const form = document.getElementById('import');
-    const step = form.elements.step;
+    const isKids = form.elements.type.value === 'kid';
+    const { step, expected } = form.elements;
     const button = form.querySelector('[type="submit"]');
     const label = button.firstChild;
     const usual = { label: label.data, busy: button.dataset.busy };
     const preview = form.querySelector('[data-preview]');
+    const columnsBox = form.querySelector('.import-columns');
+    const columnsGrid = form.querySelector('[data-columns]');
     const make = (tag, text, className = '') => Object.assign(document.createElement(tag), { textContent: text, className });
+    const makeSelect = (name, options, value) => {
+      const select = Object.assign(make('select', '', 'control'), { name });
+      select.append(...options.map((option) => new Option(option.label, option.value, false, option.value === value)));
+      return select;
+    };
+
+    /* A plain dropdown, because the styled one would be cut off by the table. */
+    const wrap = (select) => {
+      const box = make('div', '', 'plain-select');
+      box.append(select);
+      return box;
+    };
 
     const startAgain = () => {
       step.value = 'check';
@@ -43,25 +70,83 @@
       button.dataset.busy = usual.busy;
       preview.hidden = true;
     };
-    form.elements.rows.addEventListener('input', startAgain);
+    /* Other rows can have other columns, so the choices made for the old ones go too. */
+    form.elements.rows.addEventListener('input', () => {
+      startAgain();
+      columnsGrid.replaceChildren();
+      columnsBox.hidden = true;
+      preview.querySelector('tbody').replaceChildren();
+    });
+    if (isKids) {
+      form.elements.relationship.addEventListener('change', () => {
+        startAgain();
+        preview.querySelector('tbody').replaceChildren();
+      });
+    }
+    columnsGrid.addEventListener('change', startAgain);
+
+    const showColumns = ({ columns, options, hasName }) => {
+      columnsGrid.replaceChildren(...columns.map(({ heading, key }, index) => {
+        const field = make('div', '', 'field');
+        const select = makeSelect(`column:${index}`, [{ value: '', label: TEXT.notUsed }, ...options], key);
+        select.id = `import-column-${index}`;
+        const name = Object.assign(make('label', heading), { htmlFor: select.id });
+        field.append(name, wrap(select));
+        return field;
+      }));
+      columnsBox.hidden = false;
+      if (!hasName) columnsBox.open = true;
+    };
+
+    const showParent = ({ key, name, phone, note, relationship, isRepeat }) => {
+      const parent = make('div', '', 'import-parent');
+      parent.append(make('div', name), make('div', [phone, isRepeat ? TEXT.sameParent : note].filter(Boolean).join(', '), 'muted'));
+      if (!isRepeat) {
+        const select = makeSelect(`relation:${key}`, RELATIONSHIPS, relationship);
+        select.setAttribute('aria-label', TEXT.relationshipOf.replace('{name}', name));
+        parent.append(wrap(select));
+      }
+      return parent;
+    };
+
+    const showResult = ({ problems, checks, isExisting, lookalike, becomesMinister }) => {
+      const result = document.createElement('td');
+      const badge = (text, kind = '') => result.append(make('span', text, `badge ${kind}`));
+      const lines = (list, className) => result.append(...list.map((text) => make('div', text, className)));
+      if (problems.length) {
+        badge(TEXT.problem);
+        lines(problems, 'import-problem');
+      } else if (isExisting) {
+        badge(lookalike ? TEXT.maybe : TEXT.existing);
+        if (lookalike) lines([lookalike], 'import-check');
+      } else {
+        badge(checks.length ? TEXT.look : TEXT.ready, 'success');
+        lines([...(becomesMinister ? [TEXT.becomesMinister] : []), ...checks], 'import-check');
+      }
+      return result;
+    };
 
     form.addEventListener('formsaved', (event) => {
-      const { people, message, unused, canSave, button: confirm } = event.detail;
+      const { people, message, canSave, button: confirm } = event.detail;
       if (!people) return; /* They were added, so the usual message is right. */
       event.preventDefault();
       startAgain();
+      showColumns(event.detail);
       preview.querySelector('[data-summary]').textContent = message;
-      preview.querySelector('[data-unused]').textContent = unused;
-      preview.querySelector('tbody').replaceChildren(...people.map(({ line, name, problems, isExisting, lookalike, details }) => {
+      preview.querySelector('tbody').replaceChildren(...people.map((person) => {
         const row = document.createElement('tr');
-        const result = document.createElement('td');
-        if (problems.length) result.append(...problems.map((problem) => make('div', problem, 'import-problem')));
-        else if (lookalike) result.append(make('span', TEXT.maybe, 'badge'), make('div', lookalike, 'muted'));
-        else result.append(make('span', isExisting ? TEXT.existing : TEXT.ready, `badge ${isExisting ? '' : 'success'}`));
-        row.append(make('td', line), make('td', name), result, make('td', details));
+        row.append(make('td', person.line), make('td', person.name), showResult(person));
+        if (isKids) {
+          const cell = document.createElement('td');
+          cell.append(...person.parents.map(showParent));
+          row.append(cell);
+        }
+        row.append(make('td', person.details, 'import-details'));
         return row;
       }));
+      preview.querySelector('.table-card').hidden = !people.length;
       preview.hidden = false;
+      expected.value = event.detail.expected;
       if (canSave) {
         step.value = 'save';
         label.data = confirm;

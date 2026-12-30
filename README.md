@@ -67,9 +67,15 @@ This needs a clone, as in [Set up your own copy](#set-up-your-own-copy). A repos
 
 Your two files stay as they are. If the update changed a model, also run `setupDatabase` in the script editor. Then [release it](docs/guides/releasing.md), so that everyone gets it.
 
-## Bring in your ministers
+## Bring in your people
 
-If your ministers are already in a spreadsheet, an admin can add them all at once: open **People → Import ministers**, then copy the rows with their headings and paste them. The app shows what it will add and what to correct first, and nothing is saved until you confirm. Anyone who is already in the app is skipped, and so is anyone who looks like someone in it, such as the same phone number under another name.
+If your kids or ministers are already in a spreadsheet or a Google Form, an admin can add them all at once:
+
+1. Open **People → Import people**, and choose kids or ministers.
+2. Copy the rows with their headings and paste them. The app finds the headings itself, in any order, and you can change what it took a column for.
+3. Look at the result. It shows who will be added, what to check, and who is left out and why. Nothing is saved until you confirm.
+
+Kids come with their school, area and parents, and brothers and sisters are linked to the same parent. Anyone who is already in the app is skipped, and so is anyone who looks like a duplicate, such as the same phone number under another name.
 
 ## Built with
 
@@ -79,7 +85,7 @@ Google Apps Script, with a Google Sheet as the database. It was made from [appsc
 
 - [How the ministry is organised](#how-the-ministry-is-organised)
 - [One copy for each local GMS](#one-copy-for-each-local-gms)
-- [Bring in your ministers](#bring-in-your-ministers)
+- [Bring in your people](#bring-in-your-people)
 - [How it works](#how-it-works)
 - [Prerequisites](#prerequisites)
 - [Set up your own copy](#set-up-your-own-copy)

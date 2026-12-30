@@ -2,6 +2,8 @@
 const School = defineModel_('School', {
   columns: {
     name: { type: 'string', required: true, unique: true },
+    // Empty means what is usual for the school. See usualYearStart_.
+    year_starts: { type: 'string', choices: ['january', 'april', 'june', 'july', 'august', 'september'] },
     notes: { type: 'string' },
   },
 

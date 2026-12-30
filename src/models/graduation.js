@@ -21,9 +21,10 @@ function canGraduate_(person) {
 
 /** Whether the school grade is usual for a later class. Only a suggestion, because a leader decides. */
 function isReadyToGraduate_(person) {
-  if (!canGraduate_(person) || !person.grade) return false;
+  const grade = currentGrade_(person);
+  if (!canGraduate_(person) || !grade) return false;
   const { choices } = Person.columns.class;
-  const usual = usualClass_(person.grade);
+  const usual = usualClass_(grade);
   return (usual ? choices.indexOf(usual) : choices.length) > choices.indexOf(person.class);
 }
 
@@ -73,5 +74,5 @@ function graduationDateProblem_(person, date, leaving, graduations) {
 function graduatedAttributes_(person, date, isMinister) {
   const next = nextClass_(person.class);
   if (next !== 'aog') return { class: next };
-  return isMinister ? { type: 'minister', class: null, grade: null, school_id: null } : { status: 'graduated', status_on: date };
+  return isMinister ? { type: 'minister', class: null, grade: null, grade_on: null, school_id: null } : { status: 'graduated', status_on: date };
 }

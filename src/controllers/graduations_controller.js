@@ -4,7 +4,7 @@ const GraduationsController = {
     const labels = groupLabels_();
     const { choices } = Person.columns.class;
     const kids = Person.all().filter((person) => canGraduate_(person) && canEditPerson_(person.id))
-      .map((person) => ({ ...person, ready: isReadyToGraduate_(person), groups: labels[person.id] || [], next: nextClass_(person.class) }))
+      .map((person) => ({ ...person, grade: currentGrade_(person), ready: isReadyToGraduate_(person), groups: labels[person.id] || [], next: nextClass_(person.class) }))
       .sort((a, b) => Number(b.ready) - Number(a.ready) || choices.indexOf(a.class) - choices.indexOf(b.class) || byName_(a, b));
     return render_('graduations/index', { title: t_('graduations.several'), kids });
   },
@@ -21,7 +21,7 @@ const GraduationsController = {
     const places = placesToDecide_(person, groups, memberships);
     return render_('graduations/new', {
       title: t_('graduations.title', { name: person.name }),
-      person,
+      person: { ...person, grade: currentGrade_(person) },
       next,
       ready: isReadyToGraduate_(person),
       leaving: groupsToLeave_(person, memberships).map(({ group_id }) => groupName_(groups.find(({ id }) => id === group_id))),

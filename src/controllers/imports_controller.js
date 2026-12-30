@@ -1,117 +1,109 @@
 /**
- * Adds many ministers in one go, from rows copied out of a spreadsheet. The first
- * time the form is sent, it only checks the rows and shows what would happen.
- * Nothing is saved until every row is right and the visitor confirms.
+ * Adds many ministers, or kids with their parents, from rows copied out of a
+ * spreadsheet. The first time the form is sent, it only checks the rows and shows
+ * what would happen. Nothing is saved until the visitor confirms.
+ *
+ * What the columns mean is worked out in imports/headings.js, the cells are read in
+ * imports/cells.js and imports/parents.js, and imports/duplicates.js finds people
+ * who are already in the app.
  */
 const ImportsController = {
-  index() {
-    return render_('imports/index', { title: t_('imports.title'), ministries: Ministry.all().filter(({ active }) => active).map(({ name }) => name) });
+  index(request) {
+    const type = importType_(request.params.type);
+    if (!type) return render_('imports/choose_type', { title: t_('imports.title') });
+    return render_('imports/index', {
+      title: t_(`imports.titles.${type}`),
+      type,
+      ministries: Ministry.all().filter(({ active }) => active).map(({ name }) => name),
+      relationships: choicesFor_(Guardianship, 'relationship'),
+    });
   },
 
   run(request) {
-    const { rows, step } = request.params;
-    if (step !== 'save') return importPreview_(importPlan_(rows));
+    const { params } = request;
+    const type = importType_(params.type);
+    if (!type) throw namedError_('Refused', t_('people.chooseType'));
+    if (params.step !== 'save') return importPreview_(importPlan_(type, params), type);
 
     return withLock_(() => {
       // Everything is checked again, because the page or the Sheet may have changed since.
-      const plan = importPlan_(rows);
-      const adding = plan.people.filter(({ isExisting }) => !isExisting);
-      if (plan.people.some(({ problems }) => problems.length)) throw namedError_('Refused', t_('imports.changed'));
-      if (!adding.length) throw namedError_('Refused', t_('imports.nobodyNew'));
-
-      const people = Person.createAll(adding.map(({ attributes }) => attributes));
-      MinistryMembership.createAll(people.flatMap(({ id }, index) => adding[index].ministries.map((ministry) => ({ person_id: id, ministry_id: ministry.id }))));
-      refreshAccess_();
-      return { message: t_('imports.added', { count: people.length }), links: [{ label: t_('people.back'), url: urlFor_('people', { view: 'minister' }) }] };
+      const plan = importPlan_(type, params);
+      const adding = plan.people.filter(isReadyToAdd_);
+      if (!adding.length || String(adding.length) !== String(params.expected)) throw namedError_('Refused', t_('imports.changed'));
+      return type === 'kid' ? saveKids_(adding, plan.parents) : saveMinisters_(adding);
     });
   },
 };
 
-/** Headings that people use, as nameKey_ writes them. The app's own labels work too. */
-const IMPORT_HEADINGS_ = {
-  name: ['fullname'],
-  class: ['group'],
-  position: [],
-  nij: [],
-  gender: [],
-  born_on: ['birthdate', 'birthday'],
-  whatsapp: ['whatsapp', 'mobile', 'mobilenumber', 'phone', 'phonenumber'],
-  email: ['emailaddress'],
-  serving_since: ['since', 'servingsince', 'ineksince'],
-  status: [],
-  status_on: [],
-  notes: [],
-  courses: ['courses', 'trainings', 'trainingscompleted'],
-  ministries: ['ministry', 'ministries'],
-};
+function importType_(type) {
+  return ['kid', 'minister'].includes(type) ? type : '';
+}
 
-/** Short names for positions, as people write them in their own sheets. */
-const IMPORT_POSITIONS_ = { cgl: 'cg_leader', tl: 'team_leader' };
-
-/** What spreadsheets show for nothing. */
-const IMPORT_BLANKS_ = ['', '-', '#N/A', 'N/A', '#REF!', '#VALUE!'];
+function isReadyToAdd_({ isExisting, problems }) {
+  return !isExisting && !problems.length;
+}
 
 /**
- * Reads the pasted rows. Returns { people, unused }: each person has their
- * { line, name, attributes, ministries, problems, isExisting, lookalike }, and `unused` are the
- * headings the app doesn't know.
+ * Reads the pasted rows. Returns:
+ * - people: { line, name, attributes, ministries, problems, checks, isExisting, lookalike }
+ *   for each row. `problems` stop someone from being added, and `checks` don't. Kids also
+ *   have `school`, `home` and `parents`.
+ * - parents: one record for each parent, by key. See joinParents_.
+ * - columns: what each heading was taken for.
  */
-function importPlan_(text) {
-  const [headings = [], ...lines] = splitCells_(text);
+function importPlan_(type, params) {
+  const refuse = (problem) => validationError_('Import', { rows: t_(problem) });
+  const rows = splitRows_(params.rows);
+  if (!rows.length) throw refuse('imports.noRows');
   const ministries = Ministry.all().filter(({ active }) => active);
-  const columns = headings.map((heading) => importColumn_(heading, ministries));
-  // A heading that comes twice only counts once, or the second could replace the first.
-  const used = columns.map((column, index) => (column && columns.findIndex((other) => other && other.key === column.key) === index ? column : null));
-  if (!used.some((column) => column && column.key === 'name')) throw validationError_('Import', { rows: t_('imports.noHeadings') });
-  if (!lines.length) throw validationError_('Import', { rows: t_('imports.noRows') });
+  const { index, columns } = findHeadings_(rows.map(({ cells }) => cells), type, ministries, params);
+  const headings = rows[index].cells.map(tidyName_);
+  const lines = rows.slice(index + 1);
+  if (!lines.length) throw refuse('imports.noRows');
+  if (lines.length > 500) throw refuse('imports.tooMany');
   // Without its heading, a column's values could end up under the wrong one.
-  if (lines.some((cells) => cells.slice(headings.length).some((cell) => cell.trim()))) throw validationError_('Import', { rows: t_('imports.moreColumns') });
-  if (lines.length > 500) throw validationError_('Import', { rows: t_('imports.tooMany') });
+  if (lines.some(({ cells }) => cells.slice(headings.length).some((cell) => cell.trim()))) throw refuse('imports.moreColumns');
+
+  const plan = { headings, columns, parents: {}, people: [] };
+  if (!columns.some((column) => column && column.key === 'name')) return plan;
 
   const everyone = Person.all();
-  const people = lines.map((cells, index) => {
-    const person = readImportRow_(used, cells, ministries);
-    const isKnown = everyone.some((other) => isSamePerson_(other, person.attributes));
-    const lookalike = isKnown ? '' : findLookalike_(person.attributes, everyone);
-    return { line: index + 2, ...person, isExisting: isKnown || Boolean(lookalike), lookalike };
+  const days = type === 'kid' ? gradeDays_(headings, columns, lines.map(({ cells }) => cells)) : [];
+  plan.people = lines.map(({ line, cells }, number) => {
+    const person = readImportRow_(type, columns, cells, ministries, days[number], params);
+    // A parent who turns out to be a minister keeps their one record, with their kids.
+    const parent = type === 'minister' && person.attributes.whatsapp
+      ? everyone.find((other) => other.type === 'adult' && other.whatsapp === person.attributes.whatsapp) : null;
+    const others = parent ? everyone.filter(({ id }) => id !== parent.id) : everyone;
+    const isKnown = others.some((other) => isSamePerson_(other, person.attributes));
+    const lookalike = isKnown ? '' : findLookalike_(person.attributes, others);
+    return { line, ...person, parentId: parent ? parent.id : null, isExisting: isKnown || Boolean(lookalike), lookalike };
   });
-  people.forEach((person, index) => {
+  plan.people.forEach((person, number) => {
+    // Someone who sent a form twice corrected it the second time, so the last one counts.
+    const later = plan.people.slice(number + 1).reverse().find((other) => isSamePerson_(other.attributes, person.attributes));
+    if (later) Object.assign(person, { isExisting: true, lookalike: t_('imports.newerRow', { line: later.line }) });
     if (person.isExisting) {
       person.problems = [];
       return;
     }
-    const isRepeat = (other) => isSamePerson_(other.attributes, person.attributes) || (person.attributes.nij && other.attributes.nij === person.attributes.nij);
-    const twin = people.slice(0, index).find(isRepeat);
+    const twin = plan.people.slice(0, number).find((other) => !other.isExisting && person.attributes.nij && other.attributes.nij === person.attributes.nij);
     if (twin) person.problems.push(t_('imports.repeated', { line: twin.line }));
   });
-  return { people, unused: headings.filter((heading, index) => heading.trim() && !used[index]) };
+  if (type === 'kid') plan.parents = joinParents_(plan.people.filter(isReadyToAdd_), everyone, params);
+  return plan;
 }
 
-/** What a heading stands for: { key, column } for a detail, or { key, ministry } for a yes or no about one ministry. */
-function importColumn_(heading, ministries) {
-  const key = nameKey_(heading.replace(/\(.*?\)/g, ''));
-  if (!key) return null;
-  const column = [...Object.keys(IMPORT_HEADINGS_), ...LDP_COLUMNS_]
-    .find((name) => [name, columnLabel_(name), ...(IMPORT_HEADINGS_[name] || [])].some((known) => nameKey_(known) === key));
-  if (column) return { key: column, column };
-  const ministry = findImportMinistry_(key, ministries);
-  return ministry ? { key: `ministry:${ministry.id}`, ministry } : null;
-}
-
-/** Finds a ministry by its name, or by the part before any brackets: 'SIC'. */
-function findImportMinistry_(name, ministries) {
-  const key = nameKey_(name);
-  return ministries.find((ministry) => [ministry.name, ministry.name.replace(/\(.*?\)/g, '')].some((known) => nameKey_(known) === key));
-}
-
-function readImportRow_(columns, cells, ministries) {
-  const attributes = { type: 'minister' };
+function readImportRow_(type, columns, row, ministries, gradeDay, params) {
+  const attributes = { type };
   const problems = {};
+  const checks = [];
   const joined = new Map();
+  const cells = {};
   columns.forEach((column, index) => {
-    const cell = tidyName_(cells[index]);
-    if (!column || IMPORT_BLANKS_.includes(cell.toUpperCase())) return;
-    const label = column.ministry ? column.ministry.name : hasText_(`imports.headings.${column.key}`) ? t_(`imports.headings.${column.key}`) : columnLabel_(column.key);
+    const cell = tidyName_(row[index]);
+    if (!column || isBlankCell_(cell)) return;
+    cells[column.key] = cell;
     try {
       if (column.ministry) {
         if (readYesNo_(cell)) joined.set(column.ministry.id, column.ministry);
@@ -127,14 +119,20 @@ function readImportRow_(columns, cells, ministries) {
           if (!course) throw new Error(t_('imports.unknown', { value: name }));
           attributes[course] = true;
         });
-      } else {
+      } else if (hasOwn_(Person.columns, column.key) && !(type === 'kid' && ['grade', 'whatsapp'].includes(column.key))) {
         const value = readImportCell_(column.key, cell);
         // "MSJ 1, MSJ 2" in one column and FALSE in another shouldn't cancel each other.
         if (!(LDP_COLUMNS_.includes(column.key) && attributes[column.key])) attributes[column.key] = value;
       }
     } catch (error) {
-      problems[column.key] = `${label} ${error.message}`;
+      problems[column.key] = `${column.label} ${error.message}`;
     }
+  });
+  const kid = type === 'kid' ? readKid_(attributes, cells, problems, checks, gradeDay, params) : {};
+  joined.forEach((ministry, id) => {
+    if (canServeIn_(ministry, type)) return;
+    joined.delete(id);
+    checks.push(t_('imports.ministersOnly', { ministry: ministry.name }));
   });
 
   try {
@@ -145,126 +143,156 @@ function readImportRow_(columns, cells, ministries) {
     Object.entries(error.errors).filter(([column]) => !problems[column])
       .forEach(([column, problem]) => { problems[column] = `${columnLabel_(column)} ${problem}`; });
   }
-  return { name: attributes.name || '', attributes, ministries: Array.from(joined.values()), problems: Object.values(problems) };
+  return { name: attributes.name || '', attributes, ministries: Array.from(joined.values()), problems: Object.values(problems), checks, ...kid };
 }
 
-function readImportCell_(column, cell) {
-  const { type, choices } = Person.columns[column];
-  if (type === 'boolean') return readYesNo_(cell);
-  if (type === 'date') return readImportDate_(cell);
-  if (type === 'phone') return savedPhone_(importPhone_(cell));
-  if (!choices) return cell;
-  // 'All Star' and 'Allstars' are the same, in any language of the app.
-  const key = (text) => nameKey_(text).replace(/s$/, '');
-  const known = choices.find((value) => [value, ...APP.languages.map((language) => findText_(language, `choices.${column}.${value}`))]
-    .some((name) => key(name) === key(cell))) || (column === 'position' && IMPORT_POSITIONS_[nameKey_(cell)]);
-  if (!known) throw new Error(t_('imports.unknown', { value: cell }));
-  return known;
-}
+/** Fills in what is different for a kid. Returns their { school, home, parents, grade }, with `grade` as it is today. */
+function readKid_(attributes, cells, problems, checks, gradeDay, params) {
+  if (!cells.position) attributes.position = 'simpatisan';
 
-function readYesNo_(cell) {
-  const key = cell.toLowerCase();
-  if (['true', 'yes', 'y', 'ya', '1', 'x', '✓', '✔'].includes(key)) return true;
-  if (['false', 'no', 'n', 'tidak', '0'].includes(key)) return false;
-  throw new Error(t_('imports.unknown', { value: cell }));
-}
+  // "Other" is explained in the next column of a form.
+  const typed = [cells.grade, cells.grade_other].filter(Boolean);
+  const grade = typed.map(readGrade_).find(Boolean) || '';
+  if (typed.length && !grade) checks.push(t_('imports.grade', { value: typed.join(', ') }));
+  const school = cells.school ? readSchoolName_(cells.school, grade) : '';
+  const today = grade ? gradeAfter_(grade, gradeDay, today_(), schoolYearStart_(school ? findSchool_(school) || { name: school } : null)) : '';
+  if (grade) Object.assign(attributes, { grade, grade_on: gradeDay });
+  // Kids stay in the last class until a leader graduates them.
+  if (!cells.class && today) attributes.class = usualClass_(today) || Person.columns.class.choices[Person.columns.class.choices.length - 1];
 
-/** Reads '21 Dec 2002', '21/12/2002' with the day first, or '2002-12-21'. */
-function readImportDate_(cell) {
-  const [, year, month, day] = cell.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/) || [];
-  const [, first, middle, last] = year ? [null, day, month, year] : cell.match(/^(\d{1,2})[\s/.-]+(\p{L}+|\d{1,2})[\s/.,-]+(\d{4})$/u) || [];
-  const months = APP.languages.map((language) => findText_(language, 'dates.monthsShort'));
-  const number = /^\d+$/.test(middle || '') ? Number(middle)
-    : Math.max(...months.map((names) => names.findIndex((name) => (middle || '?').toLowerCase().startsWith(name.toLowerCase())))) + 1;
-  if (!number) throw new Error(t_('imports.date'));
-  return [last, String(number).padStart(2, '0'), first.padStart(2, '0')].join('-');
-}
-
-/** Adds the + that spreadsheets drop: '(65)91234567' -> '+6591234567'. A number too short to have a country code stays as it is. */
-function importPhone_(cell) {
-  const digits = cell.replace(/\D/g, '');
-  return !cell.startsWith('+') && /^[1-9]\d{9,}$/.test(digits) ? `+${digits}` : cell;
-}
-
-/** The same name, and the same birthday unless one of them has none. */
-function isSamePerson_(a, b) {
-  if (!a.name || !b.name || nameKey_(a.name) !== nameKey_(b.name)) return false;
-  return !a.born_on || !b.born_on || a.born_on === b.born_on;
-}
-
-/**
- * Someone in the app who may be the same person under another name, as text to show,
- * or ''. They are skipped, because adding a missing person later is easier than
- * finding and merging two records of one person.
- */
-function findLookalike_(person, everyone) {
-  const same = (column, other) => Boolean(person[column]) && nameKey_(String(person[column])) === nameKey_(String(other[column] || ''));
-  const hasOtherBirthday = (other) => Boolean(person.born_on && other.born_on && person.born_on !== other.born_on);
-  const reasons = [
-    ['imports.sameNij', (other) => same('nij', other)],
-    ['imports.sameName', (other) => same('name', other)],
-    // A kid is often saved with a parent's number or email.
-    ['imports.sameEmail', (other) => other.type !== 'kid' && same('email', other)],
-    ['imports.samePhone', (other) => other.type !== 'kid' && same('whatsapp', other)],
-    ['imports.similarName', (other) => !hasOtherBirthday(other) && isPartOfName_(person.name, other.name)],
-  ];
-  for (const [text, matches] of reasons) {
-    const other = everyone.find(matches);
-    if (other) return t_(text, { name: other.name });
+  const usualAge = { preschool: 0, kindergarten: 0, kindergarten_1: 5, kindergarten_2: 6 }[grade] || Number(grade) + 6;
+  if (attributes.born_on && usualAge) {
+    const age = Number(gradeDay.slice(0, 4)) - Number(attributes.born_on.slice(0, 4));
+    const text = t_('imports.age', { grade: choiceLabel_('grade', grade), date: display_('date', attributes.born_on) });
+    if (age < 3) problems.born_on = text;
+    else if (Math.abs(age - usualAge) > 1) checks.push(text);
   }
-  return '';
-}
 
-/** Whether every word of the shorter name is in the longer one, in any order: 'Kim Lee' and 'Lee Kim Ann'. */
-function isPartOfName_(a, b) {
-  const [shorter, longer] = [a, b].map((name) => String(name || '').split(/\s+/).map(nameKey_).filter(Boolean)).sort((x, y) => x.length - y.length);
-  return shorter.length > 0 && shorter.every((word) => longer.includes(word));
-}
-
-/** Splits text copied from a spreadsheet into rows of cells. A cell with a line break or a tab in it comes in quotes. */
-function splitCells_(text) {
-  const rows = [[]];
-  const pattern = /(?:"((?:[^"]|"")*)"(?=\t|\r?\n|$)|([^\t\r\n]*))(\t|\r?\n|$)/gy;
-  const source = String(text || '');
-  while (pattern.lastIndex <= source.length) {
-    const [, quoted, plain, end] = pattern.exec(source);
-    rows[rows.length - 1].push(quoted === undefined ? plain : quoted.replace(/""/g, '"'));
-    if (!end) break;
-    if (end !== '\t') rows.push([]);
+  const usual = Guardianship.columns.relationship.choices.includes(params.relationship) ? params.relationship : 'parent';
+  const parents = readParents_(cells, checks, usual);
+  if (cells.whatsapp) {
+    try {
+      const number = readImportPhone_(cells.whatsapp);
+      const parent = parents.find(({ whatsapp }) => whatsapp === number);
+      const who = ['mother', 'father'].find((word) => PARENT_WORDS_[word].test(cells.whatsapp));
+      if (parent && who) Object.assign(parent, { relationship: who, isSure: true });
+      // A parent's number isn't the kid's own.
+      if (!parent && !who) attributes.whatsapp = number;
+    } catch (error) {
+      checks.push(t_('imports.kidPhone', { value: cells.whatsapp }));
+    }
   }
-  return rows.filter((cells) => cells.some((cell) => cell.trim()));
+  return { school, home: cells.area ? readArea_(cells.area) : null, parents, grade: today };
+}
+
+function saveMinisters_(adding) {
+  const added = adding.filter(({ parentId }) => !parentId);
+  const people = new Map(Person.createAll(added.map(({ attributes }) => attributes)).map(({ id }, index) => [added[index], id]));
+  const parents = adding.filter(({ parentId }) => parentId);
+  Person.updateAll(parents.map(({ parentId, attributes }) => [parentId, attributes]));
+  parents.forEach((person) => people.set(person, person.parentId));
+  saveImportedMinistries_(adding, people);
+  refreshAccess_();
+  return {
+    message: t_('imports.added', { count: adding.length }),
+    links: [{ label: t_('people.back'), url: urlFor_('people', { view: 'minister' }) }],
+  };
+}
+
+function saveKids_(adding, parents) {
+  const schoolIds = {};
+  School.all().forEach(({ id, name }) => { schoolIds[nameKey_(name)] = id; });
+  const schools = new Map(adding.filter(({ school }) => school && !schoolIds[nameKey_(school)]).map(({ school }) => [nameKey_(school), { name: school }]));
+  School.createAll(Array.from(schools.values())).forEach(({ id, name }) => { schoolIds[nameKey_(name)] = id; });
+
+  // Siblings share one home, so it is corrected in one place.
+  const homeKey = ({ home, parents: [parent], attributes }) => (
+    [parent ? parent.key : `${attributes.name} ${attributes.born_on}`, home.country, nameKey_(home.area)].join('|')
+  );
+  const homes = new Map(adding.filter(({ home }) => home).map((kid) => [homeKey(kid), kid]));
+  const addresses = Address.createAll(Array.from(homes.values()).map(({ home, attributes, parents: [parent] }) => (
+    addressAttributes_({ name: t_('addresses.home', { name: parent ? parents[parent.key].existing || parents[parent.key].name : attributes.name }), place_type: 'home', ...home })
+  )));
+  const addressIds = Object.fromEntries(Array.from(homes.keys()).map((key, index) => [key, addresses[index].id]));
+
+  const kids = Person.createAll(adding.map((kid) => ({
+    ...kid.attributes,
+    school_id: kid.school ? schoolIds[nameKey_(kid.school)] : null,
+    address_id: kid.home ? addressIds[homeKey(kid)] : null,
+  })));
+  const added = Object.values(parents).filter(({ id }) => !id);
+  Person.createAll(added.map(({ name, whatsapp, notes }) => ({ type: 'adult', name, whatsapp, notes }))).forEach(({ id }, index) => { added[index].id = id; });
+  Guardianship.createAll(adding.flatMap((kid, index) => {
+    const own = Array.from(new Set(kid.parents.map(({ key }) => key)));
+    return own.map((key, place) => ({ kid_id: kids[index].id, guardian_id: parents[key].id, relationship: parents[key].relationship, main: !place }));
+  }));
+  saveImportedMinistries_(adding, new Map(adding.map((kid, index) => [kid, kids[index].id])));
+  refreshAccess_();
+  return {
+    message: t_('imports.addedKids', { count: kids.length, parents: added.length }),
+    links: [{ label: t_('people.back'), url: urlFor_('people', { view: 'kid' }) }, { label: t_('groups.kidsWithout'), url: urlFor_('people', { view: 'unplaced' }) }],
+  };
+}
+
+function saveImportedMinistries_(people, ids) {
+  MinistryMembership.createAll(people.flatMap((person) => person.ministries.map((ministry) => ({ person_id: ids.get(person), ministry_id: ministry.id }))));
 }
 
 /** What the page shows before anything is saved. */
-function importPreview_({ people, unused }) {
-  const adding = people.filter(({ isExisting, problems }) => !isExisting && !problems.length);
+function importPreview_({ headings, columns, people, parents }, type) {
+  const adding = people.filter(isReadyToAdd_);
   const wrong = people.filter(({ problems }) => problems.length);
-  const existing = people.filter(({ isExisting, lookalike }) => isExisting && !lookalike);
   const maybe = people.filter(({ lookalike }) => lookalike);
+  const existing = people.filter(({ isExisting, lookalike }) => isExisting && !lookalike);
+  const toCheck = adding.filter(({ checks }) => checks.length);
+  const hasName = columns.some((column) => column && column.key === 'name');
+  const count = (text, list) => (list.length ? t_(text, { count: list.length }) : '');
+  const shown = new Set();
   return {
-    message: [
+    message: !hasName ? t_('imports.noName') : [
       t_('imports.willAdd', { count: adding.length }),
-      existing.length ? t_('imports.willSkip', { count: existing.length }) : '',
-      maybe.length ? t_('imports.maybeSkip', { count: maybe.length }) : '',
-      wrong.length ? t_('imports.wrong', { count: wrong.length }) : '',
+      count('imports.toCheck', toCheck),
+      count('imports.willSkip', existing),
+      count('imports.maybeSkip', maybe),
+      count('imports.wrong', wrong),
     ].filter(Boolean).join(' '),
-    unused: unused.length ? t_('imports.unused', { headings: unused.join(', ') }) : '',
-    canSave: adding.length > 0 && !wrong.length,
-    button: t_('imports.confirm', { count: adding.length }),
+    hasName,
+    expected: adding.length,
+    canSave: adding.length > 0,
+    button: t_(`imports.confirm.${type}`, { count: adding.length }),
+    options: importOptions_(type, Ministry.all().filter(({ active }) => active)).map(({ key, label }) => ({ value: key, label })),
+    columns: headings.map((heading, index) => ({ heading: heading || t_('imports.columnNumber', { number: index + 1 }), key: columns[index] ? columns[index].key : '' })),
     // Problems first, so nobody has to look for them.
-    people: [...wrong, ...maybe, ...existing, ...adding].map(({ line, name, attributes, ministries, problems, isExisting, lookalike }) => ({
-      line,
-      name,
-      problems,
-      isExisting,
-      lookalike,
-      details: [
-        ...['class', 'position'].map((column) => choiceLabel_(column, attributes[column])),
-        attributes.born_on && !problems.length ? display_('date', attributes.born_on) : '',
-        ...passedCourses_(attributes, LDP_COLUMNS_),
-        ...ministries.map((ministry) => ministry.name),
-        attributes.status && attributes.status !== 'active' ? choiceLabel_('status', attributes.status) : '',
-      ].filter(Boolean).join(' · '),
+    people: [...wrong, ...toCheck, ...maybe, ...existing, ...adding.filter((person) => !toCheck.includes(person))].map((person) => ({
+      line: person.line,
+      name: person.name,
+      problems: person.problems,
+      checks: person.checks,
+      isExisting: person.isExisting,
+      lookalike: person.lookalike,
+      becomesMinister: Boolean(person.parentId),
+      details: importDetails_(person),
+      parents: isReadyToAdd_(person) && type === 'kid' ? person.parents.map(({ key }) => {
+        const isRepeat = shown.has(key);
+        shown.add(key);
+        const { name, whatsapp, existing: other, relationship } = parents[key];
+        return { key, name: other || name, phone: whatsapp ? phoneText_(whatsapp) : '', note: other ? t_('imports.alreadyHere') : '', relationship, isRepeat };
+      }) : [],
     })),
   };
+}
+
+function importDetails_({ attributes, ministries, problems, school, home, grade }) {
+  return [
+    choiceLabel_('class', attributes.class),
+    choiceLabel_('position', attributes.position),
+    choiceLabel_('grade', grade || null),
+    school,
+    home ? home.area : '',
+    attributes.born_on && !problems.length ? display_('date', attributes.born_on) : '',
+    attributes.type === 'kid' && attributes.whatsapp ? phoneText_(attributes.whatsapp) : '',
+    ...passedCourses_(attributes, LDP_COLUMNS_),
+    ...ministries.map((ministry) => ministry.name),
+    attributes.status && attributes.status !== 'active' ? choiceLabel_('status', attributes.status) : '',
+  ].filter(Boolean).join(' · ');
 }
