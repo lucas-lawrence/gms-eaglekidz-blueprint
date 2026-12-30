@@ -65,6 +65,8 @@ function dashboard_(params) {
     group,
     rows,
     count: countPositions_(rows.flatMap(({ places }) => places)),
+    // Null when it isn't counted, which is different from nobody waiting.
+    waiting: isNarrowed || !isCoach ? null : waiting.length,
     healthy: rows.filter(({ health }) => health.status === 'healthy').length,
     nextSteps: isCoach || rows.some(({ id }) => canSeeNextSteps_(id)) ? nextSteps_([...kids, ...waiting], rows) : null,
     followUps: isCoach ? followUps_({ rows, kids, waiting }) : null,

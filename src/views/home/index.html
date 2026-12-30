@@ -4,7 +4,7 @@
 </div>
 <? if (user && !dashboard) { ?><p class="message"><?= t_('home.noAccess') ?></p><? } ?>
 <? if (dashboard) { ?>
-<? const { leaders, leader, groupChoices, group, rows, count, healthy, nextSteps, followUps, birthdays } = dashboard; ?>
+<? const { leaders, leader, groupChoices, group, rows, count, waiting, healthy, nextSteps, followUps, birthdays } = dashboard; ?>
 <? if (leaders.length || groupChoices.length) { const chosen = leader ? { leader: leader.id } : {}; ?>
 <div class="link-menus">
   <? if (leaders.length) { ?>
@@ -31,6 +31,7 @@
 <section class="section">
   <dl class="stats">
     <div class="card"><dt><?= t_('home.total') ?></dt><dd><?= count.total ?></dd></div>
+    <? if (waiting !== null) { ?><div class="card"><dt><?= t_('groups.kidsWithout') ?></dt><dd><? if (waiting) { ?><a href="<?= urlFor_('people', { view: 'unplaced' }) ?>" aria-label="<?= `${t_('groups.kidsWithout')}: ${waiting}` ?>"><?= waiting ?></a><? } else { ?>0<? } ?></dd></div><? } ?>
     <div class="card"><dt><?= t_('home.ratio') ?></dt><dd><?= ratioText_(count.ratio) ?></dd></div>
     <div class="card"><dt><?= t_('home.healthy') ?></dt><dd><?= `${healthy} / ${rows.length}` ?></dd></div>
   </dl>

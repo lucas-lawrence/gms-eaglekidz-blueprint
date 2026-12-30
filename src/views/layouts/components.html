@@ -274,6 +274,11 @@
   .stats > div { align-content: space-between; gap: 0.25rem; padding: 0.875rem 1rem; }
   .stats dt { color: var(--text-muted); font-size: 0.875rem; }
   .stats dd { margin: 0; font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stats > div:has(a) { position: relative; }
+  @media (max-width: 40rem) { .stats:not(.small):has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* No card alone on a row. */
+  .stats a { text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .stats a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-card); } /* The whole card opens the list. */
+  .stats > div:has(a):hover { background: var(--surface-hover); }
   .stats.small dd { font-size: 1.25rem; }
   /* A card that opens and closes. */
   .fold { display: block; max-width: 48rem; }
