@@ -1,0 +1,122 @@
+<div class="page-header">
+  <h1><?= t_('users.addSeveral') ?></h1>
+  <p class="muted"><?= t_('users.severalIntro') ?></p>
+</div>
+<form class="card form" id="add-users" data-form="users/save-several">
+  <datalist id="people-emails"></datalist>
+  <div class="user-rows" data-lookup="<?= JSON.stringify(lookup) ?>" data-roles="<?= JSON.stringify(roles) ?>" data-role="<?= role ?>"></div>
+  <div class="row"><button class="button" type="button" data-more><?!= icon_('plus') ?><?= t_('users.addRow') ?></button></div>
+  <p class="muted"><?= t_(usesEmailCode_() ? 'users.codeIntro' : 'users.googleIntro') ?></p>
+  <div class="row">
+    <button class="button primary" type="submit"><?= t_('users.addSeveral') ?></button>
+    <a class="button" href="<?= urlFor_('users') ?>"><?= t_('common.cancel') ?></a>
+  </div>
+</form>
+<script>
+  /* One row for each user. An email from People shows whose it is before anything is saved. */
+  (function () {
+    const TEXT = <?!= textJson_('users') ?>;
+    const LABELS = <?!= JSON.stringify({ email: t_('columns.email'), role: t_('columns.role') }) ?>;
+    const REMOVE_ICON = <?!= JSON.stringify(icon_('close')) ?>;
+    const form = document.getElementById('add-users');
+    const box = form.querySelector('.user-rows');
+    const lookup = JSON.parse(box.dataset.lookup);
+    const roles = JSON.parse(box.dataset.roles);
+    const make = (tag, properties = {}) => Object.assign(document.createElement(tag), properties);
+    const emails = () => Array.from(box.querySelectorAll('input[type="email"]'));
+    const roleIn = (row) => row.querySelector('select');
+    let count = 0;
+
+    document.getElementById('people-emails').append(...Object.entries(lookup)
+      .filter(([, { state }]) => state === 'person').map(([value, { name }]) => make('option', { value, label: name })));
+
+    function describe(value) {
+      const email = value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return '';
+      const { state = 'unknown', name = '', detail = '' } = Object.hasOwn(lookup, email) ? lookup[email] : {};
+      return fillText(TEXT.matches[state], { name, detail });
+    }
+
+    function addRow(role = box.dataset.role) {
+      const number = (count += 1);
+      const row = make('div', { className: 'user-row' });
+      row.setAttribute('role', 'group');
+      const fieldOf = (key, control) => {
+        const field = make('div', { className: 'field' });
+        field.dataset.field = control.name;
+        field.dataset.label = LABELS[key];
+        control.id = `user-${key}-${number}`;
+        field.append(make('label', { textContent: LABELS[key], htmlFor: control.id }));
+        return field;
+      };
+
+      const input = make('input', { type: 'email', name: `email:${number}`, className: 'control', autocomplete: 'off' });
+      input.setAttribute('list', 'people-emails');
+      input.setAttribute('aria-describedby', `user-match-${number}`);
+      const person = make('input', { type: 'hidden', name: `person:${number}` });
+      const match = make('span', { className: 'hint', id: `user-match-${number}` });
+      match.setAttribute('role', 'status');
+      const email = fieldOf('email', input);
+      email.append(input, person, match);
+
+      const select = make('select', { name: `role:${number}`, className: 'control' });
+      select.append(...roles.map(({ value, label }) => new Option(label, value, false, value === role)));
+      const plain = make('div', { className: 'plain-select' });
+      plain.append(select);
+      const chosen = fieldOf('role', select);
+      chosen.append(plain);
+
+      const remove = make('button', { type: 'button', className: 'icon-button', innerHTML: REMOVE_ICON, title: TEXT.removeRow });
+      remove.addEventListener('click', () => {
+        const next = row.nextElementSibling || row.previousElementSibling || addRow();
+        row.remove();
+        next.querySelector('input').focus();
+      });
+      const show = () => {
+        const { state, id = '' } = lookup[input.value.trim().toLowerCase()] || {};
+        match.textContent = describe(input.value);
+        /* What was shown here is what gets linked. The server refuses if it has changed since. */
+        person.value = state === 'person' ? id : '';
+        remove.setAttribute('aria-label', input.value ? fillText(TEXT.removeNamed, { email: input.value }) : TEXT.removeRow);
+        row.setAttribute('aria-label', input.value || LABELS.email);
+      };
+      input.addEventListener('input', show);
+      input.addEventListener('paste', (event) => {
+        const pasted = event.clipboardData.getData('text').match(/[^\s<>,;"']+@[^\s<>,;"']+/g) || [];
+        if (pasted.length < 2) return;
+        event.preventDefault();
+        fill(row, Array.from(new Set(pasted)));
+      });
+      /* Enter goes on to the next row, so nobody gets access before the list is finished. */
+      input.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        (row.nextElementSibling || addRow(select.value)).querySelector('input').focus();
+      });
+
+      row.append(email, chosen, remove);
+      box.append(row);
+      show();
+      return row;
+    }
+
+    /* Puts several pasted emails in this row and the empty ones after it, all with this row's role. */
+    function fill(row, pasted) {
+      const role = roleIn(row).value;
+      const others = emails().filter((input) => !row.contains(input) && !input.value);
+      const targets = [row.querySelector('input'), ...others];
+      pasted.forEach((value, index) => {
+        const input = targets[index] || addRow(role).querySelector('input');
+        input.value = value;
+        roleIn(input.closest('.user-row')).value = role;
+        input.dispatchEvent(new Event('input'));
+      });
+    }
+
+    form.querySelector('[data-more]').addEventListener('click', () => {
+      const last = box.lastElementChild;
+      addRow(last ? roleIn(last).value : undefined).querySelector('input').focus();
+    });
+    [1, 2, 3].forEach(() => addRow());
+  })();
+</script>

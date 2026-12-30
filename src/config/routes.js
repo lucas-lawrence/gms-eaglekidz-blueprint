@@ -53,6 +53,7 @@ const ROUTES = {
   'addresses/edit': { ...COACHES_, action: (request) => AddressesController.edit(request) },
   'users': { ...ADMINS_, demo: false, action: (request) => UsersController.index(request) },
   'users/show': { ...ADMINS_, demo: false, action: (request) => UsersController.show(request) },
+  'users/add': { ...ADMINS_, demo: false, action: (request) => UsersController.addSeveral(request) },
   'users/new': { ...ADMINS_, demo: false, action: (request) => UsersController.add(request) },
   'users/edit': { ...ADMINS_, demo: false, action: (request) => UsersController.edit(request) },
   'example-data': { ...ADMINS_, demo: false, action: (request) => ExampleDataController.index(request) },
@@ -93,6 +94,7 @@ const FORMS = {
   'example-data/add': { ...ADMINS_, action: (request) => ExampleDataController.add(request) },
   'example-data/remove': { ...ADMINS_, action: (request) => ExampleDataController.remove(request) },
   'users/save': { ...ADMINS_, action: (request) => UsersController.save(request) },
+  'users/save-several': { ...ADMINS_, action: (request) => UsersController.saveSeveral(request) },
 };
 
 const DEFAULT_PAGE = 'home';

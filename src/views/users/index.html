@@ -2,7 +2,7 @@
   <h1><?= t_('users.title') ?></h1>
   <p class="muted"><?= t_('users.intro') ?></p>
   <? if (canEdit) { ?>
-  <div class="page-actions"><a class="button primary" href="<?= urlFor_('users/new') ?>"><?= t_('users.add') ?></a></div>
+  <div class="page-actions"><a class="button primary" href="<?= urlFor_('users/add') ?>"><?= t_('users.addSeveral') ?></a></div>
   <? } ?>
 </div>
 <? if (canOpenPage_('example-data')) { ?><div class="row"><a class="button" href="<?= urlFor_('example-data') ?>"><?= t_('exampleData.title') ?></a></div><? } ?>
