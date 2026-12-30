@@ -75,7 +75,7 @@ If your kids or ministers are already in a spreadsheet or a Google Form, an admi
 2. Copy the rows with their headings and paste them. The app finds the headings itself, in any order, and you can change what it took a column for.
 3. Look at the result. It shows who will be added, what to check, and who is left out and why. Nothing is saved until you confirm.
 
-Kids come with their school, area and parents. Brothers and sisters are linked to the same parent and share one home. If the list has no positions for ministers, choose one for everyone.
+Kids come with their school, area and parents. Brothers and sisters are linked to the same parent and share one home. If the list has no positions for ministers, choose one for everyone. You can also choose the class each minister serves in, and mark those who left.
 
 Anyone who is already in the app is skipped. A minister with the same phone number as a parent becomes one person with them, and keeps their kids. For anyone else who looks like a duplicate, you choose: skip them, or add them as someone else. A minister with only the same name as a parent can also be made one with them.
 

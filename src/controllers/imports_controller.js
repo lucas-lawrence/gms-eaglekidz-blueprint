@@ -17,6 +17,8 @@ const ImportsController = {
       ministries: Ministry.all().filter(({ active }) => active).map(({ name }) => name),
       relationships: choicesFor_(Guardianship, 'relationship'),
       positions: choicesFor_(Person, 'position'),
+      classes: choicesFor_(Person, 'class'),
+      statuses: choicesFor_(Person, 'status'),
     });
   },
 
@@ -71,7 +73,8 @@ function importPlan_(type, params) {
   const everyone = Person.all();
   const days = type === 'kid' ? gradeDays_(headings, columns, lines.map(({ cells }) => cells)) : [];
   plan.people = lines.map(({ line, cells }, number) => {
-    const person = readImportRow_(type, columns, cells, ministries, days[number], params);
+    const chosen = type === 'minister' ? { class: params[`class:${line}`], status: params[`status:${line}`] } : {};
+    const person = readImportRow_(type, columns, cells, ministries, days[number], params, chosen);
     // A parent who turns out to be a minister keeps their one record, with their kids.
     let parent = type === 'minister' && person.attributes.whatsapp
       ? everyone.find((other) => other.type === 'adult' && other.whatsapp === person.attributes.whatsapp) : null;
@@ -147,7 +150,8 @@ function shareHomes_(kids, parents, everyone) {
   });
 }
 
-function readImportRow_(type, columns, row, ministries, gradeDay, params) {
+/** `chosen` is what was picked for this row on the page. It comes before what the list says. */
+function readImportRow_(type, columns, row, ministries, gradeDay, params, chosen) {
   const attributes = { type };
   const problems = {};
   const checks = [];
@@ -182,6 +186,14 @@ function readImportRow_(type, columns, row, ministries, gradeDay, params) {
     }
   });
   if (type === 'minister' && !cells.position && Person.columns.position.choices.includes(params.position)) attributes.position = params.position;
+  Object.entries(chosen).forEach(([column, value]) => {
+    const isEmptied = column === 'class' && value === '';
+    if (!isEmptied && !Person.columns[column].choices.includes(value)) return;
+    attributes[column] = value || null;
+    delete problems[column];
+    // A date and a reason from the list no longer fit someone who is active after all.
+    if (value === 'active') ['status_on', 'left_reason'].forEach((name) => { delete attributes[name]; delete problems[name]; });
+  });
   const kid = type === 'kid' ? readKid_(attributes, cells, problems, checks, gradeDay, params) : {};
   joined.forEach((ministry, id) => {
     if (canServeIn_(ministry, type)) return;
@@ -325,6 +337,9 @@ function importPreview_({ headings, columns, people, parents }, type) {
       lookalike: person.lookalike,
       match: person.match,
       becomesMinister: Boolean(person.parentId),
+      class: person.attributes.class || '',
+      status: person.attributes.status || 'active',
+      isReady: isReadyToAdd_(person),
       details: importDetails_(person),
       parents: isReadyToAdd_(person) && type === 'kid' ? person.parents.map(({ key }) => {
         const isRepeat = shown.has(key);
@@ -338,7 +353,8 @@ function importPreview_({ headings, columns, people, parents }, type) {
 
 function importDetails_({ attributes, ministries, problems, school, home, grade }) {
   return [
-    choiceLabel_('class', attributes.class),
+    // A minister's class and status have their own columns.
+    attributes.type === 'kid' ? choiceLabel_('class', attributes.class) : '',
     choiceLabel_('position', attributes.position),
     choiceLabel_('grade', grade || null),
     school,
@@ -347,6 +363,6 @@ function importDetails_({ attributes, ministries, problems, school, home, grade 
     attributes.type === 'kid' && attributes.whatsapp ? phoneText_(attributes.whatsapp) : '',
     ...passedCourses_(attributes, LDP_COLUMNS_),
     ...ministries.map((ministry) => ministry.name),
-    attributes.status && attributes.status !== 'active' ? choiceLabel_('status', attributes.status) : '',
+    attributes.type === 'kid' && attributes.status && attributes.status !== 'active' ? choiceLabel_('status', attributes.status) : '',
   ].filter(Boolean).join(' · ');
 }

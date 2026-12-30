@@ -22,7 +22,7 @@
     <p class="message" role="status" data-summary></p>
     <div class="table-card">
       <table>
-        <thead><tr><th><?= t_('imports.row') ?></th><th><?= t_('columns.name') ?></th><th><?= t_('imports.result') ?></th><? if (type === 'kid') { ?><th><?= t_('imports.parents') ?></th><? } ?><th><?= t_('imports.details') ?></th></tr></thead>
+        <thead><tr><th><?= t_('imports.row') ?></th><th><?= t_('columns.name') ?></th><th><?= t_('imports.result') ?></th><? if (type === 'kid') { ?><th><?= t_('imports.parents') ?></th><? } else { ?><th><?= t_('imports.serves') ?></th><th><?= t_('columns.status') ?></th><? } ?><th><?= t_('imports.details') ?></th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -44,6 +44,8 @@
   (function () {
     const TEXT = <?!= textJson_('imports') ?>;
     const RELATIONSHIPS = <?!= JSON.stringify(relationships) ?>;
+    const CLASSES = <?!= JSON.stringify([{ value: '', label: t_('imports.noClass') }, ...classes]) ?>;
+    const STATUSES = <?!= JSON.stringify(statuses) ?>;
     const form = document.getElementById('import');
     const isKids = form.elements.type.value === 'kid';
     const { step, expected } = form.elements;
@@ -142,6 +144,19 @@
       return result;
     };
 
+    /* The class a minister serves in, and whether they still do. The rest of the row stays right, so no new check is needed. */
+    const showChoice = (person, column, options, label) => {
+      const cell = document.createElement('td');
+      const value = person[column];
+      if (person.isReady) {
+        /* Ministers don't graduate, so that is only there if the list says so. */
+        const select = makeSelect(`${column}:${person.line}`, options.filter((option) => option.value !== 'graduated' || value === 'graduated'), value);
+        select.setAttribute('aria-label', `${label}, ${person.name}`);
+        cell.append(wrap(select));
+      }
+      return cell;
+    };
+
     form.addEventListener('formsaved', (event) => {
       const { people, message, canSave, button: confirm } = event.detail;
       if (!people) return; /* They were added, so the usual message is right. */
@@ -156,6 +171,8 @@
           const cell = document.createElement('td');
           cell.append(...person.parents.map(showParent));
           row.append(cell);
+        } else {
+          row.append(showChoice(person, 'class', CLASSES, TEXT.serves), showChoice(person, 'status', STATUSES, TEXT.status));
         }
         row.append(make('td', person.details, 'import-details'));
         return row;
