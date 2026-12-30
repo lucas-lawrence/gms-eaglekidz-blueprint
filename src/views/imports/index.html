@@ -36,7 +36,7 @@
   <h2 class="section-label"><?= t_('imports.tipsTitle') ?></h2>
   <p class="muted"><?= t_(`imports.tips.${type}`) ?></p>
   <? if (type === 'kid') { ?><p class="muted"><?= t_('imports.tips.grades') ?></p><? } ?>
-  <p class="muted"><?= t_('imports.tips.skipped') ?></p>
+  <p class="muted"><?= t_(type === 'kid' ? 'imports.tips.skipped' : 'imports.tips.skippedMinisters') ?></p>
   <p class="muted"><?= t_('imports.tips.ministries', { ministries: ministries.join(', ') }) ?></p>
 </section>
 <script>
@@ -114,6 +114,7 @@
 
     /* Someone who may already be here. Choosing checks the rows again, because the number to add changes. */
     let picked = '';
+    const choiceSelects = () => Array.from(preview.querySelectorAll('select[data-saved]'));
     const showMatch = ({ line, name, match }) => {
       const select = makeSelect(`person:${line}`, match.choices, match.choice);
       select.setAttribute('aria-label', TEXT.matchOf.replace('{name}', name));
@@ -144,21 +145,35 @@
       return result;
     };
 
+    /* The button says what will happen: how many are added, and how many who are already here change. */
+    let adding = 0;
+    const showButton = () => {
+      const changed = new Set(choiceSelects().filter(({ dataset, value }) => dataset.saved !== '-' && dataset.saved !== `=${value}`).map(({ name }) => name.split(':')[1])).size;
+      const total = adding + changed;
+      const text = (adding && changed && TEXT.confirm.both) || (changed && TEXT.confirm.update) || TEXT.confirm[isKids ? 'kid' : 'minister'];
+      expected.value = total;
+      step.value = total ? 'save' : 'check';
+      label.data = total ? text.replace('{count}', adding).replace('{changed}', changed) : usual.label;
+      button.dataset.busy = total ? TEXT[adding ? 'adding' : 'saving'] : usual.busy;
+    };
+
     /* The class a minister serves in, and whether they still do. The rest of the row stays right, so no new check is needed. */
     const showChoice = (person, column, options, label) => {
       const cell = document.createElement('td');
       const value = person[column];
-      if (person.isReady) {
+      if (person.isReady || person.isKnown) {
         /* Ministers don't graduate, so that is only there if the list says so. */
         const select = makeSelect(`${column}:${person.line}`, options.filter((option) => option.value !== 'graduated' || value === 'graduated'), value);
         select.setAttribute('aria-label', `${label}, ${person.name}`);
+        select.dataset.saved = person.isKnown ? `=${person.saved[column]}` : '-'; /* '-' for someone new */
+        select.addEventListener('change', showButton);
         cell.append(wrap(select));
       }
       return cell;
     };
 
     form.addEventListener('formsaved', (event) => {
-      const { people, message, canSave, button: confirm } = event.detail;
+      const { people, message } = event.detail;
       if (!people) return; /* They were added, so the usual message is right. */
       event.preventDefault();
       startAgain();
@@ -179,12 +194,8 @@
       }));
       preview.querySelector('.table-card').hidden = !people.length;
       preview.hidden = false;
-      expected.value = event.detail.expected;
-      if (canSave) {
-        step.value = 'save';
-        label.data = confirm;
-        button.dataset.busy = TEXT.adding;
-      }
+      adding = event.detail.expected;
+      showButton();
       (form.elements[picked] || preview).focus();
       picked = '';
     });

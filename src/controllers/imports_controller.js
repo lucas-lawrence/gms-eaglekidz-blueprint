@@ -32,8 +32,10 @@ const ImportsController = {
       // Everything is checked again, because the page or the Sheet may have changed since.
       const plan = importPlan_(type, params);
       const adding = plan.people.filter(isReadyToAdd_);
-      if (!adding.length || String(adding.length) !== String(params.expected)) throw namedError_('Refused', t_('imports.changed'));
-      return type === 'kid' ? saveKids_(adding, plan.parents) : saveMinisters_(adding);
+      const updating = plan.people.filter(({ changes }) => changes);
+      const count = adding.length + updating.length;
+      if (!count || String(count) !== String(params.expected)) throw namedError_('Refused', t_('imports.changed'));
+      return type === 'kid' ? saveKids_(adding, plan.parents) : saveMinisters_(adding, updating);
     });
   },
 };
@@ -49,7 +51,8 @@ function isReadyToAdd_({ isExisting, problems }) {
 /**
  * Reads the pasted rows. Returns:
  * - people: { line, name, attributes, ministries, problems, checks, isExisting, lookalike, match }
- *   for each row. `match` is what the visitor can choose for a lookalike. `problems` stop someone from being added, and `checks` don't. Kids also
+ *   for each row. `match` is what the visitor can choose for a lookalike. `known` is the
+ *   minister who is already here, and `changes` is their new class or status, or null. `problems` stop someone from being added, and `checks` don't. Kids also
  *   have `school`, `home` and `parents`.
  * - parents: one record for each parent, by key. See joinParents_.
  * - columns: what each heading was taken for.
@@ -81,6 +84,8 @@ function importPlan_(type, params) {
     const others = parent ? everyone.filter(({ id }) => id !== parent.id) : everyone;
     // A parent with the same name but another number may be someone else, so the visitor decides.
     const isKnown = others.some((other) => !(type === 'minister' && other.type === 'adult') && isSamePerson_(other, person.attributes));
+    const ministers = others.filter((other) => other.type === 'minister' && isSamePerson_(other, person.attributes));
+    const known = type === 'minister' && ministers.length === 1 ? ministers[0] : null;
     const found = isKnown ? null : findLookalike_(person.attributes, others);
     const match = found ? readMatch_(found, type, params[`person:${line}`]) : null;
     if (match && match.choice === 'same') {
@@ -88,12 +93,12 @@ function importPlan_(type, params) {
       joinRecords_(person, parent);
     }
     const lookalike = match && !match.choice ? found.text : '';
-    return { line, ...person, parentId: parent ? parent.id : null, isExisting: isKnown || Boolean(lookalike), lookalike, match };
+    return { line, ...person, parentId: parent ? parent.id : null, isExisting: isKnown || Boolean(lookalike), lookalike, match, known, changes: known ? readChanges_(known, chosen) : null };
   });
   plan.people.forEach((person, number) => {
     // Someone who sent a form twice corrected it the second time, so the last one counts.
     const later = plan.people.slice(number + 1).reverse().find((other) => isSamePerson_(other.attributes, person.attributes));
-    if (later) Object.assign(person, { isExisting: true, lookalike: t_('imports.newerRow', { line: later.line }), match: null });
+    if (later) Object.assign(person, { isExisting: true, lookalike: t_('imports.newerRow', { line: later.line }), match: null, known: null, changes: null });
     if (person.isExisting) {
       person.problems = [];
       return;
@@ -106,6 +111,14 @@ function importPlan_(type, params) {
     shareHomes_(plan.people.filter(isReadyToAdd_), plan.parents, everyone);
   }
   return plan;
+}
+
+/** What was picked on the page for a minister who is already here, if it differs from what the app has. Otherwise null. */
+function readChanges_(known, chosen) {
+  const changes = Object.entries(chosen).filter(([column, value]) => (
+    ((column === 'class' && value === '') || Person.columns[column].choices.includes(value)) && (value || null) !== (known[column] || null)
+  ));
+  return changes.length ? Object.fromEntries(changes.map(([column, value]) => [column, value || null])) : null;
 }
 
 /** What the visitor can choose for someone who may already be here, and what they chose: '' to skip, 'same' or 'other'. */
@@ -252,18 +265,44 @@ function readKid_(attributes, cells, problems, checks, gradeDay, params) {
   return { school, home: cells.area ? readArea_(cells.area) : null, parents, grade: today };
 }
 
-function saveMinisters_(adding) {
+function saveMinisters_(adding, updating) {
+  const updates = planUpdates_(updating); // First, because it can refuse.
   const added = adding.filter(({ parentId }) => !parentId);
   const people = new Map(Person.createAll(added.map(({ attributes }) => attributes)).map(({ id }, index) => [added[index], id]));
   const parents = adding.filter(({ parentId }) => parentId);
   Person.updateAll(parents.map(({ parentId, attributes }) => [parentId, attributes]));
   parents.forEach((person) => people.set(person, person.parentId));
   saveImportedMinistries_(adding, people);
+  GroupMembership.updateAll(updates.ending);
+  Person.updateAll(updates.people);
   refreshAccess_();
+  const count = (text, { length }) => (length ? t_(text, { count: length }) : '');
   return {
-    message: t_('imports.added', { count: adding.length }),
+    message: [count('imports.added', adding), count('imports.updated', updating)].filter(Boolean).join(' '),
     links: [{ label: t_('people.back'), url: urlFor_('people', { view: 'minister' }) }],
   };
+}
+
+/** The new class or status of ministers who are already here, checked together so that none is saved without the others. */
+function planUpdates_(updating) {
+  const plans = updating.map(({ known, changes }) => {
+    const values = changes.status ? { ...changes, status_on: today_(), left_reason: null } : changes;
+    try {
+      Person.check(values, known);
+      return { known, values, ending: changes.status === 'left' ? groupsToEnd_(known, today_()) : [] };
+    } catch (error) {
+      if (error.name !== 'ValidationError') throw error;
+      throw namedError_('Refused', t_('memberships.refused', { name: known.name, problem: Object.values(error.errors)[0] }));
+    }
+  });
+  const ending = plans.flatMap((plan) => plan.ending);
+  const ended = new Set(ending.map(([id]) => id));
+  const staying = GroupMembership.all().filter(({ id }) => !ended.has(id));
+  // Two leaders of one CG can be marked as Left at the same time.
+  GroupMembership.all().filter(({ id, role }) => ended.has(id) && role === 'leader').forEach(({ person_id, group_id }) => {
+    if (!leadersOf_(group_id, staying).length) throw lastLeaderError_(plans.find(({ known }) => known.id === person_id).known.name, group_id);
+  });
+  return { ending, people: plans.map(({ known, values }) => [known.id, values]) };
 }
 
 function saveKids_(adding, parents) {
@@ -323,8 +362,6 @@ function importPreview_({ headings, columns, people, parents }, type) {
     ].filter(Boolean).join(' '),
     hasName,
     expected: adding.length,
-    canSave: adding.length > 0,
-    button: t_(`imports.confirm.${type}`, { count: adding.length }),
     options: importOptions_(type, Ministry.all().filter(({ active }) => active)).map(({ key, label }) => ({ value: key, label })),
     columns: headings.map((heading, index) => ({ heading: heading || t_('imports.columnNumber', { number: index + 1 }), key: columns[index] ? columns[index].key : '' })),
     // Problems first, so nobody has to look for them.
@@ -337,8 +374,10 @@ function importPreview_({ headings, columns, people, parents }, type) {
       lookalike: person.lookalike,
       match: person.match,
       becomesMinister: Boolean(person.parentId),
-      class: person.attributes.class || '',
-      status: person.attributes.status || 'active',
+      isKnown: Boolean(person.known),
+      // What the app has now, and what was picked here before this check.
+      saved: person.known ? { class: person.known.class || '', status: person.known.status } : null,
+      ...pickedValues_(person),
       isReady: isReadyToAdd_(person),
       details: importDetails_(person),
       parents: isReadyToAdd_(person) && type === 'kid' ? person.parents.map(({ key }) => {
@@ -349,6 +388,12 @@ function importPreview_({ headings, columns, people, parents }, type) {
       }) : [],
     })),
   };
+}
+
+/** The class and status to show in a minister's row. */
+function pickedValues_({ attributes, known, changes }) {
+  const { class: name, status } = known ? { ...known, ...changes } : attributes;
+  return { class: name || '', status: status || 'active' };
 }
 
 function importDetails_({ attributes, ministries, problems, school, home, grade }) {
