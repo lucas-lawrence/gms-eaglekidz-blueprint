@@ -7,7 +7,7 @@
  */
 function readParents_(cells, checks, usual) {
   const parents = ['parent', 'mother', 'father'].flatMap((who) => {
-    const names = splitList_(cells[`${who}_name`]);
+    const names = splitList_(cells[`${who}_name`]).map(properName_);
     const numbers = [];
     splitList_(cells[`${who}_phone`]).forEach((text) => {
       try {

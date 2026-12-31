@@ -81,11 +81,11 @@ function readGrade_(cell) {
   return grade >= 1 && grade <= 12 ? String(grade) : '';
 }
 
-/** The name to use for a school: see matchSchool_. Otherwise as it was typed, or '' if it says they have none. */
+/** The name to use for a school: see matchSchool_. Otherwise as it was typed, with its capitals, or '' if it says they have none. */
 function readSchoolName_(cell, grade) {
   if (/^(home ?school(ed|ing)?|awaiting.*|waiting.*|not yet.*|tbc|tba)$/i.test(cell)) return '';
   const lists = once_('school names', () => [schoolsByKey_(School.all().map(({ name }) => name)), schoolsByKey_(officialSchools_())]);
-  return matchSchool_(cell, grade, lists) || tidyName_(cell.split(',')[0]);
+  return matchSchool_(cell, grade, lists) || properSchoolName_(cell.split(',')[0]);
 }
 
 /** Where someone lives: { country, area }. An area the app doesn't know stays as it was typed. */

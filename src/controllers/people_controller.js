@@ -60,7 +60,7 @@ const PeopleController = {
       { value: 'unplaced', label: t_('groups.kidsWithout') },
       ...(people.some(({ status }) => status !== 'active') ? [{ value: 'away', label: t_('people.away') }] : []),
     ];
-    return render_('people/index', { title: t_('people.title'), people, views, view: request.params.view || '' });
+    return render_('people/index', { title: t_('people.title'), people, views, view: request.params.view || '', oddNames: access_().isAdmin ? nameFixes_().length : 0 });
   },
 
   show(request) {
@@ -146,6 +146,8 @@ const PeopleController = {
     new Set(Object.values(PERSON_COLUMNS_).flat()).forEach((column) => {
       attributes[column] = PERSON_COLUMNS_[type].includes(column) ? request.params[column] : null;
     });
+    // A name that was already saved this way may be right, so only a new one gets its capitals.
+    if (!previous || attributes.name !== previous.name) attributes.name = properName_(attributes.name);
     // The parents' form has no date of birth or status, so those stay as they are.
     if (type === 'adult') {
       attributes.status = previous ? previous.status : 'active';
@@ -169,7 +171,7 @@ const PeopleController = {
     // A school is typed by name. It is found or added when the person is saved.
     attributes.school_id = null;
     const schoolName = type === 'kid' ? officialSchoolName_(tidyName_(request.params.school)) : '';
-    const { person, leftGroups } = savePerson_(previous, attributes, newAddress_(request.params, previous), schoolName, group, request.params);
+    const { person, leftGroups } = savePerson_(previous, attributes, newAddress_({ ...request.params, name: attributes.name }, previous), schoolName, group, request.params);
     refreshAccess_();
     const view = { label: t_('people.view'), url: urlFor_('people/show', { id: person.id }) };
     const back = { label: t_('people.back'), url: peopleUrl_(person.type) };

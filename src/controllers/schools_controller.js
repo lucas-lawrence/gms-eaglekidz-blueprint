@@ -30,7 +30,8 @@ const SchoolsController = {
 
   save(request) {
     const { id, name, year_starts, notes } = request.params;
-    const attributes = { name: tidyName_(name), year_starts, notes };
+    // When editing, the name is kept as typed, so there is always a way to have it differently.
+    const attributes = { name: id ? tidyName_(name) : properSchoolName_(name), year_starts, notes };
     const school = id ? School.update(id, attributes) : School.create(attributes);
     return { message: id ? t_('common.changesSaved') : t_('schools.added', { name: school.name }), links: [viewSchool_(school), backToSchools_()] };
   },
@@ -50,7 +51,7 @@ const SchoolsController = {
     });
   },
 
-  /** Gives the ticked schools their official names. Fields: `fix:<id>` is the tick and `name:<id>` the name that was shown. */
+  /** Gives the ticked schools their official names and capital letters. Fields: `fix:<id>` is the tick and `name:<id>` the name that was shown. */
   tidy({ params }) {
     const ids = Object.keys(params).filter((key) => key.startsWith('fix:') && String(params[key]) === 'true').map((key) => key.slice(4));
     if (!ids.length) throw namedError_('Refused', t_('schools.noneTicked'));

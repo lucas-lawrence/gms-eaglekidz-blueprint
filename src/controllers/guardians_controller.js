@@ -42,7 +42,7 @@ const GuardiansController = {
       }
       if (Object.keys(errors).length) throw validationError_('Guardianship', errors);
 
-      const guardian = guardian_id ? { id: guardian_id } : Person.create({ type: 'adult', name, whatsapp });
+      const guardian = guardian_id ? { id: guardian_id } : Person.create({ type: 'adult', name: properName_(name), whatsapp });
       const link = Guardianship.create({ kid_id, guardian_id: guardian.id, relationship, main: isMain });
       if (isMain) keepOneMain_(link);
       return {

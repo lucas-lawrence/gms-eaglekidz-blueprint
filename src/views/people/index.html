@@ -8,6 +8,7 @@
   <? if (canOpenPage_('schools')) { ?><a class="button" href="<?= urlFor_('schools') ?>"><?= t_('schools.title') ?></a><? } ?>
   <? if (canOpenPage_('ministries')) { ?><a class="button" href="<?= urlFor_('ministries') ?>"><?= t_('ministries.title') ?></a><? } ?>
   <? if (canOpenPage_('people/import')) { ?><a class="button" href="<?= urlFor_('people/import') ?>"><?= t_('imports.title') ?></a><? } ?>
+  <? if (oddNames) { ?><a class="button" href="<?= urlFor_('people/names') ?>"><?= t_('names.link', { count: oddNames }) ?></a><? } ?>
 </div>
 <? const showsRegion = hasRegions_(APP.country) || people.some(({ region }) => region); ?>
 <? const showsLdp = people.some(({ isBrief }) => !isBrief); ?>

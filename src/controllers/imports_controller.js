@@ -171,7 +171,7 @@ function readImportRow_(type, columns, row, ministries, gradeDay, params, chosen
   const joined = new Map();
   const cells = {};
   columns.forEach((column, index) => {
-    const cell = tidyName_(row[index]);
+    const cell = column && column.key === 'name' ? properName_(row[index]) : tidyName_(row[index]);
     if (!column || isBlankCell_(cell)) return;
     cells[column.key] = cell;
     try {

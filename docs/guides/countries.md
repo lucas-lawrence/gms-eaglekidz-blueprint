@@ -24,7 +24,7 @@ An address can still be in another country. Its area is then typed. A region is 
 
 ## When grades move up
 
-**To clean up saved names,** open **People → Schools**. Names that are clearly an official school, such as "St. Hilda" for a kid in Secondary 1, are listed at the top, and one button gives them the official name.
+**To clean up saved names,** open **People → Schools**. Names that are clearly an official school, such as "St. Hilda" for a kid in Secondary 1, are listed at the top, and one button gives them the official name. Other schools are listed there when only their capital letters are off, such as "Green Hill international school". Names of people work the same way, under **People → Names to clean up**.
 
 A kid's grade moves up by itself in the month their school's year starts. The app starts with what is usual in your country. To change it for one school, open **People → Schools**, edit the school and choose the month.
 
